@@ -17,7 +17,12 @@ function load() {
   try { return JSON.parse(localStorage.getItem(KEY)) || { profiles: [], data: {} }; }
   catch (e) { return { profiles: [], data: {} }; }
 }
-function save() { localStorage.setItem(KEY, JSON.stringify(store)); }
+let stockageOK = true;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(store)); stockageOK = true; }
+  catch (e) { stockageOK = false; }
+}
+try { localStorage.setItem(KEY + ".test", "1"); localStorage.removeItem(KEY + ".test"); } catch (e) { stockageOK = false; }
 function profil() { return store.profiles.find(p => p.id === store.current); }
 function pdata() {
   const id = store.current;
@@ -67,7 +72,10 @@ function ecranProfils() {
     <div class="profils-liste">${cartes}
       <div class="profil-carte nouveau" id="nouveau"><div class="polaroid"><div class="avatar plus">+</div><div class="nom-script">Nouveau</div></div><div class="bulle">Ajouter un joueur</div></div>
     </div>
+    ${stockageOK ? "" : `<p class="alerte">⚠ Ce navigateur ne garde pas les sauvegardes. Ouvre le fichier avec <b>Chrome</b> et utilise « Copie de sécurité » à la fin de chaque partie.</p>`}
+    <button class="btn" id="copie">💾 Copie de sécurité</button>
   </div>`;
+  $("#copie").onclick = copieSecurite;
   app.querySelectorAll(".profil-carte[data-id]").forEach(el => el.onclick = e => {
     if (e.target.closest("[data-suppr]")) return;
     store.current = el.dataset.id; save(); ecranAccueil();
@@ -85,6 +93,40 @@ function ecranProfils() {
     };
   });
   $("#nouveau").onclick = nouveauProfil;
+}
+
+/* Copie de sécurité : exporter / importer toutes les sauvegardes dans un fichier */
+function copieSecurite() {
+  const box = modal(`<h2>Copie de sécurité</h2>
+    <p>Enregistre la progression de tous les joueurs dans un fichier (dossier <b>Téléchargements</b>). Utile avant de vider Chrome, de changer de tablette ou de remplacer le jeu par une nouvelle version.</p>
+    <div class="rangee"><button class="btn vert" id="exp">⬇ Enregistrer une copie</button></div>
+    <p>Pour récupérer une copie :</p>
+    <div class="rangee"><label class="btn">⬆ Charger une copie<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+    <p id="msg"></p>`);
+  $("#exp", box).onclick = () => {
+    const d = new Date(), j = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    const blob = new Blob([JSON.stringify({ jeu: "le-meurtrier-est", version: 1, store }, null, 1)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "meurtrier-sauvegarde-" + j + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    $("#msg", box).textContent = "Copie enregistrée dans Téléchargements.";
+  };
+  $("#imp", box).onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const o = JSON.parse(r.result), s = o.store || o;
+        if (!Array.isArray(s.profiles) || typeof s.data !== "object") throw 0;
+        const box2 = modal(`<h2>Remplacer les sauvegardes ?</h2><p>La copie contient ${s.profiles.length} joueur(s) : ${s.profiles.map(p => esc(p.name)).join(", ")}.<br>La progression actuelle sur cette tablette sera remplacée.</p>
+          <div class="rangee"><button class="btn" id="non">Annuler</button><button class="btn rouge" id="oui">Remplacer</button></div>`);
+        $("#non", box2).onclick = fermerModal;
+        $("#oui", box2).onclick = () => { store = s; store.current = null; save(); fermerModal(); ecranProfils(); };
+      } catch (err) { $("#msg", box).textContent = "Ce fichier n'est pas une copie valide."; }
+    };
+    r.readAsText(f);
+  };
 }
 
 function nouveauProfil() {

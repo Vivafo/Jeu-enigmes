@@ -197,3 +197,6 @@ textarea.bloc { width: 100%; min-height: 45vh; font: inherit; font-size: 1.1rem;
 .mini .m { width: 26px; height: 26px; border: 1px solid #888; background: #fff; display: grid; place-items: center; font-weight: 800; font-size: .9rem; }
 .mini .m.g { background: #b8d8a0; }
 .mini .m.ok { color: #3f7a4a; } .mini .m.ko { color: #888; }
+.alerte { background: #fff4c2; border: 3px solid var(--encre); border-radius: 12px; padding: 10px 14px; max-width: 560px; text-align: center; }
+#copie { display: block; margin: 18px auto 0; }
+label.btn { display: inline-block; cursor: pointer; }
