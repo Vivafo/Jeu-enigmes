@@ -1,0 +1,67 @@
+/* Dessins SVG originaux : objets, fenêtres, visages style polaroïd */
+
+const ART = {
+  table: `<svg viewBox="0 0 100 100"><rect x="14" y="70" width="8" height="20" fill="#3a3a44"/><rect x="78" y="70" width="8" height="20" fill="#3a3a44"/><rect x="8" y="10" width="84" height="66" rx="3" fill="#9e8fa6" stroke="#2c2c34" stroke-width="4"/><rect x="8" y="64" width="84" height="12" fill="#3a3a44"/></svg>`,
+  tv: `<svg viewBox="0 0 100 100"><rect x="12" y="62" width="76" height="28" rx="4" fill="#4a4a54" stroke="#2c2c34" stroke-width="4"/><rect x="16" y="12" width="68" height="54" rx="6" fill="#6a6a74" stroke="#2c2c34" stroke-width="4"/><rect x="25" y="20" width="50" height="34" rx="3" fill="#f4f4f6"/><path d="M52 27v17" stroke="#2c2c34" stroke-width="3"/><circle cx="48" cy="44" r="4.5" fill="#2c2c34"/><path d="M52 27l8 3" stroke="#2c2c34" stroke-width="3"/></svg>`,
+  plante: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="84" rx="26" ry="8" fill="#2c2c34" opacity=".35"/><path d="M30 58h40l-5 28H35z" fill="#7f86b5" stroke="#2c2c34" stroke-width="4" stroke-linejoin="round"/><g fill="#5f9a4a" stroke="#2c4a22" stroke-width="3" stroke-linejoin="round"><path d="M50 60C46 40 38 22 22 10c10 18 16 32 22 50z"/><path d="M50 60C54 40 62 22 80 12 70 30 64 44 56 60z"/><path d="M48 60C40 50 26 44 10 44c14 6 24 12 32 18z"/><path d="M52 60c8-10 22-16 38-16-14 6-24 12-32 18z"/><path d="M50 60C50 40 50 24 50 6c6 18 6 36 4 54z"/></g></svg>`,
+  etagere: `<svg viewBox="0 0 100 100"><rect x="12" y="6" width="76" height="88" rx="3" fill="#6a4a36" stroke="#2c2c34" stroke-width="4"/><g fill="#3e2a1e"><rect x="18" y="12" width="64" height="22"/><rect x="18" y="39" width="64" height="22"/><rect x="18" y="66" width="64" height="22"/></g><g fill="#eee"><rect x="22" y="16" width="5" height="18"/><rect x="29" y="18" width="5" height="16"/><rect x="58" y="43" width="6" height="18"/><rect x="66" y="45" width="6" height="16"/><rect x="26" y="70" width="5" height="18"/><rect x="34" y="70" width="5" height="18"/><rect x="42" y="72" width="5" height="16"/><rect x="62" y="70" width="5" height="18"/></g></svg>`,
+  boite: `<svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="3" fill="#c9a77e" stroke="#2c2c34" stroke-width="4"/><path d="M50 10v80" stroke="#2c2c34" stroke-width="3"/><path d="M10 50h40" stroke="#8a6a46" stroke-width="2"/></svg>`,
+  fauteuil: `<svg viewBox="0 0 100 100"><rect x="14" y="16" width="72" height="72" rx="16" fill="#b8bcb8" opacity=".5"/><path d="M22 34c0-14 12-22 28-22s28 8 28 22v8H22z" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/><rect x="12" y="36" width="16" height="46" rx="7" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/><rect x="72" y="36" width="16" height="46" rx="7" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/><rect x="28" y="42" width="44" height="40" rx="5" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/></svg>`,
+  tapis: `<svg viewBox="0 0 100 100"><rect x="14" y="14" width="72" height="72" fill="#8fb8c4" stroke="#3e5e6a" stroke-width="3"/><rect x="22" y="22" width="56" height="56" fill="#c6e2e6" stroke="#3e5e6a" stroke-width="2"/><rect x="28" y="28" width="44" height="44" fill="none" stroke="#8fb8c4" stroke-width="3"/></svg>`,
+  litV: `<svg viewBox="0 0 100 200" preserveAspectRatio="none"><rect x="12" y="8" width="76" height="184" rx="5" fill="#f2f2f2" stroke="#6a6e6a" stroke-width="4"/><rect x="22" y="16" width="56" height="34" rx="6" fill="#ffffff" stroke="#8a8e8a" stroke-width="3"/><rect x="12" y="62" width="76" height="130" rx="4" fill="#c7b6d6" stroke="#6a6e6a" stroke-width="4"/><rect x="12" y="62" width="76" height="18" fill="#ddd2e6" stroke="#6a6e6a" stroke-width="3"/></svg>`,
+  litH: `<svg viewBox="0 0 200 100" preserveAspectRatio="none"><rect x="8" y="12" width="184" height="76" rx="5" fill="#f2f2f2" stroke="#6a6e6a" stroke-width="4"/><rect x="16" y="22" width="34" height="56" rx="6" fill="#ffffff" stroke="#8a8e8a" stroke-width="3"/><rect x="62" y="12" width="130" height="76" rx="4" fill="#a8d2c2" stroke="#6a6e6a" stroke-width="4"/><rect x="62" y="12" width="18" height="76" fill="#cfe6dc" stroke="#6a6e6a" stroke-width="3"/></svg>`
+};
+
+const OBJ_NOMS = {
+  table: "Table", tv: "TV", plante: "Plante", etagere: "Étagère", boite: "Boîte",
+  fauteuil: "Fauteuil", tapis: "Tapis", lit: "Lit"
+};
+const OCCUPABLE = { fauteuil: true, tapis: true, lit: true };
+
+/* Visage sans traits, style « portrait plat » */
+function faceSVG(look, crossed) {
+  const L = Object.assign({ hair: "court", hc: "#3a2a20", skin: "#f0c2a0", bg: "#888" }, look || {});
+  const shade = "rgba(0,0,0,.12)";
+  let back = "", front = "";
+  switch (L.hair) {
+    case "long":
+      back = `<path d="M22 48c0-24 12-36 28-36s28 12 28 36v52H22z" fill="${L.hc}"/>`;
+      front = `<path d="M29 44c2-16 10-24 21-24s19 8 21 24c-8-8-20-12-34-10z" fill="${L.hc}"/>`;
+      break;
+    case "chignon":
+      back = `<circle cx="50" cy="13" r="10" fill="${L.hc}"/>`;
+      front = `<path d="M29 46c0-18 9-27 21-27s21 9 21 27c-6-10-14-14-21-14s-15 4-21 14z" fill="${L.hc}"/>`;
+      break;
+    case "carre":
+      back = `<path d="M24 46c0-20 12-32 26-32s26 12 26 32v26H24z" fill="${L.hc}"/>`;
+      front = `<path d="M28 44c2-16 11-24 22-24s20 8 22 24c-10-6-22-12-36-6z" fill="${L.hc}"/>`;
+      break;
+    case "boucle":
+      back = `<path d="M20 54c-4-30 12-44 30-44s34 14 30 44c2 14-4 28-10 30H30c-6-2-12-16-10-30z" fill="${L.hc}"/>`;
+      front = `<path d="M29 42c4-14 12-20 21-20s17 6 21 20c-10-6-30-6-42 0z" fill="${L.hc}"/>`;
+      break;
+    default: /* court */
+      front = `<path d="M28 44c-2-18 8-28 22-28s24 10 22 28c-4-8-12-12-22-12s-18 4-22 12z" fill="${L.hc}"/>`;
+  }
+  const glasses = L.glasses ? `<g fill="none" stroke="#2a2a2a" stroke-width="2.4"><rect x="33" y="44" width="14" height="9" rx="3"/><rect x="53" y="44" width="14" height="9" rx="3"/><path d="M47 48h6"/></g>` : "";
+  const beard = L.beard ? `<path d="M34 56c2 14 8 20 16 20s14-6 16-20c-4 6-10 8-16 8s-12-2-16-8z" fill="${L.hc}"/>` : "";
+  const cross = crossed ? `<g stroke="#d33" stroke-width="3" stroke-linecap="round" opacity=".85"><path d="M30 40L70 76"/><path d="M70 40L30 76"/></g>` : "";
+  return `<svg viewBox="0 0 100 100" class="face">
+    <rect width="100" height="100" fill="${L.bg}"/>
+    ${back}
+    <path d="M14 100c2-16 16-24 36-24s34 8 36 24z" fill="${shadeOf(L.bg)}"/>
+    <rect x="42" y="62" width="16" height="18" fill="${L.skin}"/>
+    <rect x="42" y="62" width="16" height="7" fill="${shade}"/>
+    <path d="M32 46c0-14 8-22 18-22s18 8 18 22c0 16-8 26-18 26S32 62 32 46z" fill="${L.skin}"/>
+    <path d="M50 24c10 0 18 8 18 22 0 16-8 26-18 26z" fill="${shade}"/>
+    ${beard}${front}${glasses}${cross}
+  </svg>`;
+}
+function shadeOf(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = v => Math.max(0, Math.round(v * 0.55));
+  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+}
+
+/* Le Chef Williams (moustache !) */
+const CHEF_SVG = `<svg viewBox="0 0 100 100" class="chef"><path d="M10 100c2-18 18-28 40-28s38 10 40 28z" fill="#2e3348"/><path d="M42 72l8 14 8-14z" fill="#e8e8ee"/><rect x="42" y="58" width="16" height="16" fill="#c98a62"/><path d="M30 42c0-14 8-20 20-20s20 6 20 20c0 18-8 26-20 26S30 60 30 42z" fill="#d9996e"/><path d="M50 22c12 0 20 6 20 20 0 18-8 26-20 26z" fill="rgba(0,0,0,.1)"/><path d="M34 52c6-6 12-4 16 0 4-4 10-6 16 0-2 6-10 6-16 2-6 4-14 4-16-2z" fill="#3a2418"/><path d="M24 32c4-14 14-22 26-22s22 8 26 22z" fill="#2e3348"/><rect x="22" y="30" width="56" height="8" rx="3" fill="#1e2230"/><path d="M45 14h10l-2 10h-6z" fill="#e8c24a"/></svg>`;
