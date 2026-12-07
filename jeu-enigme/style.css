@@ -117,6 +117,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* Planchers (pastel, motifs CSS) */
 .sol { border: 0; }
+.sol.vide { background: var(--encre); }
 .planche-beige { background: repeating-linear-gradient(90deg, #f3ead6 0 31%, #e6dcc4 31% 33%), #f3ead6; }
 .planche-mauve { background: repeating-linear-gradient(90deg, #ddd2e8 0 23%, #cbbedb 23% 25%); }
 .planche-rose { background: repeating-linear-gradient(90deg, #ecd3d8 0 31%, #dcbcc3 31% 33%); }

@@ -330,6 +330,7 @@ function planHTML(P, opts = {}) {
   let sol = "", teinte = "", cases = "";
   for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
     const rm = ra(r, c), pos = `grid-row:${r + 1};grid-column:${c + 1}`;
+    if (rm === ".") { sol += `<div class="sol vide" style="${pos}"></div>`; continue; } /* case hors plan (ex. : hors de l'avion) */
     sol += `<div class="sol ${P.floors?.[rm] || "planche-beige"}" style="${pos}"></div>`;
     teinte += `<div style="${pos};background:${TEINTES[lettres.indexOf(rm) % TEINTES.length]}"></div>`;
     cases += `<div class="case" data-r="${r}" data-c="${c}" style="${pos}">${opts.contenu ? opts.contenu(r, c) : ""}</div>`;
@@ -477,7 +478,7 @@ function enleverAutoX(src, k) {
   return n;
 }
 /* Objets sur lesquels personne ne peut se tenir */
-const NON_OCCUPABLES = ["table", "tv", "plante", "etagere", "boite", "caisse", "casier", "sac", "statue"];
+const NON_OCCUPABLES = ["table", "tv", "plante", "etagere", "boite", "cadeau", "caisse", "casier", "sac", "statue"];
 function objetBloquant(r, c) {
   for (const o of Z.objects) {
     if (!NON_OCCUPABLES.includes(o.t)) continue;
