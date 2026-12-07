@@ -725,6 +725,7 @@ function afficherRegles(onglet = "regles") {
       <div><h4>vide</h4><p>Personne n'était dans la pièce (pas même la victime).</p>${miniGrille(["xxG", "xxG", "xGG"])}</div>
       <div><h4>à côté de</h4><p>Directement au-dessus, en dessous, à gauche ou à droite, <b>et</b> dans la même pièce.</p>${miniGrille(["xvX", "voX", "xXX"])}</div>
       <div><h4>coin</h4><p>Une case où deux murs d'une pièce se touchent.</p></div>
+      <div><h4>à côté d'un mur</h4><p>Une case qui touche une ligne épaisse : mur entre deux pièces ou bord extérieur de la grille.</p></div>
       <div><h4>devant une fenêtre</h4><p>Une case qui touche la fenêtre ; entre deux cases, les deux comptent.</p></div>
       <div><h4>ligne / colonne</h4><p>Toute la ligne ou toute la colonne de la grille, même à travers les murs.</p></div>
       <div><h4>à l'ouest de (a) / à l'est de (a)</h4><p>N'importe quelle case dans une colonne à gauche (ouest) ou à droite (est) de (a), peu importe la ligne.</p></div>

@@ -125,6 +125,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .damier-menthe { background: conic-gradient(#f3f8f6 25%, #bfe0d6 0 50%, #f3f8f6 0 75%, #bfe0d6 0) 0 0 / 50% 50%; }
 .losange-bleu { background: linear-gradient(45deg, #c5cfe0 25%, transparent 25% 75%, #c5cfe0 75%), linear-gradient(-45deg, #c5cfe0 25%, transparent 25% 75%, #c5cfe0 75%), #e3f2ec; }
 .tuile-blanche { background: radial-gradient(circle at 0 0, #9fd0e0 6%, transparent 7%), radial-gradient(circle at 100% 100%, #9fd0e0 6%, transparent 7%), #eef6f8; }
+/* Planchers des affaires 3 et 4 : un motif différent par pièce */
+.dalle-lilas { background: linear-gradient(#c9bddb 0 2%, transparent 2%) 0 0 / 100% 50%, linear-gradient(90deg, #c9bddb 0 2%, transparent 2%) 0 0 / 50% 100%, #e2daee; }
+.dalle-lavande { background: repeating-linear-gradient(0deg, #e8e2f3 0 44%, #cfc6e4 44% 50%); }
+.dalle-bleue { background: linear-gradient(#a9d1d4 0 3%, transparent 3%) 0 0 / 100% 33.3%, linear-gradient(90deg, #a9d1d4 0 3%, transparent 3%) 0 0 / 33.3% 100%, #d9eeee; }
+.losange-mauve { background: linear-gradient(45deg, #dcb9e0 25%, transparent 25% 75%, #dcb9e0 75%) 0 0 / 100% 100%, linear-gradient(-45deg, #dcb9e0 25%, transparent 25% 75%, #dcb9e0 75%) 0 0 / 100% 100%, #f8ecf8; }
+.brique-creme { background: linear-gradient(0deg, #d6cdb0 0 3%, transparent 3% 50%, #d6cdb0 50% 53%, transparent 53%) 0 0 / 100% 100% no-repeat, linear-gradient(90deg, #d6cdb0 0 3%, transparent 3% 50%, #d6cdb0 50% 53%, transparent 53%) 0 0 / 100% 50% no-repeat, linear-gradient(90deg, transparent 25%, #d6cdb0 25% 28%, transparent 28% 75%, #d6cdb0 75% 78%, transparent 78%) 0 100% / 100% 50% no-repeat, #f4efdc; }
+.brique-beige { background: linear-gradient(0deg, #d9b894 0 3%, transparent 3% 50%, #d9b894 50% 53%, transparent 53%) 0 0 / 100% 100% no-repeat, linear-gradient(90deg, #d9b894 0 3%, transparent 3% 50%, #d9b894 50% 53%, transparent 53%) 0 0 / 100% 50% no-repeat, linear-gradient(90deg, transparent 25%, #d9b894 25% 28%, transparent 28% 75%, #d9b894 75% 78%, transparent 78%) 0 100% / 100% 50% no-repeat, #f6e3cb; }
+.carreau-rose { background: linear-gradient(#e6b4b8 0 2%, transparent 2%) 0 0 / 100% 33.3%, linear-gradient(90deg, #e6b4b8 0 2%, transparent 2%) 0 0 / 33.3% 100%, #f8dfe0; }
+.carreau-jaune { background: linear-gradient(#e6d796 0 2%, transparent 2%) 0 0 / 100% 33.3%, linear-gradient(90deg, #e6d796 0 2%, transparent 2%) 0 0 / 33.3% 100%, #f9f1c8; }
+.damier-rose-jaune { background: conic-gradient(#f3c4c0 25%, #f8eebe 0 50%, #f3c4c0 0 75%, #f8eebe 0) 0 0 / 100% 100%; }
 .parquet-brun { background: repeating-linear-gradient(90deg, #d9b98e 0 23%, #c7a476 23% 25%); }
 .gazon { background: radial-gradient(#8fc46e 20%, transparent 21%) 0 0 / 25% 25%, #a6d486; }
 .beton { background: #d4d4d8; }
@@ -244,7 +254,7 @@ textarea.bloc { width: 100%; min-height: 45vh; font: inherit; font-size: 1.1rem;
 .point { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--encre); background: #fff; padding: 0; }
 .point.actif { background: var(--bleu-f); }
 .petit-btn { font-size: .9rem; padding: 4px 10px; margin-left: 10px; vertical-align: middle; box-shadow: 0 2px 0 var(--encre); }
-.carte-suspect .polaroid.petit .nom-script { font-size: 1.05rem; text-overflow: clip; }
+.carte-suspect .polaroid.petit .nom-script { font-size: .92rem; letter-spacing: -.02em; text-overflow: clip; }
 /* Mode possibilités (petites lettres pâles) */
 .marques { position: absolute; inset: 6%; display: grid; grid-template-columns: repeat(3, 1fr); align-content: start; pointer-events: none; }
 .marques i { font-style: normal; font-weight: 800; font-size: clamp(.7rem, 1.9vw, 1.15rem); line-height: 1.15; text-align: center; color: #4a5a9a; opacity: .6; font-family: "Trebuchet MS", sans-serif; }

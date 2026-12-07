@@ -19,7 +19,7 @@ Ton travail se limite à **transcrire fidèlement**. Ne résous pas l'énigme, n
 
 ## Règles de lecture
 
-- **Photos tournées** : la photo est souvent prise de côté. Avant de lire, redresse mentalement la grille pour que le **titre de la page soit à l'endroit**. La ligne 0 est alors celle du haut.
+- **Photos tournées** : la photo est souvent prise de côté. Avant de lire, redresse mentalement la grille pour que le **titre de la page soit à l'endroit**. La ligne 1 est alors celle du haut.
 - **Titre et contexte** : note le numéro, le titre (ex. « 8. Jacuzzi dans le jardin ») et la phrase en italique juste en dessous.
 - **Pièces imbriquées** : une pièce peut se trouver entièrement à l'intérieur d'une autre (ex. JACUZZI au centre de TERRASSE). Elle reçoit sa propre lettre. Les murs noirs épais séparent les pièces.
 - **Post-it du Chef Williams** : recopie-le mot pour mot dans NOTE. Il contient parfois une règle de jeu (ex. « la terrasse et le jacuzzi sont des pièces différentes »).
@@ -27,13 +27,22 @@ Ton travail se limite à **transcrire fidèlement**. Ne résous pas l'énigme, n
 - **Indice de la victime** : la victime a elle aussi un texte (ex. « Elle était seule avec le meurtrier. »). Recopie-le.
 - **Petit quadrillage vide et case « Le meurtrier est… »** : ce sont des zones pour le joueur. Ignore-les.
 
-- **Coordonnées** : `r` = ligne, `c` = colonne, et **les deux commencent à 0** dans le coin **en haut à gauche**.
+- **Coordonnées** : `(ligne,colonne)` et **les deux commencent à 1** : la case en haut à gauche est **(1,1)**, et non (0,0). Lors de l'intégration dans `puzzles.js` (qui compte à partir de 0), on soustrait 1.
 - Avant de commencer, **compte les cases** d'un côté de la grille. Toutes les lignes doivent avoir exactement ce nombre de lettres.
 - **Pièces** : les pièces ne sont pas forcément rectangulaires (formes en L, en T, en U, etc.). Repère les murs épais et les changements de plancher. **Chaque case** doit recevoir la lettre de sa pièce, sans exception.
 - **Meubles qui couvrent plusieurs cases** (lit, tapis, table longue, canapé…) : donne **toutes** les cases couvertes, et non seulement la première.
 - **Fenêtres** : une fenêtre est posée sur un mur extérieur. Donne la case qui la touche et le côté du mur : `n` (haut), `s` (bas), `e` (droite), `w` (gauche). Une fenêtre qui longe 2 cases compte pour 2 entrées.
 - **Portes** : ne les note pas, sauf si un indice en parle.
 - **Indices** : chaque suspect peut avoir un indice, mais pas forcément. Il arrive aussi qu'un indice se trouve sur une autre page que la grille. Recopie le texte **mot pour mot**, en français. Si la page est en anglais, traduis-la et donne aussi l'original. S'il n'y a pas d'indice, écris `AUCUN`. Note aussi le texte d'introduction et toute note de bas de page.
+
+## Précisions sur les dessins du livre
+
+- Un meuble brun ou bleu-vert avec des **pattes** est une **table**. Il n'y a pas de baignoire dans le jeu.
+- Un **tapis** a **deux lignes de contour** (un cadre dans un cadre).
+- La couleur d'un meuble ne dépend **pas** de l'objet mais de la **pièce** : ne pas s'en servir pour identifier un meuble.
+- Le **post-it du Chef Williams** n'existe pas sur toutes les fiches : s'il n'est pas sur la page, écris `NOTE: AUCUNE`.
+- Chaque affaire a son propre nombre de personnages et ses propres indices ; les affaires n'ont aucun lien entre elles.
+- La règle du jeu est toujours : une seule personne par ligne et par colonne.
 
 ## Noms de meubles à utiliser
 
@@ -64,12 +73,12 @@ AAABBBCC
 MEUBLES:         (une ligne par meuble, avec toutes ses cases)
 lit tete=haut : (1,4) (2,4)
 tapis : (3,1) (3,2) (4,1) (4,2)
-tv : (0,6)
+tv : (1,7)
 ...
 
 FENETRES:
-(0,1) n
-(5,7) e
+(1,2) n
+(6,8) e
 ...
 
 SUSPECTS:        (dans l'ordre du livre)
