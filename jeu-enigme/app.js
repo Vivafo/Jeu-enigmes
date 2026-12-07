@@ -477,7 +477,7 @@ function enleverAutoX(src, k) {
   return n;
 }
 /* Objets sur lesquels personne ne peut se tenir */
-const NON_OCCUPABLES = ["table", "tv", "plante", "etagere", "boite", "caisse", "casier", "sac"];
+const NON_OCCUPABLES = ["table", "tv", "plante", "etagere", "boite", "caisse", "casier", "sac", "statue"];
 function objetBloquant(r, c) {
   for (const o of Z.objects) {
     if (!NON_OCCUPABLES.includes(o.t)) continue;
@@ -733,11 +733,11 @@ function afficherRegles(onglet = "regles") {
     regles: `<h3>Votre objectif</h3><p>Identifier le meurtrier en trouvant qui était dans la même pièce que la victime.</p>
       <h3>En résumé</h3><p>Localisez chaque suspect grâce aux indices, en respectant ces règles :</p>
       <ul><li>Chaque personne se trouve dans une <b>ligne</b> et une <b>colonne</b> différentes.</li>
-      <li>Les <b>lits, fauteuils et tapis</b> sont les seuls objets qui peuvent être occupés. Les tables, TV, plantes, étagères, boîtes, caisses enregistreuses, casiers et sacs de frappe ne peuvent pas l'être.</li>
+      <li>Les <b>lits, fauteuils et tapis</b> sont les seuls objets qui peuvent être occupés. Les tables, TV, plantes, étagères, boîtes, caisses enregistreuses, casiers, sacs de frappe et statues ne peuvent pas l'être.</li>
       <li>La <b>victime</b> se trouve dans la dernière case disponible. La personne qui se trouvait <b>seule avec elle</b> dans la même pièce est le meurtrier.</li></ul>
       <h3>Dans l'application</h3><ul><li><b>Glissez</b> un pion sur une case, ou touchez le pion puis la case.</li><li>Touchez un pion posé pour le retirer.</li><li>Touchez une case vide pour un <b>✕</b>, retouchez pour l'enlever.</li><li><b>✕ Auto</b> : place les ✕ sur la ligne et la colonne du pion posé.</li><li><b>↶ / ↷</b> : reculer et avancer, sans limite.</li><li>Quand vous êtes sûr, touchez <b>Accuser</b>.</li></ul>`,
     objets: `<h3>Peuvent être occupés</h3><div class="objs vert">${objets(["fauteuil", "tapis", "lit"])}</div>
-      <h3>Ne peuvent pas être occupés</h3><div class="objs rouge">${objets(["table", "tv", "plante", "etagere", "boite", "caisse", "casier", "sac"])}</div>
+      <h3>Ne peuvent pas être occupés</h3><div class="objs rouge">${objets(["table", "tv", "plante", "etagere", "boite", "caisse", "casier", "sac", "statue"])}</div>
       <h3>Fenêtre</h3><div class="objs bleu"><div class="obj"><div class="ico"><div class="fenetre-ex"></div></div>Fenêtre</div></div>
       <p>Une fenêtre est un objet particulier qui n'apparaît que sur les lignes épaisses de la grille. Elle peut se trouver au bord de la grille ou entre deux cases : dans ce cas, elle est adjacente aux deux cases.</p>`,
     glossaire: `<div class="gloss">

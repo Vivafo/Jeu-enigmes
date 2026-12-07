@@ -300,3 +300,14 @@ textarea.bloc { width: 100%; min-height: 45vh; font: inherit; font-size: 1.1rem;
 .bulle-loupe .loupe { font-size: 1.3rem; }
 
 .nom-script.long { font-size: .78rem !important; letter-spacing: -.03em; }
+
+/* Planchers des affaires 15 à 20 */
+.dalle-grise { background: linear-gradient(#cfcfd8 0 2%, transparent 2%) 0 0 / 100% 50%, linear-gradient(90deg, #cfcfd8 0 2%, transparent 2%) 0 0 / 50% 100%, #e8e8ee; }
+.parquet-bleu { background: repeating-linear-gradient(90deg, #d4cff0 0 30%, #bcb6e0 30% 33%), #d4cff0; }
+.uni-violet { background: linear-gradient(#b3a3cf 0 1.5%, transparent 1.5%) 0 0 / 100% 50%, linear-gradient(90deg, #b3a3cf 0 1.5%, transparent 1.5%) 0 0 / 50% 100%, #c4b6dc; }
+.planche-bleue { background: repeating-linear-gradient(90deg, #d6e7ee 0 46%, #bcd4e0 46% 50%); }
+.damier-gris { background: conic-gradient(#d9dbe6 25%, #bfc2d2 0 50%, #d9dbe6 0 75%, #bfc2d2 0) 0 0 / 50% 50%; }
+.dalle-sauge { background: linear-gradient(#b4cab6 0 2%, transparent 2%) 0 0 / 100% 50%, linear-gradient(90deg, #b4cab6 0 2%, transparent 2%) 0 0 / 50% 100%, #dcebdc; }
+.dalle-sauge-fonce { background: linear-gradient(#9db6a6 0 2%, transparent 2%) 0 0 / 100% 50%, linear-gradient(90deg, #9db6a6 0 2%, transparent 2%) 0 0 / 50% 100%, #c2d6c8; }
+.dalle-mauve { background: linear-gradient(#bba5b6 0 1.5%, transparent 1.5%) 0 0 / 100% 50%, linear-gradient(90deg, #bba5b6 0 1.5%, transparent 1.5%) 0 0 / 50% 100%, #cdb8c6; }
+.losange-peche { background: linear-gradient(45deg, #eebfa8 25%, transparent 25% 75%, #eebfa8 75%), linear-gradient(-45deg, #eebfa8 25%, transparent 25% 75%, #eebfa8 75%), #f8ead8; }

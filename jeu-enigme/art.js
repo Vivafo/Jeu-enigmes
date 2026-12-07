@@ -7,6 +7,7 @@ const ART = {
   etagere: `<svg viewBox="0 0 100 100"><rect x="12" y="6" width="76" height="88" rx="3" fill="#6a4a36" stroke="#2c2c34" stroke-width="4"/><g fill="#3e2a1e"><rect x="18" y="12" width="64" height="22"/><rect x="18" y="39" width="64" height="22"/><rect x="18" y="66" width="64" height="22"/></g><g fill="#eee"><rect x="22" y="16" width="5" height="18"/><rect x="29" y="18" width="5" height="16"/><rect x="58" y="43" width="6" height="18"/><rect x="66" y="45" width="6" height="16"/><rect x="26" y="70" width="5" height="18"/><rect x="34" y="70" width="5" height="18"/><rect x="42" y="72" width="5" height="16"/><rect x="62" y="70" width="5" height="18"/></g></svg>`,
   caisse: `<svg viewBox="0 0 100 100"><rect x="14" y="46" width="72" height="40" rx="3" fill="#6a5a6e" stroke="#2c2c34" stroke-width="4"/><rect x="22" y="16" width="34" height="30" rx="3" fill="#cfc6d6" stroke="#2c2c34" stroke-width="3"/><g fill="#2c2c34"><rect x="27" y="21" width="6" height="5"/><rect x="37" y="21" width="6" height="5"/><rect x="27" y="31" width="6" height="5"/><rect x="37" y="31" width="6" height="5"/></g><rect x="60" y="20" width="16" height="26" fill="#cfc6d6" stroke="#2c2c34" stroke-width="3"/></svg>`,
   casier: `<svg viewBox="0 0 100 100"><rect x="18" y="6" width="64" height="86" rx="3" fill="#5a6a9a" stroke="#2c2c34" stroke-width="4"/><rect x="26" y="14" width="48" height="70" fill="#7a8ab8" stroke="#2c2c34" stroke-width="2"/><g fill="#2c2c34"><rect x="46" y="24" width="20" height="3"/><rect x="46" y="31" width="20" height="3"/><rect x="46" y="38" width="20" height="3"/><circle cx="35" cy="34" r="4"/></g><rect x="26" y="86" width="8" height="8" fill="#2c2c34"/><rect x="66" y="86" width="8" height="8" fill="#2c2c34"/></svg>`,
+  statue: `<svg viewBox="0 0 100 100"><rect x="14" y="82" width="72" height="12" rx="2" fill="#4a4a54" stroke="#2c2c34" stroke-width="3"/><path d="M40 82c-6-14-4-30 2-40-6-6-6-16 0-22 6-6 16-4 18 4 4 8-2 14-4 18 6 10 8 26 2 40z" fill="#8a8494" stroke="#2c2c34" stroke-width="3"/><path d="M42 60c6 4 12 4 18 0M44 72c6 4 10 4 14 0" stroke="#5a5664" stroke-width="3" fill="none"/></svg>`,
   sac: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="84" rx="30" ry="8" fill="#2c2c34" opacity=".35"/><rect x="22" y="14" width="56" height="68" rx="12" fill="#c04a46" stroke="#2c2c34" stroke-width="4"/><ellipse cx="50" cy="18" rx="28" ry="8" fill="#d8645e" stroke="#2c2c34" stroke-width="3"/><path d="M22 36h56M22 62h56" stroke="#7a2a28" stroke-width="3"/></svg>`,
   boite: `<svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="3" fill="#c9a77e" stroke="#2c2c34" stroke-width="4"/><path d="M50 10v80" stroke="#2c2c34" stroke-width="3"/><path d="M10 50h40" stroke="#8a6a46" stroke-width="2"/></svg>`,
   fauteuil: `<svg viewBox="0 0 100 100"><rect x="14" y="16" width="72" height="72" rx="16" fill="#b8bcb8" opacity=".5"/><path d="M22 34c0-14 12-22 28-22s28 8 28 22v8H22z" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/><rect x="12" y="36" width="16" height="46" rx="7" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/><rect x="72" y="36" width="16" height="46" rx="7" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/><rect x="28" y="42" width="44" height="40" rx="5" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/></svg>`,
@@ -57,7 +58,7 @@ function tapisSVG(cells) {
 }
 
 const OBJ_NOMS = {
-  table: "Table", tv: "TV", plante: "Plante", etagere: "Étagère", boite: "Boîte", casier: "Casier", sac: "Sac de frappe", caisse: "Caisse enregistreuse",
+  table: "Table", tv: "TV", plante: "Plante", etagere: "Étagère", boite: "Boîte", casier: "Casier", sac: "Sac de frappe", statue: "Statue", caisse: "Caisse enregistreuse",
   fauteuil: "Fauteuil", tapis: "Tapis", lit: "Lit", fenetre: "Fenêtre"
 };
 const OCCUPABLE = { fauteuil: true, tapis: true, lit: true };
@@ -83,6 +84,8 @@ function faceSVG(look, crossed) {
     case "boucle":
       back = `<path d="M20 54c-4-30 12-44 30-44s34 14 30 44c2 14-4 28-10 30H30c-6-2-12-16-10-30z" fill="${L.hc}"/>`;
       front = `<path d="M29 42c4-14 12-20 21-20s17 6 21 20c-10-6-30-6-42 0z" fill="${L.hc}"/>`;
+      break;
+    case "chauve":
       break;
     default: /* court */
       front = `<path d="M28 44c-2-18 8-28 22-28s24 10 22 28c-4-8-12-12-22-12s-18 4-22 12z" fill="${L.hc}"/>`;

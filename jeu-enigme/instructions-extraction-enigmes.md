@@ -53,6 +53,7 @@ Identifie chaque meuble **d'abord par sa forme**, jamais par sa couleur : la cou
 | `caisse` | Caisse enregistreuse : petit appareil gris avec écran et rangée de boutons posé sur un comptoir. Non occupable. |
 | `casier` | Armoire métallique bleu foncé avec fentes d'aération et poignée (vestiaire). Peut couvrir 2 cases. Non occupable. |
 | `sac` | Sac de frappe : cylindre rouge vu de haut. Non occupable. |
+| `statue` | Statue grise sur un socle (galerie d'un manoir). Non occupable ; la page l'indique dans un encadré « Statue : ne peut pas être occupée ». |
 | *rectangle plein foncé sans pattes ni oreiller* | Souvent un comptoir ou un banc vu de haut : note-le `table` et signale-le dans QUESTIONS (seul le contrôle d'unicité de la solution permet de trancher). |
 | *fauteuil posé sur un tapis* | Les deux objets existent : liste le tapis sur **toutes** ses cases (fauteuil compris) **et** le fauteuil. |
 
@@ -79,13 +80,15 @@ Ne remplace jamais ces expressions par une coordonnée : recopie le texte du liv
 - **un autre homme et une femme dans sa pièce / deux hommes dans sa pièce** : le sexe se lit sur le portrait ; recopie l'indice et note le sexe de chaque portrait dans QUESTIONS si c'est ambigu.
 - **portaient des lunettes** : se vérifie sur les portraits (lunettes visibles) ; liste dans la réponse les suspects qui en portent.
 - **Pas de pièce vide / exactement deux cabines vides** : encadré « astuce » au bas de la page, à recopier dans ENCADRÉS (il sert de contrainte).
+- **dans la même pièce et la même colonne qu'une TV** : la TV est dans la même pièce que la personne et dans sa colonne (n'importe quelle rangée). **dans la dernière colonne** : la colonne N. **dans le rayon des …** : la pièce portant ce nom.
+- **n'était pas à côté d'une étagère, d'une table ou d'une boîte** : aucune de ces trois sortes de meubles n'est voisine de la case.
 - **la seule personne …** : personne d'autre, victime comprise, n'est dans cette situation.
 - **seul avec la victime / dans la même pièce** : la victime et le meurtrier occupent la même pièce.
 - **sur un lit / un fauteuil / un tapis** : seuls ces meubles sont occupables. Table, tv, plante, étagère, boîte, caisse enregistreuse, casier et sac de frappe ne le sont pas : le jeu refuse de poser un pion dessus.
 
 ## Noms de meubles à utiliser
 
-`table`, `tv`, `plante`, `etagere` (bibliothèque, commode, meuble de rangement), `boite` (carton, caisse de rangement), `caisse` (caisse enregistreuse), `casier`, `sac` (sac de frappe), `fauteuil`, `chaise`, `canape`, `tapis`, `lit`, `toilette`, `baignoire`, `douche`, `lavabo`, `comptoir`, `cuisiniere`, `frigo`, `piano`, `foyer`, `bureau`.
+`table`, `tv`, `plante`, `etagere` (bibliothèque, commode, meuble de rangement), `boite` (carton, caisse de rangement), `caisse` (caisse enregistreuse), `casier`, `sac` (sac de frappe), `statue`, `fauteuil`, `chaise`, `canape`, `tapis`, `lit`, `toilette`, `baignoire`, `douche`, `lavabo`, `comptoir`, `cuisiniere`, `frigo`, `piano`, `foyer`, `bureau`.
 Si un meuble n'entre dans aucune de ces catégories, écris `autre:<description>`.
 
 Les **tables** et les **comptoirs** peuvent couvrir 2 cases ou plus : liste-les toutes. Pour le **lit**, précise où se trouve la tête (l'oreiller) : `tete=haut`, `bas`, `gauche` ou `droite`.
@@ -152,6 +155,10 @@ Q2. …
 - **Tapis en L** : liste chaque case ; le jeu le dessine en L.
 - **Étiquettes cachant un meuble** : un nom de pièce (ex. « Boulangerie ») peut recouvrir le bas d'un meuble ; compte les cases d'après les pattes ou le motif visibles.
 - **Rangées de la grille vierge** : compte-les sur la grille vierge de la page (traits fins = cases, traits épais = murs) pour confirmer la taille ; la perspective de la photo fausse la hauteur apparente des rangées.
+- **Photo recadrée trop serré** : la grille est souvent coupée sur un côté quand on la recadre ; recadre avec une marge (≈ 5 % de plus) avant de compter les colonnes et les rangées. Compte-les par pièce (ex. 4 + 5 colonnes = 9).
+- **Pièce qui déborde d'une rangée** : une case isolée peut appartenir à la pièce voisine (ex. la case sous un mur partiel) ; suis toujours le mur épais, pas la rangée apparente.
+- **Tapis vert clair à double contour** (formes en L, en T, en « 7 ») : liste chaque case ; il se distingue d'une table par ses deux lignes de contour et l'absence de pattes. Un grand rectangle foncé **avec pattes** visibles est une table.
+- **Crâne chauve** : coiffure `chauve` dans les portraits (cheveux visibles seulement derrière la tête, ou aucun).
 - **Nom tronqué** : recopie le nom complet du suspect même s'il est long (ex. Alexander).
 - **Indice sans meuble ni pièce** (ex. « pas à côté d'un mur ») : recopie-le tel quel, il sert plus tard à départager les cases.
 
