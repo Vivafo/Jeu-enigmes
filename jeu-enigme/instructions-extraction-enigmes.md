@@ -20,7 +20,6 @@ Ton travail se limite à **transcrire fidèlement**. Ne résous pas l'énigme, n
 ## Règles de lecture
 
 - **Photos tournées** : la photo est souvent prise de côté (90° ou 180°). Avant de lire, redresse la grille pour que le **titre de la page soit à l'endroit**. La ligne 1 est alors celle du haut. Si tu traites l'image par programme, applique d'abord l'orientation EXIF (`ImageOps.exif_transpose`) avant toute rotation, sinon le résultat sera de travers.
-- **Plusieurs affaires sur une photo** : chaque fiche est indépendante (voir plus bas). Traite-les séparément.
 - **Titre et contexte** : note le numéro, le titre (ex. « 8. Jacuzzi dans le jardin ») et la phrase en italique juste en dessous.
 - **Pièces imbriquées** : une pièce peut se trouver entièrement à l'intérieur d'une autre (ex. JACUZZI au centre de TERRASSE). Elle reçoit sa propre lettre. Les murs noirs épais séparent les pièces.
 - **Post-it du Chef Williams** : recopie-le mot pour mot dans NOTE. Il contient parfois une règle de jeu (ex. « la terrasse et le jacuzzi sont des pièces différentes »).
@@ -36,13 +35,26 @@ Ton travail se limite à **transcrire fidèlement**. Ne résous pas l'énigme, n
 - **Portes** : ne les note pas, sauf si un indice en parle.
 - **Indices** : chaque suspect peut avoir un indice, mais pas forcément. Il arrive aussi qu'un indice se trouve sur une autre page que la grille. Recopie le texte **mot pour mot**, en français. Si la page est en anglais, traduis-la et donne aussi l'original. S'il n'y a pas d'indice, écris `AUCUN`. Note aussi le texte d'introduction et toute note de bas de page.
 
-## Précisions sur les dessins du livre
+## Reconnaître les formes (dessins vus de haut)
 
-- Un meuble brun ou bleu-vert avec des **pattes** est une **table**. Il n'y a pas de baignoire dans le jeu.
-- Un **tapis** a **deux lignes de contour** (un cadre dans un cadre).
-- La couleur d'un meuble ne dépend **pas** de l'objet mais de la **pièce** : ne pas s'en servir pour identifier un meuble.
+Identifie chaque meuble **d'abord par sa forme**, jamais par sa couleur : la couleur dépend de la **pièce**, pas de l'objet.
+
+| Meuble | Forme à reconnaître |
+|---|---|
+| `table` | Rectangle ou carré avec des **pattes** visibles aux coins (brun ou bleu-vert selon la pièce). Peut couvrir 2 cases ou plus. |
+| `tapis` | Rectangle plat avec **deux lignes de contour** (un cadre dans un cadre), sans pattes. Couvre 1 case ou plus. |
+| `lit` | Rectangle de **2 cases** avec un **oreiller** à une extrémité : c'est là que se trouve la tête. |
+| `fauteuil` | Siège d'**une case** avec un dossier épais d'un côté et des accoudoirs. |
+| `tv` | Petit rectangle plat et sombre (écran), une case. |
+| `plante` | Feuillage vert dans un pot rond, une case. |
+| `etagere` | Meuble étroit rempli de petits rectangles (livres, tiroirs). |
+| `boite` | Carré avec rabats ou ruban (carton, caisse). |
+
+- Il n'y a **pas de baignoire** dans ces fiches : un meuble brun ou bleu-vert avec des pattes est une table.
+- Les formes ci-dessus décrivent les fiches déjà vues. Si une forme ne correspond à aucune ligne du tableau, ne devine pas : pose une question avec `autre:<description>`.
+- Les **fenêtres** sont des cadres bleu clair posés sur le bord extérieur de la grille.
 - Le **post-it du Chef Williams** n'existe pas sur toutes les fiches : s'il n'est pas sur la page, écris `NOTE: AUCUNE`.
-- Chaque affaire a son propre nombre de personnages et ses propres indices ; les affaires n'ont aucun lien entre elles.
+- Chaque affaire a son propre nombre de personnages et ses propres indices, sans lien avec les autres.
 - La règle du jeu est toujours : une seule personne par ligne et par colonne.
 
 ## Vocabulaire des indices (à recopier tel quel, sans l'interpréter)
@@ -116,7 +128,7 @@ Q2. …
 
 - **Plancher** : décris le motif **et** les couleurs (ex. « dalle lilas », « losange mauve », « brique crème », « damier rose et jaune »). Deux pièces voisines ont toujours des planchers différents.
 - **Lit** : la tête est du côté de l'oreiller. Donne les 2 cases du lit **et** la position de la tête.
-- **Tapis et table sur plusieurs cases** : liste chaque case ; un tapis a un double contour, une table des pattes.
+- **Tapis et table sur plusieurs cases** : liste chaque case de l'objet.
 - **Fenêtre dans un coin de la grille** : précise le côté (`n`, `s`, `e`, `w`). Une case d'angle peut avoir une fenêtre sur le côté gauche **ou** haut : si tu hésites, pose la question.
 - **Pièce en L ou en U** : vérifie case par case ; la lettre doit suivre le mur noir, pas la forme du meuble.
 - **Nom tronqué** : recopie le nom complet du suspect même s'il est long (ex. Alexander).
@@ -133,4 +145,4 @@ Q2. …
 7. Si la solution est fournie, vérifie qu'il y a une seule personne par ligne et par colonne, la victime comprise.
 8. Si la solution n'est pas fournie, écris `NON FOURNIE` : l'intégration la déduira par résolution et la vérifiera (solution unique).
 
-Traite **une affaire par réponse**. Si les photos montrent plusieurs affaires, fais-les une à la suite de l'autre, chacune dans le format complet.
+Chaque photo montre **une seule fiche** (une affaire). Traite une affaire par réponse.
