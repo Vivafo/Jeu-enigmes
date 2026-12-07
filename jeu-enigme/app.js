@@ -19,9 +19,40 @@ function load() {
 }
 let stockageOK = true;
 function save() {
+  store.ts = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(store)); stockageOK = true; }
   catch (e) { stockageOK = false; }
+  idbPlanifier();
 }
+/* Deuxième copie automatique dans IndexedDB (récupérée seule au démarrage) */
+let idb = null, idbMinuterie = null;
+function idbOuvrir() {
+  return new Promise(res => {
+    try {
+      const r = indexedDB.open("enigme", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("s");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => res(null);
+    } catch (e) { res(null); }
+  });
+}
+function idbEcrire() {
+  clearTimeout(idbMinuterie); idbMinuterie = null;
+  if (!idb) return;
+  try { idb.transaction("s", "readwrite").objectStore("s").put(JSON.stringify(store), "store"); } catch (e) {}
+}
+function idbPlanifier() { if (!idbMinuterie) idbMinuterie = setTimeout(idbEcrire, 400); }
+function idbLire() {
+  return new Promise(res => {
+    if (!idb) return res(null);
+    try {
+      const r = idb.transaction("s").objectStore("s").get("store");
+      r.onsuccess = () => { try { res(JSON.parse(r.result)); } catch (e) { res(null); } };
+      r.onerror = () => res(null);
+    } catch (e) { res(null); }
+  });
+}
+window.addEventListener("pagehide", () => save());
 try { localStorage.setItem(KEY + ".test", "1"); localStorage.removeItem(KEY + ".test"); } catch (e) { stockageOK = false; }
 function profil() { return store.profiles.find(p => p.id === store.current); }
 function pdata() {
@@ -72,10 +103,8 @@ function ecranProfils() {
     <div class="profils-liste">${cartes}
       <div class="profil-carte nouveau" id="nouveau"><div class="polaroid"><div class="avatar plus">+</div><div class="nom-script">Nouveau</div></div><div class="bulle">Ajouter un joueur</div></div>
     </div>
-    ${stockageOK ? "" : `<p class="alerte">⚠ Ce navigateur ne garde pas les sauvegardes. Ouvre le fichier avec <b>Chrome</b> et utilise « Copie de sécurité » à la fin de chaque partie.</p>`}
-    <button class="btn" id="copie">💾 Copie de sécurité</button>
+    ${stockageOK ? `<p class="sauve-auto">💾 Sauvegarde automatique</p>` : `<p class="alerte">⚠ Ce navigateur ne garde pas les sauvegardes. Ouvre le jeu avec <b>Chrome</b>.</p>`}
   </div>`;
-  $("#copie").onclick = copieSecurite;
   app.querySelectorAll(".profil-carte[data-id]").forEach(el => el.onclick = e => {
     if (e.target.closest("[data-suppr]")) return;
     store.current = el.dataset.id; save(); ecranAccueil();
@@ -93,40 +122,6 @@ function ecranProfils() {
     };
   });
   $("#nouveau").onclick = nouveauProfil;
-}
-
-/* Copie de sécurité : exporter / importer toutes les sauvegardes dans un fichier */
-function copieSecurite() {
-  const box = modal(`<h2>Copie de sécurité</h2>
-    <p>Enregistre la progression de tous les joueurs dans un fichier (dossier <b>Téléchargements</b>). Utile avant de vider Chrome, de changer de tablette ou de remplacer le jeu par une nouvelle version.</p>
-    <div class="rangee"><button class="btn vert" id="exp">⬇ Enregistrer une copie</button></div>
-    <p>Pour récupérer une copie :</p>
-    <div class="rangee"><label class="btn">⬆ Charger une copie<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
-    <p id="msg"></p>`);
-  $("#exp", box).onclick = () => {
-    const d = new Date(), j = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-    const blob = new Blob([JSON.stringify({ jeu: "le-meurtrier-est", version: 1, store }, null, 1)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "meurtrier-sauvegarde-" + j + ".json";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    $("#msg", box).textContent = "Copie enregistrée dans Téléchargements.";
-  };
-  $("#imp", box).onchange = e => {
-    const f = e.target.files[0]; if (!f) return;
-    const r = new FileReader();
-    r.onload = () => {
-      try {
-        const o = JSON.parse(r.result), s = o.store || o;
-        if (!Array.isArray(s.profiles) || typeof s.data !== "object") throw 0;
-        const box2 = modal(`<h2>Remplacer les sauvegardes ?</h2><p>La copie contient ${s.profiles.length} joueur(s) : ${s.profiles.map(p => esc(p.name)).join(", ")}.<br>La progression actuelle sur cette tablette sera remplacée.</p>
-          <div class="rangee"><button class="btn" id="non">Annuler</button><button class="btn rouge" id="oui">Remplacer</button></div>`);
-        $("#non", box2).onclick = fermerModal;
-        $("#oui", box2).onclick = () => { store = s; store.current = null; save(); fermerModal(); ecranProfils(); };
-      } catch (err) { $("#msg", box).textContent = "Ce fichier n'est pas une copie valide."; }
-    };
-    r.readAsText(f);
-  };
 }
 
 function nouveauProfil() {
@@ -148,6 +143,7 @@ function nouveauProfil() {
     const id = "p" + Date.now().toString(36);
     store.profiles.push({ id, name: nom, color: couleur });
     store.current = id; save(); fermerModal(); ecranAccueil();
+    tutorielDiapos();
   };
   $("#oui", box).onclick = ok;
   inp.onkeydown = e => { if (e.key === "Enter") ok(); };
@@ -200,7 +196,7 @@ function ecranAccueil() {
   </div>`;
   $("#changer").onclick = () => { store.current = null; save(); ecranProfils(); };
   $("#regles").onclick = () => afficherRegles();
-  $("#tuto").onclick = () => ecranJeu(0);
+  $("#tuto").onclick = () => tutorielDiapos();
   if ($("#continuer")) $("#continuer").onclick = () => ecranJeu(suite.id);
   app.querySelectorAll(".tuile[data-id]").forEach(b => b.onclick = () => ecranJeu(+b.dataset.id));
 }
@@ -222,7 +218,7 @@ function ecranJeu(id) {
   const persos = [...Z.suspects, Object.assign({ victime: true }, Z.victim)];
 
   app.innerHTML = `
-  <div class="ecran jeu">
+  <div class="ecran jeu" style="--joueur:${profil() ? profil().color : "#2c2c34"}">
     <header class="barre">
       <button class="btn-icone" id="retour" title="Retour">◀</button>
       <div class="titre-affaire">${Z.tuto ? "" : `<span class="num">${Z.id}.</span> `}${esc(Z.title)}</div>
@@ -288,24 +284,26 @@ function carteSuspect(s) {
 /* ---------- Dessin du plan ---------- */
 function roomAt(r, c) { return Z.rooms[r] && Z.rooms[r][c]; }
 
-function dessinerPlan() {
-  const plan = $("#plan");
-  const R = Z.rooms.length, C = Z.rooms[0].length;
-  let sol = "", cases = "";
+const TEINTES = ["#ffcf8a", "#8ac8ff", "#a8e07a", "#f0a0d8", "#ffe76a", "#b0a8ff", "#7adcc8", "#ff9a8a"];
+/* Construit le plan d'une énigme (P). opts.crime : encadrer la pièce du crime ; opts.contenu(r,c) : HTML d'une case */
+function planHTML(P, opts = {}) {
+  const R = P.rooms.length, C = P.rooms[0].length;
+  const ra = (r, c) => P.rooms[r] && P.rooms[r][c];
+  const lettres = Object.keys(P.names);
+  let sol = "", teinte = "", cases = "";
   for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-    const rm = roomAt(r, c);
-    sol += `<div class="sol ${Z.floors?.[rm] || "planche-beige"}" style="grid-row:${r + 1};grid-column:${c + 1}"></div>`;
-    cases += `<div class="case" data-r="${r}" data-c="${c}" style="grid-row:${r + 1};grid-column:${c + 1}"></div>`;
+    const rm = ra(r, c), pos = `grid-row:${r + 1};grid-column:${c + 1}`;
+    sol += `<div class="sol ${P.floors?.[rm] || "planche-beige"}" style="${pos}"></div>`;
+    teinte += `<div style="${pos};background:${TEINTES[lettres.indexOf(rm) % TEINTES.length]}"></div>`;
+    cases += `<div class="case" data-r="${r}" data-c="${c}" style="${pos}">${opts.contenu ? opts.contenu(r, c) : ""}</div>`;
   }
-  // objets
   let objets = "";
-  for (const o of Z.objects) {
+  for (const o of P.objects) {
     let w = 1, h = 1, svg = ART[o.t];
     if (o.t === "lit") { if (o.d === "h") { w = 2; svg = ART.litH; } else { h = 2; svg = ART.litV; } }
     objets += `<div class="objet o-${o.t}" style="left:${o.c / C * 100}%;top:${o.r / R * 100}%;width:${w / C * 100}%;height:${h / R * 100}%">${svg}</div>`;
   }
-  // fenêtres
-  for (const f of Z.windows || []) {
+  for (const f of P.windows || []) {
     const horiz = f.s === "n" || f.s === "s";
     const x = f.s === "e" ? f.c + 1 : f.c, y = f.s === "s" ? f.r + 1 : f.r;
     const style = horiz
@@ -313,35 +311,41 @@ function dessinerPlan() {
       : `left:${x / C * 100}%;top:${(y + 0.2) / R * 100}%;height:${0.6 / R * 100}%;`;
     objets += `<div class="fenetre ${horiz ? "h" : "v"}" style="${style}"></div>`;
   }
-  // murs et lignes
   let fines = "", murs = "", crime = "";
-  const vicRoom = G.solved ? roomAt(...Z.solution.V) : null;
+  const vicRoom = opts.crime ? ra(...P.solution.V) : null;
   for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-    const rm = roomAt(r, c);
+    const rm = ra(r, c);
     const bords = [[r, c + 1, `M${c + 1} ${r}V${r + 1}`], [r + 1, c, `M${c} ${r + 1}H${c + 1}`],
                    [r, c - 1, `M${c} ${r}V${r + 1}`], [r - 1, c, `M${c} ${r}H${c + 1}`]];
     bords.forEach(([rr, cc, d], i) => {
-      const autre = roomAt(rr, cc);
+      const autre = ra(rr, cc);
       if (autre !== rm) { if (i < 2 || !autre) murs += d; if (vicRoom && rm === vicRoom) crime += d; }
       else if (i < 2) fines += d;
     });
   }
-  // étiquettes des pièces (sur la rangée du bas de chaque pièce)
+  // étiquettes : centrées en bas de chaque pièce
   let etiquettes = "";
-  for (const k of Object.keys(Z.names)) {
+  for (const k of lettres) {
     let bas = -1, cs = [];
-    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (roomAt(r, c) === k) { if (r > bas) { bas = r; cs = []; } if (r === bas) cs.push(c); }
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (ra(r, c) === k) { if (r > bas) { bas = r; cs = []; } if (r === bas) cs.push(c); }
+    if (bas < 0) continue;
     const milieu = (Math.min(...cs) + Math.max(...cs) + 1) / 2;
-    etiquettes += `<div class="etiquette" style="left:${milieu / C * 100}%;top:${(bas + 1) / R * 100}%">${esc(Z.names[k].toUpperCase())}</div>`;
+    etiquettes += `<div class="etiquette${vicRoom === k ? " crime" : ""}" style="left:${milieu / C * 100}%;top:${(bas + 1) / R * 100}%;border-color:${shadeOf(TEINTES[lettres.indexOf(k) % TEINTES.length])}">${esc(P.names[k].toUpperCase())}</div>`;
   }
-  plan.innerHTML = `
+  return `
     <div class="couche grille">${sol}</div>
+    <div class="couche grille teinte">${teinte}</div>
     <div class="couche">${objets}</div>
     <svg class="couche lignes" viewBox="-0.05 -0.05 ${C + 0.1} ${R + 0.1}" preserveAspectRatio="none">
       <path d="${fines}" class="fine"/><path d="${murs}" class="mur"/>${crime ? `<path d="${crime}" class="crime"/>` : ""}
     </svg>
     <div class="couche">${etiquettes}</div>
     <div class="couche grille cases">${cases}</div>`;
+}
+
+function dessinerPlan() {
+  const plan = $("#plan");
+  plan.innerHTML = planHTML(Z, { crime: G.solved });
   plan.querySelectorAll(".case").forEach(el => el.addEventListener("click", e => {
     if (e.target.closest(".token")) return;
     toucherCase(+el.dataset.r, +el.dataset.c);
@@ -528,16 +532,85 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) save(
 
 /* ---------- Tutoriel ---------- */
 function tutorielIntro() {
-  modal(`<div class="chef-bulle">${CHEF_SVG}<div class="bulle-bleue"><b>Bienvenue, inspecteur !</b><br>
-    Il y a eu un meurtre hier soir. Votre objectif : trouver qui était <b>seul avec la victime dans la même pièce</b>.</div></div>
-    <ol class="etapes">
-      <li>Chaque personne occupe une <b>ligne</b> et une <b>colonne</b> différentes.</li>
-      <li>On peut être sur un lit, un fauteuil ou un tapis, mais pas sur une table, une TV ou une plante.</li>
-      <li>Charlene n'a qu'une case possible, devant la fenêtre : glissez son pion <b>C</b> là.</li>
-      <li>Touchez les cases pour y mettre des ✕ (ou activez <b>✕ Auto</b>).</li>
-      <li>La victime va dans la <b>dernière case restante</b>. Puis, accusez !</li>
-    </ol>
-    <div class="rangee"><button class="btn vert" onclick="document.querySelector('#modal').classList.add('hidden')">C'est parti !</button></div>`);
+  modal(`<div class="chef-bulle">${CHEF_SVG}<div class="bulle-bleue"><b>À vous de jouer !</b><br>
+    Refaites l'exemple : placez <b>Charlene</b> devant la fenêtre, bloquez sa ligne et sa colonne avec des ✕, puis continuez.</div></div>
+    <div class="rangee"><button class="btn" id="revoir">🎓 Revoir les explications</button><button class="btn vert" id="go">C'est parti !</button></div>`);
+  $("#revoir").onclick = () => tutorielDiapos();
+  $("#go").onclick = fermerModal;
+}
+
+/* Plan de l'exemple avec, pour chaque étape : pions (P), nouveaux pions (N), ✕, nouveaux ✕, petites lettres (cases possibles) */
+function planTuto(etat, crime) {
+  const P = PUZZLES[0];
+  const lire = (txt) => { const o = {}; (txt || "").split(" ").filter(Boolean).forEach(t => { const [k, rc] = t.split("@"); o[rc] = k; }); return o; };
+  const pions = lire(etat.p), nouv = lire(etat.n), pos = lire(etat.pos);
+  const x = new Set((etat.x || "").split(" ").filter(Boolean)), xn = new Set((etat.xn || "").split(" ").filter(Boolean));
+  return `<div class="plan plan-tuto" style="--R:4;--C:4">${planHTML(P, {
+    crime,
+    contenu: (r, c) => {
+      const rc = r + "" + c;
+      if (nouv[rc]) return `<div class="token pose neuf${nouv[rc] === "V" ? " v" : ""}">${nouv[rc]}</div>`;
+      if (pions[rc]) return `<div class="token pose${pions[rc] === "V" ? " v" : ""}${crime && pions[rc] === "A" ? " coupable" : ""}">${pions[rc]}</div>`;
+      if (xn.has(rc)) return `<span class="croix neuf">✕</span>`;
+      if (x.has(rc)) return `<span class="croix">✕</span>`;
+      if (pos[rc]) return `<span class="possible">${pos[rc]}</span>`;
+      return "";
+    }
+  })}</div>`;
+}
+
+function tutorielDiapos(i = 0) {
+  const P = PUZZLES[0];
+  const pol = (s, vic) => `<div class="tuto-perso"><div class="polaroid petit">${faceSVG(s.look, vic)}<div class="nom-script">${esc(s.n)}</div></div><div class="bulle-indice${vic ? " rose" : ""}">${vic ? "<b>La victime.</b><br>Il était dans la dernière case restante." : s.clue}</div></div>`;
+  const tueur = P.suspects.find(s => s.k === P.killer);
+  const diapos = [
+    { t: "Bienvenue, inspecteur !", h: `<div class="chef-bulle">${CHEF_SVG}<div class="bulle-bleue">Il y a eu, vous vous en doutez, un meurtre hier soir. La bonne nouvelle, c'est que nous avons de nombreux suspects et des informations sur chacun d'entre eux. <b>Je vais vous montrer comment faire.</b></div></div>
+      <div class="encadre bleu"><h3>Votre objectif</h3><p>Identifier le meurtrier en trouvant qui était <b>dans la même pièce que la victime</b>.</p>
+      <h3>En résumé</h3><p>Localisez chaque suspect grâce aux indices donnés et en respectant les règles suivantes :</p>
+      <ul><li>Chaque personne se trouve dans une <b>colonne</b> et une <b>ligne</b> différentes.</li>
+      <li>Les <b>lits</b>, les <b>fauteuils</b> et les <b>tapis</b> sont les seuls objets qui peuvent être occupés. Les tables, les télévisions et les plantes ne peuvent pas être occupées.</li>
+      <li>La victime se trouve dans la <b>dernière case disponible</b>. La personne qui se trouvait <b>seule avec elle</b> dans la même pièce est le meurtrier.</li></ul></div>` },
+    { t: "Pas à pas", h: `<p class="centre">Voici un exemple. Cette affaire compte <b>trois suspects</b> et <b>une victime</b>. Ils doivent tous être placés sur cette scène de crime de <b>4×4</b> qui compte <b>deux pièces</b>.</p>
+      <div class="tuto-duo"><div><div class="fleche-note">3 suspects ⤵</div><div class="tuto-persos">${P.suspects.map(s => pol(s)).join("")}</div><div class="fleche-note">Victime ⤵</div>${pol(P.victim, true)}</div>
+      <div><div class="fleche-note">La scène de crime ⤵</div>${planTuto({})}<div class="fleche-note droite">⤴ 2 pièces : Salon et Chambre</div></div></div>` },
+    { t: "Remarque : « à côté de »", h: `<div class="encadre jaune tuto-duo"><p>Le mot-clé <b>« à côté de »</b> signifie directement <b>au-dessus</b>, <b>en dessous</b>, <b>à gauche</b> ou <b>à droite</b> d'un objet, <b>dans la même pièce</b>.<br><br>Les diagonales ne comptent pas.</p>${miniGrille(["xvx", "voX", "XXX"])}</div>
+      <p class="centre">L'objet est au centre (●). Les ✔ sont « à côté ». Les cases vertes sont dans une autre pièce : elles ne comptent pas.</p>` },
+    { t: "Examinons les indices", h: `<p class="centre"><b>1.</b> Selon les indices, Austin, Brycen et Charlene peuvent être dans l'une des cases suivantes.</p>
+      <div class="tuto-duo">${planTuto({ pos: "A@01 A@03 A@12 B@21 B@31 C@23" })}
+      <ul class="notes-tuto"><li><b>A</b> — Austin est <b>à côté d'une table</b> : 3 cases possibles.</li><li><b>B</b> — Brycen est <b>sur un lit</b> : les 2 cases du lit.</li><li><b>C</b> — Charlene est <b>devant une fenêtre</b> : 1 seule case.</li></ul></div>` },
+    { t: "IMPORTANT !", h: `<div class="encadre jaune"><p class="centre gros">Chaque personne occupe une <b>ligne</b> et une <b>colonne</b> différentes.</p>
+      <div class="tuto-mini"><div>${miniGrille(["..a", "..G", ".GG"])}<p>Si A est ici…</p></div><div class="fleche-grosse">➜</div><div>${miniGrille(["xxa", "..X", ".GX"])}<p>… alors personne d'autre ne peut être dans ces cases.</p></div></div></div>` },
+    { t: "Étape 2", h: `<div class="tuto-duo">${planTuto({ pos: "A@01 A@12 B@31", n: "C@23", xn: "03 13 20 21 22" })}
+      <p><b>2.</b> Charlene ne peut occuper qu'<b>une seule case</b>, on peut donc bloquer toutes les cases dans sa <b>ligne</b> et sa <b>colonne</b>.<br><br><span class="vert-txt">En vert : ce qui vient de changer.</span></p></div>` },
+    { t: "Étape 3", h: `<div class="tuto-duo">${planTuto({ pos: "A@01 A@12", p: "C@23", n: "B@31", x: "03 13 20 21 22" })}
+      <p><b>3.</b> Cela nous permet de trouver l'emplacement de <b>Brycen</b> sur la seule case restante du lit.</p></div>` },
+    { t: "Étape 4", h: `<div class="tuto-duo">${planTuto({ p: "C@23 B@31", n: "A@12", x: "03 13 20 21 22", xn: "01 11 30 32" })}
+      <p><b>4.</b> Une fois Brycen trouvé, on peut bloquer sa ligne et sa colonne. Il ne reste plus qu'<b>une case à côté de la table</b> pour <b>Austin</b>.</p></div>` },
+    { t: "Étape 5", h: `<div class="tuto-duo">${planTuto({ p: "C@23 B@31 A@12", n: "V@00", x: "03 13 20 21 22 01 11 30 32" })}
+      <p><b>5.</b> La victime est dans la <b>dernière case restante</b>. On peut donc placer <b>Vinny</b>.</p></div>` },
+    { t: "Enfin, identifions le meurtrier", h: `<p class="centre">Le meurtrier se trouvait <b>dans la même pièce que la victime</b>.</p>
+      <div class="tuto-duo">${planTuto({ p: "C@23 B@31 A@12 V@00", x: "03 13 20 21 22 01 11 30 32" }, true)}
+      <div><p class="centre">Austin était <b>seul dans le salon avec Vinny</b>, Austin est donc le meurtrier !</p>
+      <div class="prison"><div class="polaroid">${faceSVG(tueur.look)}<div class="barreaux"></div><div class="nom-script">${esc(tueur.n)}</div></div></div></div></div>` },
+    { t: "À vous de jouer !", h: `<div class="chef-bulle">${CHEF_SVG}<div class="bulle-bleue"><b>Austin, hein ?</b> Je savais bien qu'il était louche. Arrêtons-le !</div></div>
+      <div class="chef-bulle"><div class="bulle-bleue">Des questions ? Le bouton <b>📖</b> ouvre les règles et le <b>glossaire</b> en tout temps. Et maintenant, c'est parti ! Ces meurtres ne vont pas se résoudre tout seuls.</div></div>
+      <div class="rangee"><button class="btn" id="essai">✍ Refaire l'exemple moi-même</button>${PUZZLES.find(z => z.id === 1) ? `<button class="btn vert" id="aff1">Affaire 1 ▶</button>` : ""}</div>` }
+  ];
+  const d = diapos[i], n = diapos.length;
+  const box = modal(`<div class="tuto-tete"><h2>${d.t}</h2><span class="tuto-compte">${i + 1} / ${n}</span></div>
+    <div class="tuto-corps">${d.h}</div>
+    <div class="tuto-nav">
+      <button class="fleche-nav" id="prec" ${i ? "" : "disabled"} aria-label="Précédent">◀</button>
+      <div class="points">${diapos.map((_, j) => `<button class="point${j === i ? " actif" : ""}" data-j="${j}" aria-label="Page ${j + 1}"></button>`).join("")}</div>
+      ${i < n - 1 ? `<button class="fleche-nav suiv" id="suiv" aria-label="Suivant">▶</button>` : `<button class="fleche-nav" id="fin" aria-label="Fermer">✔</button>`}
+    </div>`, "tuto-box");
+  box.scrollTop = 0; box.parentElement.scrollTop = 0;
+  if (i) $("#prec", box).onclick = () => tutorielDiapos(i - 1);
+  if ($("#suiv", box)) $("#suiv", box).onclick = () => tutorielDiapos(i + 1);
+  if ($("#fin", box)) $("#fin", box).onclick = fermerModal;
+  box.querySelectorAll(".point").forEach(b => b.onclick = () => tutorielDiapos(+b.dataset.j));
+  if ($("#essai", box)) $("#essai", box).onclick = () => { fermerModal(); pdata().tutoVu = true; save(); ecranJeu(0); };
+  if ($("#aff1", box)) $("#aff1", box).onclick = () => { fermerModal(); ecranJeu(1); };
 }
 
 /* ============================================================
@@ -581,12 +654,24 @@ function afficherRegles(onglet = "regles") {
       <h3>3. Éliminez les « cases de croisement »</h3><p>Si une personne ne peut occuper que deux cases, voyez-les comme les coins d'un rectangle : personne d'autre ne peut occuper les deux autres coins. Même logique quand toutes les cases possibles s'alignent dans une seule ligne ou colonne.</p>`
   };
   const noms = { regles: "Règles", objets: "Objets", glossaire: "Glossaire", conseils: "Conseils de pro" };
-  const box = modal(`<h2>📖 Règles du jeu</h2>
+  const box = modal(`<h2>📖 Règles du jeu <button class="btn petit-btn" id="voirTuto">🎓 Tutoriel</button></h2>
     <div class="onglets">${Object.keys(pages).map(k => `<button class="onglet${k === onglet ? " actif" : ""}" data-o="${k}">${noms[k]}</button>`).join("")}</div>
     <div class="page-regle">${pages[onglet]}</div>`, "regles");
   box.querySelectorAll(".onglet").forEach(b => b.onclick = () => afficherRegles(b.dataset.o));
+  $("#voirTuto", box).onclick = () => tutorielDiapos();
 }
 
 /* ---------- Démarrage ---------- */
 if (store.current && profil()) ecranAccueil(); else ecranProfils();
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+idbOuvrir().then(async db => {
+  idb = db;
+  const copie = await idbLire();
+  if (copie && Array.isArray(copie.profiles) && (copie.ts || 0) > (store.ts || 0)) {
+    // la copie est plus récente (ou la sauvegarde principale a été perdue) : on la reprend sans rien demander
+    store = copie;
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+    if (!Z || !document.querySelector(".ecran.jeu")) { if (store.current && profil()) ecranAccueil(); else ecranProfils(); }
+  } else idbEcrire();
+});
 })();
