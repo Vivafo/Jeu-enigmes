@@ -285,7 +285,7 @@ function nomDe(k) { return (Z.suspects.find(s => s.k === k) || Z.victim).n; }
 
 function carteSuspect(s) {
   return `<div class="carte-suspect${s.victime ? " victime" : ""}" data-carte="${s.k}">
-    <div class="polaroid petit">${faceSVG(s.look, s.victime)}<div class="nom-script">${esc(s.n)}</div></div>
+    <div class="polaroid petit">${faceSVG(s.look, s.victime)}<div class="nom-script${s.n.length > 9 ? " long" : ""}">${esc(s.n)}</div></div>
     <div class="bulle-indice">${s.victime ? "<b>La victime.</b><br>" + (s.clue || "Dans la dernière case restante.") : s.clue}</div>
     <div class="token pion${s.victime ? " v" : ""}" data-k="${s.k}">${s.k}</div>
   </div>`;
@@ -341,7 +341,9 @@ function planHTML(P, opts = {}) {
       r0 = Math.min(...o.cells.map(p => p[0])); c0 = Math.min(...o.cells.map(p => p[1]));
       h = Math.max(...o.cells.map(p => p[0])) - r0 + 1; w = Math.max(...o.cells.map(p => p[1])) - c0 + 1;
       const rel = o.cells.map(p => [p[0] - r0, p[1] - c0]);
+      const rect = o.cells.length === w * h;
       if (o.t === "table") svg = tableSVG(rel);
+      else if (o.t === "tapis" && !rect) svg = tapisSVG(rel);
       else svg = svg.replace("<svg ", '<svg preserveAspectRatio="none" ');
     } else if (o.t === "lit") { if (o.d === "h") { w = 2; svg = ART.litH; } else { h = 2; svg = ART.litV; } }
     objets += `<div class="objet o-${o.t}${o.cells ? " multi" : ""}" style="left:${c0 / C * 100}%;top:${r0 / R * 100}%;width:${w / C * 100}%;height:${h / R * 100}%">${svg}</div>`;
@@ -475,7 +477,7 @@ function enleverAutoX(src, k) {
   return n;
 }
 /* Objets sur lesquels personne ne peut se tenir */
-const NON_OCCUPABLES = ["table", "tv", "plante", "etagere", "boite", "caisse"];
+const NON_OCCUPABLES = ["table", "tv", "plante", "etagere", "boite", "caisse", "casier", "sac"];
 function objetBloquant(r, c) {
   for (const o of Z.objects) {
     if (!NON_OCCUPABLES.includes(o.t)) continue;
@@ -574,7 +576,7 @@ function accuser() {
   if (G.solved) return;
   const box = modal(`<h2>Qui est le meurtrier ?</h2>
     <p>Le meurtrier était seul avec la victime dans la même pièce.</p>
-    <div class="choix-suspects">${Z.suspects.map(s => `<button class="choix" data-k="${s.k}"><div class="polaroid petit">${faceSVG(s.look)}<div class="nom-script">${esc(s.n)}</div></div></button>`).join("")}</div>`);
+    <div class="choix-suspects">${Z.suspects.map(s => `<button class="choix" data-k="${s.k}"><div class="polaroid petit">${faceSVG(s.look)}<div class="nom-script${s.n.length > 9 ? " long" : ""}">${esc(s.n)}</div></div></button>`).join("")}</div>`);
   box.querySelectorAll(".choix").forEach(b => b.onclick = () => {
     if (b.dataset.k === Z.killer) victoire();
     else {
@@ -661,7 +663,7 @@ function planTuto(etat, crime) {
 
 function tutorielDiapos(i = 0) {
   const P = PUZZLES[0];
-  const pol = (s, vic) => `<div class="tuto-perso"><div class="polaroid petit">${faceSVG(s.look, vic)}<div class="nom-script">${esc(s.n)}</div></div><div class="bulle-indice${vic ? " rose" : ""}">${vic ? "<b>La victime.</b><br>Il était dans la dernière case restante." : s.clue}</div></div>`;
+  const pol = (s, vic) => `<div class="tuto-perso"><div class="polaroid petit">${faceSVG(s.look, vic)}<div class="nom-script${s.n.length > 9 ? " long" : ""}">${esc(s.n)}</div></div><div class="bulle-indice${vic ? " rose" : ""}">${vic ? "<b>La victime.</b><br>Il était dans la dernière case restante." : s.clue}</div></div>`;
   const tueur = P.suspects.find(s => s.k === P.killer);
   const diapos = [
     { t: "Bienvenue, inspecteur !", h: `<div class="chef-bulle">${CHEF_SVG}<div class="bulle-bleue">Il y a eu, vous vous en doutez, un meurtre hier soir. La bonne nouvelle, c'est que nous avons de nombreux suspects et des informations sur chacun d'entre eux. <b>Je vais vous montrer comment faire.</b></div></div>
@@ -731,11 +733,11 @@ function afficherRegles(onglet = "regles") {
     regles: `<h3>Votre objectif</h3><p>Identifier le meurtrier en trouvant qui était dans la même pièce que la victime.</p>
       <h3>En résumé</h3><p>Localisez chaque suspect grâce aux indices, en respectant ces règles :</p>
       <ul><li>Chaque personne se trouve dans une <b>ligne</b> et une <b>colonne</b> différentes.</li>
-      <li>Les <b>lits, fauteuils et tapis</b> sont les seuls objets qui peuvent être occupés. Les tables, TV, plantes, étagères, boîtes et caisses enregistreuses ne peuvent pas l'être.</li>
+      <li>Les <b>lits, fauteuils et tapis</b> sont les seuls objets qui peuvent être occupés. Les tables, TV, plantes, étagères, boîtes, caisses enregistreuses, casiers et sacs de frappe ne peuvent pas l'être.</li>
       <li>La <b>victime</b> se trouve dans la dernière case disponible. La personne qui se trouvait <b>seule avec elle</b> dans la même pièce est le meurtrier.</li></ul>
       <h3>Dans l'application</h3><ul><li><b>Glissez</b> un pion sur une case, ou touchez le pion puis la case.</li><li>Touchez un pion posé pour le retirer.</li><li>Touchez une case vide pour un <b>✕</b>, retouchez pour l'enlever.</li><li><b>✕ Auto</b> : place les ✕ sur la ligne et la colonne du pion posé.</li><li><b>↶ / ↷</b> : reculer et avancer, sans limite.</li><li>Quand vous êtes sûr, touchez <b>Accuser</b>.</li></ul>`,
     objets: `<h3>Peuvent être occupés</h3><div class="objs vert">${objets(["fauteuil", "tapis", "lit"])}</div>
-      <h3>Ne peuvent pas être occupés</h3><div class="objs rouge">${objets(["table", "tv", "plante", "etagere", "boite", "caisse"])}</div>
+      <h3>Ne peuvent pas être occupés</h3><div class="objs rouge">${objets(["table", "tv", "plante", "etagere", "boite", "caisse", "casier", "sac"])}</div>
       <h3>Fenêtre</h3><div class="objs bleu"><div class="obj"><div class="ico"><div class="fenetre-ex"></div></div>Fenêtre</div></div>
       <p>Une fenêtre est un objet particulier qui n'apparaît que sur les lignes épaisses de la grille. Elle peut se trouver au bord de la grille ou entre deux cases : dans ce cas, elle est adjacente aux deux cases.</p>`,
     glossaire: `<div class="gloss">

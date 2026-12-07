@@ -107,9 +107,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @supports (aspect-ratio: 1) { .plan { width: min(100%, calc(72vh * var(--C) / var(--R))); width: min(100%, calc(72dvh * var(--C) / var(--R))); } }
 .couche { position: absolute; inset: 0; }
 .grille { display: grid; grid-template-columns: repeat(var(--C), 1fr); grid-template-rows: repeat(var(--R), 1fr); }
-.objet { position: absolute; padding: 4%; pointer-events: none; }
-.objet svg { width: 100%; height: 100%; display: block; }
-.objet.o-tapis, .objet.o-lit { padding: 2%; }
+.objet { position: absolute; padding: 0; pointer-events: none; }
+.objet svg { width: 100%; height: 100%; display: block; box-sizing: border-box; padding: 12%; }
+.objet.o-tapis svg, .objet.o-lit svg { padding: 4%; }
 .lignes { width: 100%; height: 100%; pointer-events: none; }
 .lignes .fine { stroke: rgba(44,44,52,.45); stroke-width: .025; fill: none; }
 .lignes .mur { stroke: var(--encre); stroke-width: .16; fill: none; stroke-linecap: square; }
@@ -151,6 +151,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .brique-menthe { background: linear-gradient(0deg, #b4d0c4 0 3%, transparent 3% 50%, #b4d0c4 50% 53%, transparent 53%) 0 0 / 100% 100% no-repeat, linear-gradient(90deg, #b4d0c4 0 3%, transparent 3% 50%, #b4d0c4 50% 53%, transparent 53%) 0 0 / 100% 50% no-repeat, linear-gradient(90deg, transparent 25%, #b4d0c4 25% 28%, transparent 28% 75%, #b4d0c4 75% 78%, transparent 78%) 0 100% / 100% 50% no-repeat, #dcece5; }
 /* Planchers des affaires 5 et 6 */
 .planche-jaune { background: repeating-linear-gradient(90deg, #f6f0c4 0 31%, #e6dea4 31% 33%), #f6f0c4; }
+.damier-peche { background: conic-gradient(#f7dfcc 25%, #edc7a9 0 50%, #f7dfcc 0 75%, #edc7a9 0) 0 0 / 50% 50%; }
+.damier-bleu { background: conic-gradient(#f2f4fc 25%, #b9c4ea 0 50%, #f2f4fc 0 75%, #b9c4ea 0) 0 0 / 50% 50%; }
+.damier-saumon { background: conic-gradient(#f6cfc4 25%, #fce8e0 0 50%, #f6cfc4 0 75%, #fce8e0 0) 0 0 / 50% 50%; }
+.damier-rouge { background: conic-gradient(#f1b9b9 25%, #fff5f5 0 50%, #f1b9b9 0 75%, #fff5f5 0) 0 0 / 50% 50%; }
+.damier-lilas { background: conic-gradient(#f2effb 25%, #cfc6e8 0 50%, #f2effb 0 75%, #cfc6e8 0) 0 0 / 50% 50%; }
+.damier-mauve { background: conic-gradient(#f7e8f1 25%, #e1c2dd 0 50%, #f7e8f1 0 75%, #e1c2dd 0) 0 0 / 50% 50%; }
+.losange-lilas { background: linear-gradient(45deg, #cdc2e6 25%, transparent 25% 75%, #cdc2e6 75%), linear-gradient(-45deg, #cdc2e6 25%, transparent 25% 75%, #cdc2e6 75%), #efeaf9; }
+.carreau-blanc { background: linear-gradient(#c8c8d4 0 2%, transparent 2%) 0 0 / 100% 33.3%, linear-gradient(90deg, #c8c8d4 0 2%, transparent 2%) 0 0 / 33.3% 100%, #f5f5f9; }
+.carreau-vert { background: linear-gradient(#c9deb8 0 2%, transparent 2%) 0 0 / 100% 33.3%, linear-gradient(90deg, #c9deb8 0 2%, transparent 2%) 0 0 / 33.3% 100%, #e9f4de; }
+.carreau-lilas { background: linear-gradient(#d3cae6 0 2%, transparent 2%) 0 0 / 100% 33.3%, linear-gradient(90deg, #d3cae6 0 2%, transparent 2%) 0 0 / 33.3% 100%, #f3f0fa; }
+.dalle-azur { background: linear-gradient(#9fb4de 0 2%, transparent 2%) 0 0 / 100% 50.0%, linear-gradient(90deg, #9fb4de 0 2%, transparent 2%) 0 0 / 50.0% 100%, #c8d6f3; }
+.brique-lavande { background: linear-gradient(0deg, #c0bde0 0 3%, transparent 3% 50%, #c0bde0 50% 53%, transparent 53%) 0 0 / 100% 100% no-repeat, linear-gradient(90deg, #c0bde0 0 3%, transparent 3% 50%, #c0bde0 50% 53%, transparent 53%) 0 0 / 100% 50% no-repeat, linear-gradient(90deg, transparent 25%, #c0bde0 25% 28%, transparent 28% 75%, #c0bde0 75% 78%, transparent 78%) 0 100% / 100% 50% no-repeat, #e5e3f5; }
+.brique-lilas { background: linear-gradient(0deg, #cdc4e4 0 3%, transparent 3% 50%, #cdc4e4 50% 53%, transparent 53%) 0 0 / 100% 100% no-repeat, linear-gradient(90deg, #cdc4e4 0 3%, transparent 3% 50%, #cdc4e4 50% 53%, transparent 53%) 0 0 / 100% 50% no-repeat, linear-gradient(90deg, transparent 25%, #cdc4e4 25% 28%, transparent 28% 75%, #cdc4e4 75% 78%, transparent 78%) 0 100% / 100% 50% no-repeat, #efebf9; }
+.planche-lilas { background: repeating-linear-gradient(90deg, #ece7f6 0 48%, #d8cfeb 48% 50%); }
+.cailloux-gris { background: radial-gradient(circle at 30% 30%, #aebfb8 0 24%, transparent 26%) 0 0 / 50% 50%, radial-gradient(circle at 75% 75%, #9fb3ab 0 24%, transparent 26%) 0 0 / 50% 50%, #cddad4; }
 .losange-creme { background: linear-gradient(45deg, #f7e6cc 25%, transparent 25% 75%, #f7e6cc 75%), linear-gradient(-45deg, #f7e6cc 25%, transparent 25% 75%, #f7e6cc 75%), #ecd6b4; }
 .parquet-brun { background: repeating-linear-gradient(90deg, #d9b98e 0 23%, #c7a476 23% 25%); }
 .gazon { background: radial-gradient(#8fc46e 20%, transparent 21%) 0 0 / 25% 25%, #a6d486; }
@@ -284,7 +299,7 @@ textarea.bloc { width: 100%; min-height: 45vh; font: inherit; font-size: 1.1rem;
 #possibles.actif { background: #4a5a9a; }
 
 /* Objets sur plusieurs cases */
-.objet.multi { padding: 1%; }
+.objet.multi svg { padding: 1.5%; }
 /* Nom d'un symbole au toucher */
 #bulle-symbole { position: absolute; z-index: 30; transform: translate(-50%, calc(-100% - 4px)); background: #2e3348; color: #fff; font-weight: 700; font-size: .95rem; padding: 4px 10px; border-radius: 10px; pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity .15s; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
 #bulle-symbole.dessous { transform: translate(-50%, 4px); }
@@ -293,6 +308,8 @@ textarea.bloc { width: 100%; min-height: 45vh; font: inherit; font-size: 1.1rem;
 .indices-loupe { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .bulle-loupe { display: flex; align-items: center; gap: 8px; background: #e6e2f4; border: 2px solid #9a90c8; border-radius: 16px; padding: 6px 12px; font-size: .95rem; line-height: 1.25; }
 .bulle-loupe .loupe { font-size: 1.3rem; }
+
+.nom-script.long { font-size: .78rem !important; letter-spacing: -.03em; }
 
 </style>
 </head>
@@ -307,7 +324,7 @@ textarea.bloc { width: 100%; min-height: 45vh; font: inherit; font-size: 1.1rem;
  * rooms   : une chaîne par ligne, une lettre par case = pièce
  * names   : nom affiché de chaque pièce (lettre -> nom)
  * objects : {t, r, c}   (r = ligne, c = colonne, à partir de 0 ; sur les fiches d'extraction, (1,1) = case en haut à gauche)
- *           t = table | tv | plante | etagere | boite   (non occupables)
+ *           t = table | tv | plante | etagere | boite | caisse | casier | sac   (non occupables ; sac = sac de frappe)
  *               fauteuil | tapis | lit                 (occupables)
  *           lit : d = 'h' (horizontal, tête à gauche) ou 'v' (vertical, tête en haut)
  * windows : {r, c, s}  s = côté de la case : n | s | e | w
@@ -547,6 +564,268 @@ const PUZZLES = [
     killer: "C"
   },
   {
+    id: 25,
+    title: "Le salon de coiffure",
+    subtitle: "Ils devraient peut-être changer le nom de l'endroit. « Dernier coup de ciseaux », ça semble un peu déplacé, maintenant.",
+    note: "",
+    rooms: ["AABBBBBC", "AABBBBBC", "AABBBBCC", "BBBBBBCC", "BBBBBBDD", "BBEEEEDD", "BEEEEEDD", "BEEEEEDD"],
+    names: { A: "Entrepôt", B: "Salon", C: "Bureau", D: "Salle de repos", E: "Salle d'attente" },
+    floors: { A: "carreau-lilas", B: "losange-lilas", C: "carreau-lilas", D: "damier-mauve", E: "carreau-lilas" },
+    objects: [
+      { t: "tapis", cells: [[2, 2], [2, 3], [2, 4], [3, 2]] },
+      { t: "tapis", cells: [[5, 0], [6, 0]] },
+      { t: "tapis", cells: [[7, 3], [7, 4]] },
+      { t: "table", r: 2, c: 1 },
+      { t: "table", r: 0, c: 2 },
+      { t: "table", r: 3, c: 0 },
+      { t: "table", r: 4, c: 1 },
+      { t: "table", r: 6, c: 1 },
+      { t: "table", r: 0, c: 7 },
+      { t: "table", r: 4, c: 6 },
+      { t: "table", cells: [[0, 4], [0, 5], [0, 6]] },
+      { t: "table", cells: [[6, 3], [6, 4]] },
+      { t: "etagere", r: 0, c: 0 },
+      { t: "etagere", r: 1, c: 0 },
+      { t: "etagere", r: 5, c: 3 },
+      { t: "tv", r: 3, c: 5 },
+      { t: "tv", r: 3, c: 7 },
+      { t: "plante", r: 5, c: 4 },
+      { t: "plante", r: 7, c: 7 },
+      { t: "fauteuil", r: 1, c: 2 },
+      { t: "fauteuil", r: 1, c: 4 },
+      { t: "fauteuil", r: 1, c: 6 },
+      { t: "fauteuil", r: 3, c: 1 },
+      { t: "fauteuil", r: 7, c: 2 },
+      { t: "fauteuil", r: 7, c: 5 },
+      { t: "fauteuil", r: 2, c: 7 },
+      { t: "fauteuil", r: 5, c: 7 }
+    ],
+    windows: [],
+    suspects: [
+      { n: "Alice", k: "A", clue: "À exactement <b>une colonne</b> à l'<b>est</b> d'elle, il y avait quelqu'un à côté d'une <b>plante</b>.", look: { hair: "chignon", hc: "#b8c8d8", skin: "#e0b090", bg: "#a070c0", glasses: true } },
+      { n: "Betty", k: "B", clue: "À exactement <b>une ligne</b> au <b>sud</b> d'elle, il y avait quelqu'un à côté d'une <b>étagère</b>.", look: { hair: "carre", hc: "#4a3228", skin: "#e0a878", bg: "#6a5ab0", glasses: true } },
+      { n: "Chanel", k: "C", clue: "Elle était assise dans un <b>fauteuil</b>.", look: { hair: "long", hc: "#a03a3a", skin: "#f0c2a0", bg: "#e8a8b0" } },
+      { n: "Dorothy", k: "D", clue: "Elle était à côté d'une <b>table</b>.", look: { hair: "carre", hc: "#1e1a18", skin: "#8a5a3a", bg: "#a8c0e8" } },
+      { n: "Elisa", k: "E", clue: "Elle était dans la <b>salle d'attente</b> avec une personne assise dans un <b>fauteuil</b>.", look: { hair: "court", hc: "#a04030", skin: "#f0c2a0", bg: "#6a50a8" } },
+      { n: "Francesca", k: "F", clue: "Elle était dans la <b>troisième colonne</b>.", look: { hair: "boucle", hc: "#c8a850", skin: "#f0c2a0", bg: "#e8c8c8" } },
+      { n: "Glory", k: "G", clue: "Elle était sur un <b>tapis</b>. Toutes les personnes dans sa pièce portaient des <b>lunettes</b>.", look: { hair: "court", hc: "#1e1a18", skin: "#e0b090", bg: "#f4f0f8", glasses: true } }
+    ],
+    victim: { n: "Valerie", k: "V", clue: "Elle était <b>seule</b> avec le <b>meurtrier</b>.", look: { hair: "boucle", hc: "#b090d8", skin: "#e0a878", bg: "#a04050" } },
+    solution: { F: [7, 2], C: [2, 7], G: [6, 0], E: [5, 5], D: [1, 1], A: [4, 4], B: [0, 3], V: [3, 6] },
+    killer: "C"
+  },
+  {
+    id: 26,
+    title: "Le magasin de vêtements",
+    subtitle: "Leurs habits sont à couper le souffle.",
+    note: "",
+    encadres: [
+      { titre: "Astuce", astuce: true, texte: "Exactement deux cabines d'essayage étaient vides." }
+    ],
+    rooms: ["AABBCCDDD", "AABBCCDDD", "AABBCCDDD", "EEEEEEEGG", "EEEEEEEGG", "EEEEEEEGG", "EEEEEEEHH", "EEFFFEEHH", "EEFFFEEHH"],
+    names: { A: "Cabine 1", B: "Cabine 2", C: "Cabine 3", D: "Cabine 4", E: "Magasin", F: "Entrée", G: "Cabine 5", H: "Cabine 6" },
+    floors: { A: "damier-lilas", B: "damier-mauve", C: "damier-lilas", D: "damier-mauve", E: "losange-lilas", F: "damier-mauve", G: "damier-lilas", H: "damier-mauve" },
+    objects: [
+      { t: "tapis", cells: [[4, 2], [4, 3], [4, 4], [5, 2], [5, 3], [5, 4]] },
+      { t: "tapis", cells: [[8, 2], [8, 3], [8, 4]] },
+      { t: "lit", r: 1, c: 1, d: "v" },
+      { t: "table", cells: [[0, 2], [0, 3]] },
+      { t: "table", cells: [[1, 5], [2, 5]] },
+      { t: "table", cells: [[0, 6], [0, 7], [0, 8], [1, 8]] },
+      { t: "table", cells: [[4, 8], [5, 8]] },
+      { t: "table", r: 5, c: 1 },
+      { t: "table", r: 4, c: 5 },
+      { t: "table", r: 6, c: 8 },
+      { t: "table", r: 8, c: 7 },
+      { t: "etagere", r: 4, c: 1 },
+      { t: "etagere", r: 5, c: 5 },
+      { t: "etagere", r: 6, c: 6 },
+      { t: "etagere", r: 7, c: 1 },
+      { t: "plante", r: 3, c: 6 },
+      { t: "plante", r: 7, c: 2 },
+      { t: "fauteuil", r: 0, c: 1 },
+      { t: "fauteuil", r: 1, c: 3 },
+      { t: "fauteuil", r: 0, c: 5 },
+      { t: "fauteuil", r: 1, c: 7 },
+      { t: "fauteuil", r: 4, c: 3 },
+      { t: "fauteuil", r: 4, c: 7 },
+      { t: "fauteuil", r: 6, c: 7 }
+    ],
+    windows: [],
+    suspects: [
+      { n: "Adeline", k: "A", clue: "Elle était dans la <b>cabine d'essayage 1</b> ou <b>6</b>, à côté d'un <b>fauteuil</b>.", look: { hair: "chignon", hc: "#e8e8ee", skin: "#c89070", bg: "#5a4a78", glasses: true } },
+      { n: "Brigitte", k: "B", clue: "C'était la <b>seule</b> personne assise dans un <b>fauteuil</b>.", look: { hair: "long", hc: "#1e1a18", skin: "#e0b090", bg: "#8a6ab0" } },
+      { n: "Carissa", k: "C", clue: "Elle était dans la <b>cinquième ligne</b>.", look: { hair: "carre", hc: "#6a3a28", skin: "#f0c2a0", bg: "#9a6ab0" } },
+      { n: "Dylan", k: "D", clue: "Il était sur un <b>tapis</b>.", look: { hair: "court", hc: "#e8d040", skin: "#f0c2a0", bg: "#e8e8f4", glasses: true, beard: true } },
+      { n: "Eleanor", k: "E", clue: "Elle n'était <b>pas à côté</b> d'une <b>table</b> ni d'un <b>fauteuil</b>.", look: { hair: "boucle", hc: "#1e1a18", skin: "#d9a47c", bg: "#8a6aa8" } },
+      { n: "Felicity", k: "F", clue: "Elle était <b>seule</b> dans la <b>cabine d'essayage 4</b>.", look: { hair: "chignon", hc: "#8a5a38", skin: "#e0a07c", bg: "#b080c0" } },
+      { n: "Garrett", k: "G", clue: "C'était la personne <b>debout</b> la <b>plus à l'est</b> de sa pièce.", look: { hair: "court", hc: "#e0b080", skin: "#e0a878", bg: "#8a6ab8", beard: true } },
+      { n: "Hannah", k: "H", clue: "Il y avait <b>deux hommes</b> dans sa pièce qui étaient <b>à côté</b> d'une <b>étagère</b>.", look: { hair: "carre", hc: "#1e1a18", skin: "#8a5a38", bg: "#e8e8f4" } }
+    ],
+    victim: { n: "Violet", k: "V", clue: "Elle était <b>seule</b> avec le <b>meurtrier</b>.", look: { hair: "carre", hc: "#1e1a18", skin: "#e0b090", bg: "#a8404a" } },
+    solution: { A: [7, 7], F: [1, 6], C: [4, 0], B: [0, 1], D: [5, 4], H: [3, 3], E: [2, 2], G: [6, 5], V: [8, 8] },
+    killer: "A"
+  },
+  {
+    id: 27,
+    title: "Restaurant au bord de la mer",
+    subtitle: "Les témoins ne vont pas être d'une grande aide… ils se sont tous fermés comme des huîtres.",
+    note: "",
+    rooms: ["AAABBCCCC", "AAABBCCCC", "BBBBBBBCC", "BBBBBBBCC", "BBBBBBBDD", "DDDDDDDDD", "DDDDDDDDD", "EEEEDDDFF", "EEEEFFFFF"],
+    names: { A: "Toilettes", B: "Salle à manger", C: "Cuisine", D: "Terrasse", E: "Zone VIP", F: "Mer" },
+    floors: { A: "dalle-lilas", B: "planche-lilas", C: "damier-lilas", D: "brique-lilas", E: "dalle-lavande", F: "cailloux-gris" },
+    objects: [
+      { t: "tapis", cells: [[1, 0], [1, 1], [1, 2]] },
+      { t: "tapis", cells: [[0, 3], [0, 4]] },
+      { t: "tapis", cells: [[2, 6], [3, 6]] },
+      { t: "tapis", cells: [[5, 4], [5, 5]] },
+      { t: "table", r: 0, c: 2 },
+      { t: "table", r: 0, c: 7 },
+      { t: "table", r: 3, c: 0 },
+      { t: "table", r: 3, c: 5 },
+      { t: "table", r: 6, c: 4 },
+      { t: "table", r: 7, c: 0 },
+      { t: "table", r: 8, c: 2 },
+      { t: "table", cells: [[2, 8], [3, 7], [3, 8]] },
+      { t: "table", cells: [[3, 2], [3, 3]] },
+      { t: "table", cells: [[6, 1], [6, 2]] },
+      { t: "table", cells: [[6, 6], [6, 7]] },
+      { t: "etagere", r: 0, c: 5 },
+      { t: "etagere", r: 0, c: 6 },
+      { t: "etagere", r: 1, c: 8 },
+      { t: "plante", r: 0, c: 0 },
+      { t: "plante", r: 4, c: 0 },
+      { t: "plante", r: 4, c: 8 },
+      { t: "fauteuil", r: 0, c: 1 },
+      { t: "fauteuil", r: 2, c: 0 },
+      { t: "fauteuil", r: 2, c: 2 },
+      { t: "fauteuil", r: 2, c: 5 },
+      { t: "fauteuil", r: 3, c: 1 },
+      { t: "fauteuil", r: 3, c: 4 },
+      { t: "fauteuil", r: 5, c: 1 },
+      { t: "fauteuil", r: 5, c: 3 },
+      { t: "fauteuil", r: 5, c: 6 },
+      { t: "fauteuil", r: 6, c: 0 },
+      { t: "fauteuil", r: 6, c: 3 },
+      { t: "fauteuil", r: 6, c: 5 },
+      { t: "fauteuil", r: 7, c: 1 },
+      { t: "fauteuil", r: 8, c: 3 }
+    ],
+    windows: [],
+    suspects: [
+      { n: "Alan", k: "A", clue: "Il était sur la <b>terrasse</b>. Il n'était <b>pas</b> assis.", look: { hair: "court", hc: "#6a4a38", skin: "#e0a07c", bg: "#6a4a90", beard: true } },
+      { n: "Briana", k: "B", clue: "Elle était <b>à côté</b> d'une <b>étagère</b>.", look: { hair: "long", hc: "#a03050", skin: "#f0c2a0", bg: "#8a6ab8", glasses: true } },
+      { n: "Courtney", k: "C", clue: "Elle était assise dans un <b>fauteuil</b>, dans la <b>salle à manger</b>.", look: { hair: "long", hc: "#8a5a3a", skin: "#f0c2a0", bg: "#9ab8a0", glasses: true } },
+      { n: "Deena", k: "D", clue: "Elle n'était <b>pas à côté</b> d'une <b>table</b>.", look: { hair: "boucle", hc: "#1e1a18", skin: "#9a6a4a", bg: "#5a6aa8" } },
+      { n: "Eugene", k: "E", clue: "Il était aux <b>toilettes</b>.", look: { hair: "court", hc: "#dcdce4", skin: "#e0a878", bg: "#5a8a8a" } },
+      { n: "Fabrice", k: "F", clue: "Il était au <b>sud</b> de <b>Deena</b>.", look: { hair: "court", hc: "#3a2a20", skin: "#e0a07c", bg: "#6a4a8a" } },
+      { n: "Graham", k: "G", clue: "Il était avec <b>Briana</b>.", look: { hair: "court", hc: "#1e1a18", skin: "#d09060", bg: "#a8d0d8", beard: true } },
+      { n: "Hope", k: "H", clue: "C'était la <b>seule</b> personne sur un <b>tapis</b>.", look: { hair: "carre", hc: "#1e1a18", skin: "#8a5a38", bg: "#6a9a78", glasses: true } }
+    ],
+    victim: { n: "Vanessa", k: "V", clue: "Elle était <b>seule</b> avec le <b>meurtrier</b>.", look: { hair: "long", hc: "#1e1a18", skin: "#8a5a38", bg: "#6a3a5a" } },
+    solution: { B: [1, 6], E: [0, 1], C: [3, 4], H: [5, 5], A: [6, 8], D: [7, 3], F: [8, 0], G: [2, 7], V: [4, 2] },
+    killer: "C"
+  },
+  {
+    id: 28,
+    title: "K.O. !",
+    subtitle: "Le pauvre est définitivement hors combat.",
+    note: "",
+    encadres: [
+      { titre: "Casier", icone: "casier", texte: "ne peut pas être occupé" },
+      { titre: "Sac de frappe", icone: "sac", texte: "ne peut pas être occupé" }
+    ],
+    rooms: ["AAAAAAADD", "AAAAAAADD", "BBCCCCCDD", "BBCCCCCDD", "BBCCCCCDD", "BBCCCCCDD", "BBCCCCCDD", "EEEEEFFFF", "EEEEEFFFF"],
+    names: { A: "Entraînement", B: "Réserve", C: "Ring de boxe", D: "Vestiaires", E: "Entrée", F: "Douches" },
+    floors: { A: "damier-bleu", B: "dalle-lilas", C: "dalle-azur", D: "damier-saumon", E: "damier-rouge", F: "brique-lavande" },
+    objects: [
+      { t: "tapis", cells: [[3, 3], [3, 4], [3, 5], [4, 3], [4, 4], [4, 5], [5, 3], [5, 4], [5, 5]] },
+      { t: "fauteuil", r: 0, c: 0 },
+      { t: "fauteuil", r: 0, c: 8 },
+      { t: "fauteuil", r: 8, c: 2 },
+      { t: "fauteuil", r: 8, c: 4 },
+      { t: "tv", r: 1, c: 3 },
+      { t: "tv", r: 7, c: 3 },
+      { t: "plante", r: 7, c: 4 },
+      { t: "plante", r: 8, c: 3 },
+      { t: "sac", r: 0, c: 2 },
+      { t: "sac", r: 0, c: 5 },
+      { t: "sac", r: 1, c: 6 },
+      { t: "casier", r: 2, c: 6 },
+      { t: "casier", r: 2, c: 7 },
+      { t: "casier", r: 4, c: 7 },
+      { t: "casier", r: 6, c: 7 },
+      { t: "casier", cells: [[4, 1], [5, 1]] },
+      { t: "casier", r: 6, c: 1 },
+      { t: "casier", r: 8, c: 6 }
+    ],
+    windows: [],
+    suspects: [
+      { n: "Annie", k: "A", clue: "C'était la <b>seule</b> personne assise dans un <b>fauteuil</b>.", look: { hair: "court", hc: "#1e1a18", skin: "#e0b090", bg: "#7a3a40" } },
+      { n: "Bradley", k: "B", clue: "Il y avait une autre personne dans sa pièce <b>à côté</b> d'un <b>casier</b>.", look: { hair: "court", hc: "#1e1a18", skin: "#e8b890", bg: "#6a8ac8", beard: true } },
+      { n: "Christopher", k: "C", clue: "Il était au <b>nord</b> de <b>Danika</b> et au <b>sud</b> d'<b>Annie</b>.", look: { hair: "court", hc: "#1e1a18", skin: "#7a4a30", bg: "#c85a3a" } },
+      { n: "Danika", k: "D", clue: "Elle était à l'<b>est</b> d'<b>Annie</b> et à l'<b>ouest</b> de <b>Grace</b>.", look: { hair: "carre", hc: "#1e1a18", skin: "#8a5a3a", bg: "#6a6ab0" } },
+      { n: "Edison", k: "E", clue: "Il était dans le <b>ring de boxe</b>, sur le <b>tapis</b>.", look: { hair: "court", hc: "#e0e0e8", skin: "#d8a074", bg: "#7a3a3a" } },
+      { n: "Friedrich", k: "F", clue: "Il était dans un <b>coin</b> de sa pièce.", look: { hair: "court", hc: "#c8603a", skin: "#f0c2a0", bg: "#7aa8d0" } },
+      { n: "Grace", k: "G", clue: "Il y avait une <b>TV</b> dans sa pièce. Elle était <b>seule</b> dans sa pièce.", look: { hair: "chignon", hc: "#8a3a3a", skin: "#f0c2a0", bg: "#c85a3a" } },
+      { n: "Hector", k: "H", clue: "Il y avait une <b>femme</b> dans sa pièce.", look: { hair: "court", hc: "#9a9aa8", skin: "#e8b070", bg: "#4a6ab8", beard: true } }
+    ],
+    victim: { n: "Vijay", k: "V", clue: "Il était <b>seul</b> avec le <b>meurtrier</b>.", look: { hair: "court", hc: "#1e1a18", skin: "#e0a07c", bg: "#c04030", beard: true } },
+    solution: { A: [0, 0], E: [4, 3], G: [7, 2], F: [8, 5], B: [5, 7], C: [2, 8], D: [3, 1], H: [1, 4], V: [6, 6] },
+    killer: "E"
+  },
+  {
+    id: 29,
+    title: "L'épicerie",
+    subtitle: "Elle ne se doutait pas qu'elle arrivait à sa date d'expiration.",
+    note: "",
+    encadres: [
+      { titre: "Astuce", astuce: true, texte: "Il n'y avait pas de pièce vide." }
+    ],
+    rooms: ["AABBCCEEE", "AABBCCEEE", "AABBCCEEE", "AABBCCEEE", "AABBCCFFF", "AABBCCFFF", "DDDDDDFFF", "DDDDDDFFF", "DDDDDDFFF"],
+    names: { A: "Surgelés", B: "Viande", C: "Conserves", D: "Caisses", E: "Boulangerie", F: "Fruits & légumes" },
+    floors: { A: "dalle-bleue", B: "carreau-rose", C: "damier-peche", D: "damier-rose-jaune", E: "carreau-blanc", F: "carreau-vert" },
+    objects: [
+      { t: "table", cells: [[0, 0], [0, 1]] },
+      { t: "table", cells: [[0, 2], [0, 3]] },
+      { t: "table", cells: [[2, 3], [3, 3]] },
+      { t: "table", r: 5, c: 2 },
+      { t: "table", cells: [[2, 5], [3, 5], [4, 5], [5, 5]] },
+      { t: "table", cells: [[1, 7], [1, 8]] },
+      { t: "table", cells: [[3, 6], [3, 7]] },
+      { t: "table", cells: [[4, 6], [5, 6], [6, 6]] },
+      { t: "table", cells: [[7, 8], [8, 8]] },
+      { t: "table", cells: [[7, 0], [7, 1], [8, 1]] },
+      { t: "table", cells: [[7, 4], [8, 4]] },
+      { t: "tapis", cells: [[4, 1], [5, 1]] },
+      { t: "tapis", cells: [[1, 2], [2, 2], [3, 2]] },
+      { t: "tapis", cells: [[0, 4], [1, 4], [2, 4]] },
+      { t: "tapis", cells: [[6, 2], [6, 3]] },
+      { t: "tapis", cells: [[8, 2], [8, 3]] },
+      { t: "tapis", cells: [[4, 7], [5, 7], [6, 7], [7, 7]] },
+      { t: "etagere", r: 2, c: 0 },
+      { t: "etagere", r: 3, c: 0 },
+      { t: "etagere", r: 4, c: 0 },
+      { t: "etagere", r: 5, c: 0 },
+      { t: "fauteuil", r: 8, c: 0 },
+      { t: "fauteuil", r: 8, c: 5 }
+    ],
+    windows: [],
+    suspects: [
+      { n: "Ayla", k: "A", clue: "C'était la <b>seule</b> personne sur un <b>tapis</b>.", look: { hair: "long", hc: "#b08a5a", skin: "#f0c2a0", bg: "#a8d8c8", glasses: true } },
+      { n: "Beckie", k: "B", clue: "Elle était dans un <b>coin</b> de sa pièce.", look: { hair: "long", hc: "#1e1a18", skin: "#c28a64", bg: "#b0603a" } },
+      { n: "Colby", k: "C", clue: "Il y avait quelqu'un d'autre dans sa pièce qui n'était <b>pas à côté</b> d'une <b>table</b>, ni d'une <b>étagère</b>.", look: { hair: "court", hc: "#6a4a38", skin: "#e8b090", bg: "#9ab0c8", beard: true } },
+      { n: "Dominic", k: "D", clue: "Il était dans la <b>cinquième ligne</b>.", look: { hair: "court", hc: "#b89a5a", skin: "#e8a880", bg: "#d8784a", glasses: true } },
+      { n: "Emil", k: "E", clue: "Il était dans le rayon <b>viande</b>.", look: { hair: "court", hc: "#5a5a8a", skin: "#d8a074", bg: "#7ab0c0", beard: true } },
+      { n: "Fatima", k: "F", clue: "Elle était assise dans un <b>fauteuil</b>.", look: { hair: "long", hc: "#a0502a", skin: "#f0c2a0", bg: "#c8a060" } },
+      { n: "Granger", k: "G", clue: "Il y avait un autre <b>homme</b> et une <b>femme</b> dans sa pièce.", look: { hair: "court", hc: "#f0d040", skin: "#f0c2a0", bg: "#a8c880" } },
+      { n: "Henry", k: "H", clue: "Il était dans le rayon des <b>conserves</b> ou à la <b>boulangerie</b>.", look: { hair: "court", hc: "#1e1a18", skin: "#7a4a30", bg: "#c8c850", glasses: true, beard: true } }
+    ],
+    victim: { n: "Val", k: "V", clue: "Elle était <b>seule</b> avec le <b>meurtrier</b>.", look: { hair: "chignon", hc: "#4a3028", skin: "#e0a07c", bg: "#a85040" } },
+    solution: { B: [0, 6], E: [1, 3], V: [2, 7], H: [3, 4], D: [4, 8], A: [5, 1], G: [6, 5], C: [7, 2], F: [8, 0] },
+    killer: "B"
+  },
+  {
     id: 30,
     title: "Jour de pluie",
     subtitle: "Qu'est-ce qui a bien pu précipiter un geste aussi cruel ?",
@@ -613,6 +892,8 @@ const ART = {
   plante: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="84" rx="26" ry="8" fill="#2c2c34" opacity=".35"/><path d="M30 58h40l-5 28H35z" fill="#7f86b5" stroke="#2c2c34" stroke-width="4" stroke-linejoin="round"/><g fill="#5f9a4a" stroke="#2c4a22" stroke-width="3" stroke-linejoin="round"><path d="M50 60C46 40 38 22 22 10c10 18 16 32 22 50z"/><path d="M50 60C54 40 62 22 80 12 70 30 64 44 56 60z"/><path d="M48 60C40 50 26 44 10 44c14 6 24 12 32 18z"/><path d="M52 60c8-10 22-16 38-16-14 6-24 12-32 18z"/><path d="M50 60C50 40 50 24 50 6c6 18 6 36 4 54z"/></g></svg>`,
   etagere: `<svg viewBox="0 0 100 100"><rect x="12" y="6" width="76" height="88" rx="3" fill="#6a4a36" stroke="#2c2c34" stroke-width="4"/><g fill="#3e2a1e"><rect x="18" y="12" width="64" height="22"/><rect x="18" y="39" width="64" height="22"/><rect x="18" y="66" width="64" height="22"/></g><g fill="#eee"><rect x="22" y="16" width="5" height="18"/><rect x="29" y="18" width="5" height="16"/><rect x="58" y="43" width="6" height="18"/><rect x="66" y="45" width="6" height="16"/><rect x="26" y="70" width="5" height="18"/><rect x="34" y="70" width="5" height="18"/><rect x="42" y="72" width="5" height="16"/><rect x="62" y="70" width="5" height="18"/></g></svg>`,
   caisse: `<svg viewBox="0 0 100 100"><rect x="14" y="46" width="72" height="40" rx="3" fill="#6a5a6e" stroke="#2c2c34" stroke-width="4"/><rect x="22" y="16" width="34" height="30" rx="3" fill="#cfc6d6" stroke="#2c2c34" stroke-width="3"/><g fill="#2c2c34"><rect x="27" y="21" width="6" height="5"/><rect x="37" y="21" width="6" height="5"/><rect x="27" y="31" width="6" height="5"/><rect x="37" y="31" width="6" height="5"/></g><rect x="60" y="20" width="16" height="26" fill="#cfc6d6" stroke="#2c2c34" stroke-width="3"/></svg>`,
+  casier: `<svg viewBox="0 0 100 100"><rect x="18" y="6" width="64" height="86" rx="3" fill="#5a6a9a" stroke="#2c2c34" stroke-width="4"/><rect x="26" y="14" width="48" height="70" fill="#7a8ab8" stroke="#2c2c34" stroke-width="2"/><g fill="#2c2c34"><rect x="46" y="24" width="20" height="3"/><rect x="46" y="31" width="20" height="3"/><rect x="46" y="38" width="20" height="3"/><circle cx="35" cy="34" r="4"/></g><rect x="26" y="86" width="8" height="8" fill="#2c2c34"/><rect x="66" y="86" width="8" height="8" fill="#2c2c34"/></svg>`,
+  sac: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="84" rx="30" ry="8" fill="#2c2c34" opacity=".35"/><rect x="22" y="14" width="56" height="68" rx="12" fill="#c04a46" stroke="#2c2c34" stroke-width="4"/><ellipse cx="50" cy="18" rx="28" ry="8" fill="#d8645e" stroke="#2c2c34" stroke-width="3"/><path d="M22 36h56M22 62h56" stroke="#7a2a28" stroke-width="3"/></svg>`,
   boite: `<svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="3" fill="#c9a77e" stroke="#2c2c34" stroke-width="4"/><path d="M50 10v80" stroke="#2c2c34" stroke-width="3"/><path d="M10 50h40" stroke="#8a6a46" stroke-width="2"/></svg>`,
   fauteuil: `<svg viewBox="0 0 100 100"><rect x="14" y="16" width="72" height="72" rx="16" fill="#b8bcb8" opacity=".5"/><path d="M22 34c0-14 12-22 28-22s28 8 28 22v8H22z" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/><rect x="12" y="36" width="16" height="46" rx="7" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/><rect x="72" y="36" width="16" height="46" rx="7" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/><rect x="28" y="42" width="44" height="40" rx="5" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/></svg>`,
   tapis: `<svg viewBox="0 0 100 100"><rect x="14" y="14" width="72" height="72" fill="#8fb8c4" stroke="#3e5e6a" stroke-width="3"/><rect x="22" y="22" width="56" height="56" fill="#c6e2e6" stroke="#3e5e6a" stroke-width="2"/><rect x="28" y="28" width="44" height="44" fill="none" stroke="#8fb8c4" stroke-width="3"/></svg>`,
@@ -642,8 +923,27 @@ function tableSVG(cells) {
   return `<svg viewBox="0 0 ${W * 100} ${H * 100}">${pattes}${bord}${dessus}${tablier}</svg>`;
 }
 
+/* Tapis de forme quelconque (L, etc.) : même style que le tapis simple */
+function tapisSVG(cells) {
+  const W = Math.max(...cells.map(p => p[1])) + 1, H = Math.max(...cells.map(p => p[0])) + 1;
+  const dans = (r, c) => cells.some(p => p[0] === r && p[1] === c);
+  let ext = "", mil = "", cadre = "";
+  for (const [r, c] of cells) {
+    const x = c * 100, y = r * 100;
+    const g = dans(r, c - 1) ? 0 : 14, d = dans(r, c + 1) ? 0 : 14, h = dans(r - 1, c) ? 0 : 14, b = dans(r + 1, c) ? 0 : 14;
+    ext += `<rect x="${x + g}" y="${y + h}" width="${100 - g - d}" height="${100 - h - b}" fill="#8fb8c4"/>`;
+    const g2 = g ? 22 : 0, d2 = d ? 22 : 0, h2 = h ? 22 : 0, b2 = b ? 22 : 0;
+    mil += `<rect x="${x + g2}" y="${y + h2}" width="${100 - g2 - d2}" height="${100 - h2 - b2}" fill="#c6e2e6"/>`;
+    if (g) cadre += `<path d="M${x + 28} ${y + (h ? 28 : 0)}V${y + 100 - (b ? 28 : 0)}" stroke="#8fb8c4" stroke-width="3" fill="none"/>`;
+    if (d) cadre += `<path d="M${x + 72} ${y + (h ? 28 : 0)}V${y + 100 - (b ? 28 : 0)}" stroke="#8fb8c4" stroke-width="3" fill="none"/>`;
+    if (h) cadre += `<path d="M${x + (g ? 28 : 0)} ${y + 28}H${x + 100 - (d ? 28 : 0)}" stroke="#8fb8c4" stroke-width="3" fill="none"/>`;
+    if (b) cadre += `<path d="M${x + (g ? 28 : 0)} ${y + 72}H${x + 100 - (d ? 28 : 0)}" stroke="#8fb8c4" stroke-width="3" fill="none"/>`;
+  }
+  return `<svg viewBox="0 0 ${W * 100} ${H * 100}">${ext}${mil}${cadre}</svg>`;
+}
+
 const OBJ_NOMS = {
-  table: "Table", tv: "TV", plante: "Plante", etagere: "Étagère", boite: "Boîte", caisse: "Caisse enregistreuse",
+  table: "Table", tv: "TV", plante: "Plante", etagere: "Étagère", boite: "Boîte", casier: "Casier", sac: "Sac de frappe", caisse: "Caisse enregistreuse",
   fauteuil: "Fauteuil", tapis: "Tapis", lit: "Lit", fenetre: "Fenêtre"
 };
 const OCCUPABLE = { fauteuil: true, tapis: true, lit: true };
@@ -985,7 +1285,7 @@ function nomDe(k) { return (Z.suspects.find(s => s.k === k) || Z.victim).n; }
 
 function carteSuspect(s) {
   return `<div class="carte-suspect${s.victime ? " victime" : ""}" data-carte="${s.k}">
-    <div class="polaroid petit">${faceSVG(s.look, s.victime)}<div class="nom-script">${esc(s.n)}</div></div>
+    <div class="polaroid petit">${faceSVG(s.look, s.victime)}<div class="nom-script${s.n.length > 9 ? " long" : ""}">${esc(s.n)}</div></div>
     <div class="bulle-indice">${s.victime ? "<b>La victime.</b><br>" + (s.clue || "Dans la dernière case restante.") : s.clue}</div>
     <div class="token pion${s.victime ? " v" : ""}" data-k="${s.k}">${s.k}</div>
   </div>`;
@@ -1041,7 +1341,9 @@ function planHTML(P, opts = {}) {
       r0 = Math.min(...o.cells.map(p => p[0])); c0 = Math.min(...o.cells.map(p => p[1]));
       h = Math.max(...o.cells.map(p => p[0])) - r0 + 1; w = Math.max(...o.cells.map(p => p[1])) - c0 + 1;
       const rel = o.cells.map(p => [p[0] - r0, p[1] - c0]);
+      const rect = o.cells.length === w * h;
       if (o.t === "table") svg = tableSVG(rel);
+      else if (o.t === "tapis" && !rect) svg = tapisSVG(rel);
       else svg = svg.replace("<svg ", '<svg preserveAspectRatio="none" ');
     } else if (o.t === "lit") { if (o.d === "h") { w = 2; svg = ART.litH; } else { h = 2; svg = ART.litV; } }
     objets += `<div class="objet o-${o.t}${o.cells ? " multi" : ""}" style="left:${c0 / C * 100}%;top:${r0 / R * 100}%;width:${w / C * 100}%;height:${h / R * 100}%">${svg}</div>`;
@@ -1175,7 +1477,7 @@ function enleverAutoX(src, k) {
   return n;
 }
 /* Objets sur lesquels personne ne peut se tenir */
-const NON_OCCUPABLES = ["table", "tv", "plante", "etagere", "boite", "caisse"];
+const NON_OCCUPABLES = ["table", "tv", "plante", "etagere", "boite", "caisse", "casier", "sac"];
 function objetBloquant(r, c) {
   for (const o of Z.objects) {
     if (!NON_OCCUPABLES.includes(o.t)) continue;
@@ -1274,7 +1576,7 @@ function accuser() {
   if (G.solved) return;
   const box = modal(`<h2>Qui est le meurtrier ?</h2>
     <p>Le meurtrier était seul avec la victime dans la même pièce.</p>
-    <div class="choix-suspects">${Z.suspects.map(s => `<button class="choix" data-k="${s.k}"><div class="polaroid petit">${faceSVG(s.look)}<div class="nom-script">${esc(s.n)}</div></div></button>`).join("")}</div>`);
+    <div class="choix-suspects">${Z.suspects.map(s => `<button class="choix" data-k="${s.k}"><div class="polaroid petit">${faceSVG(s.look)}<div class="nom-script${s.n.length > 9 ? " long" : ""}">${esc(s.n)}</div></div></button>`).join("")}</div>`);
   box.querySelectorAll(".choix").forEach(b => b.onclick = () => {
     if (b.dataset.k === Z.killer) victoire();
     else {
@@ -1361,7 +1663,7 @@ function planTuto(etat, crime) {
 
 function tutorielDiapos(i = 0) {
   const P = PUZZLES[0];
-  const pol = (s, vic) => `<div class="tuto-perso"><div class="polaroid petit">${faceSVG(s.look, vic)}<div class="nom-script">${esc(s.n)}</div></div><div class="bulle-indice${vic ? " rose" : ""}">${vic ? "<b>La victime.</b><br>Il était dans la dernière case restante." : s.clue}</div></div>`;
+  const pol = (s, vic) => `<div class="tuto-perso"><div class="polaroid petit">${faceSVG(s.look, vic)}<div class="nom-script${s.n.length > 9 ? " long" : ""}">${esc(s.n)}</div></div><div class="bulle-indice${vic ? " rose" : ""}">${vic ? "<b>La victime.</b><br>Il était dans la dernière case restante." : s.clue}</div></div>`;
   const tueur = P.suspects.find(s => s.k === P.killer);
   const diapos = [
     { t: "Bienvenue, inspecteur !", h: `<div class="chef-bulle">${CHEF_SVG}<div class="bulle-bleue">Il y a eu, vous vous en doutez, un meurtre hier soir. La bonne nouvelle, c'est que nous avons de nombreux suspects et des informations sur chacun d'entre eux. <b>Je vais vous montrer comment faire.</b></div></div>
@@ -1431,11 +1733,11 @@ function afficherRegles(onglet = "regles") {
     regles: `<h3>Votre objectif</h3><p>Identifier le meurtrier en trouvant qui était dans la même pièce que la victime.</p>
       <h3>En résumé</h3><p>Localisez chaque suspect grâce aux indices, en respectant ces règles :</p>
       <ul><li>Chaque personne se trouve dans une <b>ligne</b> et une <b>colonne</b> différentes.</li>
-      <li>Les <b>lits, fauteuils et tapis</b> sont les seuls objets qui peuvent être occupés. Les tables, TV, plantes, étagères, boîtes et caisses enregistreuses ne peuvent pas l'être.</li>
+      <li>Les <b>lits, fauteuils et tapis</b> sont les seuls objets qui peuvent être occupés. Les tables, TV, plantes, étagères, boîtes, caisses enregistreuses, casiers et sacs de frappe ne peuvent pas l'être.</li>
       <li>La <b>victime</b> se trouve dans la dernière case disponible. La personne qui se trouvait <b>seule avec elle</b> dans la même pièce est le meurtrier.</li></ul>
       <h3>Dans l'application</h3><ul><li><b>Glissez</b> un pion sur une case, ou touchez le pion puis la case.</li><li>Touchez un pion posé pour le retirer.</li><li>Touchez une case vide pour un <b>✕</b>, retouchez pour l'enlever.</li><li><b>✕ Auto</b> : place les ✕ sur la ligne et la colonne du pion posé.</li><li><b>↶ / ↷</b> : reculer et avancer, sans limite.</li><li>Quand vous êtes sûr, touchez <b>Accuser</b>.</li></ul>`,
     objets: `<h3>Peuvent être occupés</h3><div class="objs vert">${objets(["fauteuil", "tapis", "lit"])}</div>
-      <h3>Ne peuvent pas être occupés</h3><div class="objs rouge">${objets(["table", "tv", "plante", "etagere", "boite", "caisse"])}</div>
+      <h3>Ne peuvent pas être occupés</h3><div class="objs rouge">${objets(["table", "tv", "plante", "etagere", "boite", "caisse", "casier", "sac"])}</div>
       <h3>Fenêtre</h3><div class="objs bleu"><div class="obj"><div class="ico"><div class="fenetre-ex"></div></div>Fenêtre</div></div>
       <p>Une fenêtre est un objet particulier qui n'apparaît que sur les lignes épaisses de la grille. Elle peut se trouver au bord de la grille ou entre deux cases : dans ce cas, elle est adjacente aux deux cases.</p>`,
     glossaire: `<div class="gloss">

@@ -51,6 +51,10 @@ Identifie chaque meuble **d'abord par sa forme**, jamais par sa couleur : la cou
 | `etagere` | Meuble étroit rempli de petits rectangles (livres, tiroirs). |
 | `boite` | Carré avec rabats ou ruban (carton, caisse de rangement). |
 | `caisse` | Caisse enregistreuse : petit appareil gris avec écran et rangée de boutons posé sur un comptoir. Non occupable. |
+| `casier` | Armoire métallique bleu foncé avec fentes d'aération et poignée (vestiaire). Peut couvrir 2 cases. Non occupable. |
+| `sac` | Sac de frappe : cylindre rouge vu de haut. Non occupable. |
+| *rectangle plein foncé sans pattes ni oreiller* | Souvent un comptoir ou un banc vu de haut : note-le `table` et signale-le dans QUESTIONS (seul le contrôle d'unicité de la solution permet de trancher). |
+| *fauteuil posé sur un tapis* | Les deux objets existent : liste le tapis sur **toutes** ses cases (fauteuil compris) **et** le fauteuil. |
 
 - Il n'y a **pas de baignoire** dans ces fiches : un meuble brun ou bleu-vert avec des pattes est une table.
 - Les formes ci-dessus décrivent les fiches déjà vues. Si une forme ne correspond à aucune ligne du tableau, ne devine pas : pose une question avec `autre:<description>`.
@@ -69,13 +73,19 @@ Ne remplace jamais ces expressions par une coordonnée : recopie le texte du liv
 - **à côté d'un mur** : case qui touche une ligne épaisse (mur entre deux pièces ou bord extérieur de la grille). Le livre ne le définit pas : si l'indice apparaît, note-le dans QUESTIONS pour confirmation.
 - **au sud de (X) / au nord de (X)** : n'importe quelle case dans une ligne plus basse (sud) ou plus haute (nord) que X, pas nécessairement dans la même pièce. **à l'est de / à l'ouest de** : même chose pour les colonnes.
 - **dans la salle des … / dans la <pièce>** : la case appartient à la pièce portant ce nom.
+- **à exactement une colonne à l'est / une ligne au sud d'elle** : décalage de **1** exactement (colonne+1 ou ligne+1).
+- **cinquième ligne / troisième colonne** : comptées à partir de 1, depuis le haut ou la gauche de la grille.
+- **debout** : pas sur un fauteuil. **la plus à l'est de sa pièce** : colonne la plus grande parmi les personnes debout de la pièce.
+- **un autre homme et une femme dans sa pièce / deux hommes dans sa pièce** : le sexe se lit sur le portrait ; recopie l'indice et note le sexe de chaque portrait dans QUESTIONS si c'est ambigu.
+- **portaient des lunettes** : se vérifie sur les portraits (lunettes visibles) ; liste dans la réponse les suspects qui en portent.
+- **Pas de pièce vide / exactement deux cabines vides** : encadré « astuce » au bas de la page, à recopier dans ENCADRÉS (il sert de contrainte).
 - **la seule personne …** : personne d'autre, victime comprise, n'est dans cette situation.
 - **seul avec la victime / dans la même pièce** : la victime et le meurtrier occupent la même pièce.
-- **sur un lit / un fauteuil / un tapis** : seuls ces meubles sont occupables. Table, tv, plante, étagère, boîte et caisse enregistreuse ne le sont pas : le jeu refuse de poser un pion dessus.
+- **sur un lit / un fauteuil / un tapis** : seuls ces meubles sont occupables. Table, tv, plante, étagère, boîte, caisse enregistreuse, casier et sac de frappe ne le sont pas : le jeu refuse de poser un pion dessus.
 
 ## Noms de meubles à utiliser
 
-`table`, `tv`, `plante`, `etagere` (bibliothèque, commode, meuble de rangement), `boite` (carton, caisse de rangement), `caisse` (caisse enregistreuse), `fauteuil`, `chaise`, `canape`, `tapis`, `lit`, `toilette`, `baignoire`, `douche`, `lavabo`, `comptoir`, `cuisiniere`, `frigo`, `piano`, `foyer`, `bureau`.
+`table`, `tv`, `plante`, `etagere` (bibliothèque, commode, meuble de rangement), `boite` (carton, caisse de rangement), `caisse` (caisse enregistreuse), `casier`, `sac` (sac de frappe), `fauteuil`, `chaise`, `canape`, `tapis`, `lit`, `toilette`, `baignoire`, `douche`, `lavabo`, `comptoir`, `cuisiniere`, `frigo`, `piano`, `foyer`, `bureau`.
 Si un meuble n'entre dans aucune de ces catégories, écris `autre:<description>`.
 
 Les **tables** et les **comptoirs** peuvent couvrir 2 cases ou plus : liste-les toutes. Pour le **lit**, précise où se trouve la tête (l'oreiller) : `tete=haut`, `bas`, `gauche` ou `droite`.
@@ -139,6 +149,9 @@ Q2. …
 - **Tapis et table sur plusieurs cases** : liste chaque case de l'objet.
 - **Fenêtre dans un coin de la grille** : précise le côté (`n`, `s`, `e`, `w`). Une case d'angle peut avoir une fenêtre sur le côté gauche **ou** haut : si tu hésites, pose la question.
 - **Pièce en L ou en U** : vérifie case par case ; la lettre doit suivre le mur noir, pas la forme du meuble.
+- **Tapis en L** : liste chaque case ; le jeu le dessine en L.
+- **Étiquettes cachant un meuble** : un nom de pièce (ex. « Boulangerie ») peut recouvrir le bas d'un meuble ; compte les cases d'après les pattes ou le motif visibles.
+- **Rangées de la grille vierge** : compte-les sur la grille vierge de la page (traits fins = cases, traits épais = murs) pour confirmer la taille ; la perspective de la photo fausse la hauteur apparente des rangées.
 - **Nom tronqué** : recopie le nom complet du suspect même s'il est long (ex. Alexander).
 - **Indice sans meuble ni pièce** (ex. « pas à côté d'un mur ») : recopie-le tel quel, il sert plus tard à départager les cases.
 

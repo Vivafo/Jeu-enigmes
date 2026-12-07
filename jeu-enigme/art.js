@@ -6,6 +6,8 @@ const ART = {
   plante: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="84" rx="26" ry="8" fill="#2c2c34" opacity=".35"/><path d="M30 58h40l-5 28H35z" fill="#7f86b5" stroke="#2c2c34" stroke-width="4" stroke-linejoin="round"/><g fill="#5f9a4a" stroke="#2c4a22" stroke-width="3" stroke-linejoin="round"><path d="M50 60C46 40 38 22 22 10c10 18 16 32 22 50z"/><path d="M50 60C54 40 62 22 80 12 70 30 64 44 56 60z"/><path d="M48 60C40 50 26 44 10 44c14 6 24 12 32 18z"/><path d="M52 60c8-10 22-16 38-16-14 6-24 12-32 18z"/><path d="M50 60C50 40 50 24 50 6c6 18 6 36 4 54z"/></g></svg>`,
   etagere: `<svg viewBox="0 0 100 100"><rect x="12" y="6" width="76" height="88" rx="3" fill="#6a4a36" stroke="#2c2c34" stroke-width="4"/><g fill="#3e2a1e"><rect x="18" y="12" width="64" height="22"/><rect x="18" y="39" width="64" height="22"/><rect x="18" y="66" width="64" height="22"/></g><g fill="#eee"><rect x="22" y="16" width="5" height="18"/><rect x="29" y="18" width="5" height="16"/><rect x="58" y="43" width="6" height="18"/><rect x="66" y="45" width="6" height="16"/><rect x="26" y="70" width="5" height="18"/><rect x="34" y="70" width="5" height="18"/><rect x="42" y="72" width="5" height="16"/><rect x="62" y="70" width="5" height="18"/></g></svg>`,
   caisse: `<svg viewBox="0 0 100 100"><rect x="14" y="46" width="72" height="40" rx="3" fill="#6a5a6e" stroke="#2c2c34" stroke-width="4"/><rect x="22" y="16" width="34" height="30" rx="3" fill="#cfc6d6" stroke="#2c2c34" stroke-width="3"/><g fill="#2c2c34"><rect x="27" y="21" width="6" height="5"/><rect x="37" y="21" width="6" height="5"/><rect x="27" y="31" width="6" height="5"/><rect x="37" y="31" width="6" height="5"/></g><rect x="60" y="20" width="16" height="26" fill="#cfc6d6" stroke="#2c2c34" stroke-width="3"/></svg>`,
+  casier: `<svg viewBox="0 0 100 100"><rect x="18" y="6" width="64" height="86" rx="3" fill="#5a6a9a" stroke="#2c2c34" stroke-width="4"/><rect x="26" y="14" width="48" height="70" fill="#7a8ab8" stroke="#2c2c34" stroke-width="2"/><g fill="#2c2c34"><rect x="46" y="24" width="20" height="3"/><rect x="46" y="31" width="20" height="3"/><rect x="46" y="38" width="20" height="3"/><circle cx="35" cy="34" r="4"/></g><rect x="26" y="86" width="8" height="8" fill="#2c2c34"/><rect x="66" y="86" width="8" height="8" fill="#2c2c34"/></svg>`,
+  sac: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="84" rx="30" ry="8" fill="#2c2c34" opacity=".35"/><rect x="22" y="14" width="56" height="68" rx="12" fill="#c04a46" stroke="#2c2c34" stroke-width="4"/><ellipse cx="50" cy="18" rx="28" ry="8" fill="#d8645e" stroke="#2c2c34" stroke-width="3"/><path d="M22 36h56M22 62h56" stroke="#7a2a28" stroke-width="3"/></svg>`,
   boite: `<svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="3" fill="#c9a77e" stroke="#2c2c34" stroke-width="4"/><path d="M50 10v80" stroke="#2c2c34" stroke-width="3"/><path d="M10 50h40" stroke="#8a6a46" stroke-width="2"/></svg>`,
   fauteuil: `<svg viewBox="0 0 100 100"><rect x="14" y="16" width="72" height="72" rx="16" fill="#b8bcb8" opacity=".5"/><path d="M22 34c0-14 12-22 28-22s28 8 28 22v8H22z" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/><rect x="12" y="36" width="16" height="46" rx="7" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/><rect x="72" y="36" width="16" height="46" rx="7" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/><rect x="28" y="42" width="44" height="40" rx="5" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/></svg>`,
   tapis: `<svg viewBox="0 0 100 100"><rect x="14" y="14" width="72" height="72" fill="#8fb8c4" stroke="#3e5e6a" stroke-width="3"/><rect x="22" y="22" width="56" height="56" fill="#c6e2e6" stroke="#3e5e6a" stroke-width="2"/><rect x="28" y="28" width="44" height="44" fill="none" stroke="#8fb8c4" stroke-width="3"/></svg>`,
@@ -35,8 +37,27 @@ function tableSVG(cells) {
   return `<svg viewBox="0 0 ${W * 100} ${H * 100}">${pattes}${bord}${dessus}${tablier}</svg>`;
 }
 
+/* Tapis de forme quelconque (L, etc.) : même style que le tapis simple */
+function tapisSVG(cells) {
+  const W = Math.max(...cells.map(p => p[1])) + 1, H = Math.max(...cells.map(p => p[0])) + 1;
+  const dans = (r, c) => cells.some(p => p[0] === r && p[1] === c);
+  let ext = "", mil = "", cadre = "";
+  for (const [r, c] of cells) {
+    const x = c * 100, y = r * 100;
+    const g = dans(r, c - 1) ? 0 : 14, d = dans(r, c + 1) ? 0 : 14, h = dans(r - 1, c) ? 0 : 14, b = dans(r + 1, c) ? 0 : 14;
+    ext += `<rect x="${x + g}" y="${y + h}" width="${100 - g - d}" height="${100 - h - b}" fill="#8fb8c4"/>`;
+    const g2 = g ? 22 : 0, d2 = d ? 22 : 0, h2 = h ? 22 : 0, b2 = b ? 22 : 0;
+    mil += `<rect x="${x + g2}" y="${y + h2}" width="${100 - g2 - d2}" height="${100 - h2 - b2}" fill="#c6e2e6"/>`;
+    if (g) cadre += `<path d="M${x + 28} ${y + (h ? 28 : 0)}V${y + 100 - (b ? 28 : 0)}" stroke="#8fb8c4" stroke-width="3" fill="none"/>`;
+    if (d) cadre += `<path d="M${x + 72} ${y + (h ? 28 : 0)}V${y + 100 - (b ? 28 : 0)}" stroke="#8fb8c4" stroke-width="3" fill="none"/>`;
+    if (h) cadre += `<path d="M${x + (g ? 28 : 0)} ${y + 28}H${x + 100 - (d ? 28 : 0)}" stroke="#8fb8c4" stroke-width="3" fill="none"/>`;
+    if (b) cadre += `<path d="M${x + (g ? 28 : 0)} ${y + 72}H${x + 100 - (d ? 28 : 0)}" stroke="#8fb8c4" stroke-width="3" fill="none"/>`;
+  }
+  return `<svg viewBox="0 0 ${W * 100} ${H * 100}">${ext}${mil}${cadre}</svg>`;
+}
+
 const OBJ_NOMS = {
-  table: "Table", tv: "TV", plante: "Plante", etagere: "Étagère", boite: "Boîte", caisse: "Caisse enregistreuse",
+  table: "Table", tv: "TV", plante: "Plante", etagere: "Étagère", boite: "Boîte", casier: "Casier", sac: "Sac de frappe", caisse: "Caisse enregistreuse",
   fauteuil: "Fauteuil", tapis: "Tapis", lit: "Lit", fenetre: "Fenêtre"
 };
 const OCCUPABLE = { fauteuil: true, tapis: true, lit: true };
