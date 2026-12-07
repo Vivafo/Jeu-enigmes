@@ -1,6 +1,6 @@
 # Instructions : extraire une affaire du livre « Le meurtrier est… »
 
-Tu reçois des photos de pages d'un livre d'énigmes. Chaque affaire montre une grille carrée vue de haut (de 8×8 à 15×15 cases), divisée en pièces, avec des meubles, des fenêtres, des suspects et une victime.
+Tu reçois des photos de pages d'un livre d'énigmes. Chaque affaire montre une grille carrée vue de haut (de 6×6 à 15×15 cases), divisée en pièces, avec des meubles, des fenêtres, des suspects et une victime.
 
 Ton travail se limite à **transcrire fidèlement**. Ne résous pas l'énigme, n'invente rien et ne « corrige » rien.
 
@@ -19,7 +19,8 @@ Ton travail se limite à **transcrire fidèlement**. Ne résous pas l'énigme, n
 
 ## Règles de lecture
 
-- **Photos tournées** : la photo est souvent prise de côté. Avant de lire, redresse mentalement la grille pour que le **titre de la page soit à l'endroit**. La ligne 1 est alors celle du haut.
+- **Photos tournées** : la photo est souvent prise de côté (90° ou 180°). Avant de lire, redresse la grille pour que le **titre de la page soit à l'endroit**. La ligne 1 est alors celle du haut. Si tu traites l'image par programme, applique d'abord l'orientation EXIF (`ImageOps.exif_transpose`) avant toute rotation, sinon le résultat sera de travers.
+- **Plusieurs affaires sur une photo** : chaque fiche est indépendante (voir plus bas). Traite-les séparément.
 - **Titre et contexte** : note le numéro, le titre (ex. « 8. Jacuzzi dans le jardin ») et la phrase en italique juste en dessous.
 - **Pièces imbriquées** : une pièce peut se trouver entièrement à l'intérieur d'une autre (ex. JACUZZI au centre de TERRASSE). Elle reçoit sa propre lettre. Les murs noirs épais séparent les pièces.
 - **Post-it du Chef Williams** : recopie-le mot pour mot dans NOTE. Il contient parfois une règle de jeu (ex. « la terrasse et le jacuzzi sont des pièces différentes »).
@@ -43,6 +44,17 @@ Ton travail se limite à **transcrire fidèlement**. Ne résous pas l'énigme, n
 - Le **post-it du Chef Williams** n'existe pas sur toutes les fiches : s'il n'est pas sur la page, écris `NOTE: AUCUNE`.
 - Chaque affaire a son propre nombre de personnages et ses propres indices ; les affaires n'ont aucun lien entre elles.
 - La règle du jeu est toujours : une seule personne par ligne et par colonne.
+
+## Vocabulaire des indices (à recopier tel quel, sans l'interpréter)
+
+Ne remplace jamais ces expressions par une coordonnée : recopie le texte du livre. L'intégration les interprète ensuite avec les définitions du glossaire du jeu.
+
+- **à côté de** : case voisine à gauche, à droite, en haut ou en bas (jamais en diagonale), dans la même pièce.
+- **coin** : case où deux murs d'une même pièce se rejoignent.
+- **devant la fenêtre** : case qui touche une fenêtre.
+- **à côté d'un mur** : case qui touche une ligne épaisse (mur entre deux pièces ou bord extérieur de la grille). Le livre ne le définit pas : si l'indice apparaît, note-le dans QUESTIONS pour confirmation.
+- **seul avec la victime / dans la même pièce** : la victime et le meurtrier occupent la même pièce.
+- **sur un lit / un fauteuil / un tapis** : seuls ces meubles sont occupables. Table, tv, plante, étagère et boîte ne le sont pas.
 
 ## Noms de meubles à utiliser
 
@@ -100,6 +112,16 @@ Q1. <case ou élément> : <ce que tu vois>. Est-ce a) … b) … c) … ?
 Q2. …
 ```
 
+## Pièges déjà rencontrés
+
+- **Plancher** : décris le motif **et** les couleurs (ex. « dalle lilas », « losange mauve », « brique crème », « damier rose et jaune »). Deux pièces voisines ont toujours des planchers différents.
+- **Lit** : la tête est du côté de l'oreiller. Donne les 2 cases du lit **et** la position de la tête.
+- **Tapis et table sur plusieurs cases** : liste chaque case ; un tapis a un double contour, une table des pattes.
+- **Fenêtre dans un coin de la grille** : précise le côté (`n`, `s`, `e`, `w`). Une case d'angle peut avoir une fenêtre sur le côté gauche **ou** haut : si tu hésites, pose la question.
+- **Pièce en L ou en U** : vérifie case par case ; la lettre doit suivre le mur noir, pas la forme du meuble.
+- **Nom tronqué** : recopie le nom complet du suspect même s'il est long (ex. Alexander).
+- **Indice sans meuble ni pièce** (ex. « pas à côté d'un mur ») : recopie-le tel quel, il sert plus tard à départager les cases.
+
 ## Vérifications avant de répondre
 
 1. La GRILLE compte exactement N lignes de N lettres.
@@ -107,5 +129,8 @@ Q2. …
 3. Aucune case de meuble ne sort de la grille.
 4. Chaque suspect apparaît une seule fois, et le nombre de suspects correspond à la page.
 5. Relis chaque indice en le comparant à la photo, mot pour mot.
+6. Les coordonnées commencent à (1,1) en haut à gauche et ne dépassent jamais (N,N).
+7. Si la solution est fournie, vérifie qu'il y a une seule personne par ligne et par colonne, la victime comprise.
+8. Si la solution n'est pas fournie, écris `NON FOURNIE` : l'intégration la déduira par résolution et la vérifiera (solution unique).
 
 Traite **une affaire par réponse**. Si les photos montrent plusieurs affaires, fais-les une à la suite de l'autre, chacune dans le format complet.
