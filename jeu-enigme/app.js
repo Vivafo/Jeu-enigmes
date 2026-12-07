@@ -712,11 +712,11 @@ function afficherRegles(onglet = "regles") {
     regles: `<h3>Votre objectif</h3><p>Identifier le meurtrier en trouvant qui était dans la même pièce que la victime.</p>
       <h3>En résumé</h3><p>Localisez chaque suspect grâce aux indices, en respectant ces règles :</p>
       <ul><li>Chaque personne se trouve dans une <b>ligne</b> et une <b>colonne</b> différentes.</li>
-      <li>Les <b>lits, fauteuils et tapis</b> sont les seuls objets qui peuvent être occupés. Les tables, TV, plantes, étagères et boîtes ne peuvent pas l'être.</li>
+      <li>Les <b>lits, fauteuils et tapis</b> sont les seuls objets qui peuvent être occupés. Les tables, TV, plantes, étagères, boîtes et caisses enregistreuses ne peuvent pas l'être.</li>
       <li>La <b>victime</b> se trouve dans la dernière case disponible. La personne qui se trouvait <b>seule avec elle</b> dans la même pièce est le meurtrier.</li></ul>
       <h3>Dans l'application</h3><ul><li><b>Glissez</b> un pion sur une case, ou touchez le pion puis la case.</li><li>Touchez un pion posé pour le retirer.</li><li>Touchez une case vide pour un <b>✕</b>, retouchez pour l'enlever.</li><li><b>✕ Auto</b> : place les ✕ sur la ligne et la colonne du pion posé.</li><li><b>↶ / ↷</b> : reculer et avancer, sans limite.</li><li>Quand vous êtes sûr, touchez <b>Accuser</b>.</li></ul>`,
     objets: `<h3>Peuvent être occupés</h3><div class="objs vert">${objets(["fauteuil", "tapis", "lit"])}</div>
-      <h3>Ne peuvent pas être occupés</h3><div class="objs rouge">${objets(["table", "tv", "plante", "etagere", "boite"])}</div>
+      <h3>Ne peuvent pas être occupés</h3><div class="objs rouge">${objets(["table", "tv", "plante", "etagere", "boite", "caisse"])}</div>
       <h3>Fenêtre</h3><div class="objs bleu"><div class="obj"><div class="ico"><div class="fenetre-ex"></div></div>Fenêtre</div></div>
       <p>Une fenêtre est un objet particulier qui n'apparaît que sur les lignes épaisses de la grille. Elle peut se trouver au bord de la grille ou entre deux cases : dans ce cas, elle est adjacente aux deux cases.</p>`,
     glossaire: `<div class="gloss">
@@ -729,6 +729,7 @@ function afficherRegles(onglet = "regles") {
       <div><h4>devant une fenêtre</h4><p>Une case qui touche la fenêtre ; entre deux cases, les deux comptent.</p></div>
       <div><h4>ligne / colonne</h4><p>Toute la ligne ou toute la colonne de la grille, même à travers les murs.</p></div>
       <div><h4>à l'ouest de (a) / à l'est de (a)</h4><p>N'importe quelle case dans une colonne à gauche (ouest) ou à droite (est) de (a), peu importe la ligne.</p></div>
+      <div><h4>au sud de (a) / au nord de (a)</h4><p>N'importe quelle case dans une ligne plus basse (sud) ou plus haute (nord) que (a), pas nécessairement dans la même pièce.</p></div>
       <div><h4>la seule personne dans un fauteuil</h4><p>Personne d'autre n'était dans un fauteuil, pas même la victime. Même chose pour la seule personne sur un tapis, à côté d'une table, etc.</p></div>
       <div><h4>pièce</h4><p>Toutes les zones fermées sont appelées « pièce », y compris les ruelles, les jacuzzis, etc.</p></div></div>`,
     conseils: `<h3>1. Analysez la grille ligne par ligne, colonne par colonne</h3><p>Il n'y a qu'une personne par ligne et par colonne. Si une ligne ou une colonne n'a qu'une case vide, celle-ci doit être occupée, même si vous ne savez pas encore par qui.</p>

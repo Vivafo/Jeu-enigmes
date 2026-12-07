@@ -149,6 +149,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .losange-menthe { background: linear-gradient(45deg, #a9cfbf 25%, transparent 25% 75%, #a9cfbf 75%), linear-gradient(-45deg, #a9cfbf 25%, transparent 25% 75%, #a9cfbf 75%), #e3f2ec; }
 .losange-gris { background: linear-gradient(45deg, #9a98b4 25%, transparent 25% 75%, #9a98b4 75%), linear-gradient(-45deg, #9a98b4 25%, transparent 25% 75%, #9a98b4 75%), #d9d8ec; }
 .brique-menthe { background: linear-gradient(0deg, #b4d0c4 0 3%, transparent 3% 50%, #b4d0c4 50% 53%, transparent 53%) 0 0 / 100% 100% no-repeat, linear-gradient(90deg, #b4d0c4 0 3%, transparent 3% 50%, #b4d0c4 50% 53%, transparent 53%) 0 0 / 100% 50% no-repeat, linear-gradient(90deg, transparent 25%, #b4d0c4 25% 28%, transparent 28% 75%, #b4d0c4 75% 78%, transparent 78%) 0 100% / 100% 50% no-repeat, #dcece5; }
+/* Planchers des affaires 5 et 6 */
+.planche-jaune { background: repeating-linear-gradient(90deg, #f6f0c4 0 31%, #e6dea4 31% 33%), #f6f0c4; }
+.losange-creme { background: linear-gradient(45deg, #f7e6cc 25%, transparent 25% 75%, #f7e6cc 75%), linear-gradient(-45deg, #f7e6cc 25%, transparent 25% 75%, #f7e6cc 75%), #ecd6b4; }
 .parquet-brun { background: repeating-linear-gradient(90deg, #d9b98e 0 23%, #c7a476 23% 25%); }
 .gazon { background: radial-gradient(#8fc46e 20%, transparent 21%) 0 0 / 25% 25%, #a6d486; }
 .beton { background: #d4d4d8; }
@@ -462,6 +465,76 @@ const PUZZLES = [
     killer: "A"
   },
   {
+    id: 5,
+    title: "La séance d'étude",
+    subtitle: "Il pensait sans doute que couler ses examens était la pire chose qu'il puisse lui arriver.",
+    note: "Astuce : si vous savez qu'Aaron se trouve sur un lit précis, alors personne d'autre ne peut être dans sa ligne. Vous pouvez barrer les cases !",
+    rooms: ["AACCEE", "AACCEE", "AACCEE", "AADDEE", "AADDEE", "AADDEE"],
+    names: { A: "Salon", C: "Bureau", D: "Salle de bain", E: "Chambre principale" },
+    floors: { A: "planche-beige", C: "planche-menthe", D: "planche-rose", E: "planche-mauve" },
+    objects: [
+      { t: "fauteuil", r: 0, c: 0 },
+      { t: "fauteuil", r: 2, c: 1 },
+      { t: "fauteuil", r: 1, c: 2 },
+      { t: "fauteuil", r: 4, c: 3 },
+      { t: "plante", r: 2, c: 2 },
+      { t: "plante", r: 5, c: 2 },
+      { t: "tv", r: 4, c: 0 },
+      { t: "table", r: 4, c: 2 },
+      { t: "table", r: 2, c: 5 },
+      { t: "table", r: 5, c: 5 },
+      { t: "lit", r: 3, c: 4, d: "h" }
+    ],
+    windows: [{ r: 0, c: 1, s: "n" }, { r: 0, c: 4, s: "n" }, { r: 3, c: 0, s: "w" }],
+    suspects: [
+      { n: "Aaron", k: "A", clue: "Il était sur le <b>lit</b>.", look: { hair: "court", hc: "#f0e060", skin: "#b08a6a", bg: "#e0a040" } },
+      { n: "Bruno", k: "B", clue: "C'était la <b>seule</b> personne assise dans un <b>fauteuil</b>.", look: { hair: "court", hc: "#1e1a18", skin: "#e0a07c", bg: "#6aa84a" } },
+      { n: "Clara", k: "C", clue: "C'était la <b>seule</b> personne devant une <b>fenêtre</b>.", look: { hair: "chignon", hc: "#f0d060", skin: "#f3cfb0", bg: "#5aa8b0", glasses: true } },
+      { n: "Donna", k: "D", clue: "Elle était dans la <b>salle de bain</b>.", look: { hair: "long", hc: "#b05aa8", skin: "#f3cfb0", bg: "#7a8ac8" } },
+      { n: "Evelyn", k: "E", clue: "Elle était <b>à côté</b> d'une <b>TV</b>.", look: { hair: "long", hc: "#1e1a18", skin: "#f3cfb0", bg: "#7a5aa8" } }
+    ],
+    victim: { n: "Vince", k: "V", clue: "Il était dans la dernière case restante.", look: { hair: "court", hc: "#1e1a18", skin: "#6a4430", bg: "#d85a3a" } },
+    solution: { A: [3, 5], B: [1, 2], C: [0, 4], D: [5, 3], E: [4, 1], V: [2, 0] },
+    killer: "E"
+  },
+  {
+    id: 6,
+    title: "La librairie du coin",
+    subtitle: "Personne n'aime voir un dos cassé.",
+    note: "Au sud de : dans une ligne inférieure, pas nécessairement dans la même pièce. Caisse enregistreuse : ne peut pas être occupée.",
+    rooms: ["AAABBB", "AAABBB", "CCCCBB", "CCCCDD", "EEEEDD", "EEEEDD"],
+    names: { A: "Romans policiers", B: "Romans d'amour", C: "Documentaires", D: "Caisse", E: "Meilleures ventes" },
+    floors: { A: "planche-beige", B: "planche-rose", C: "planche-jaune", D: "planche-mauve", E: "losange-creme" },
+    objects: [
+      { t: "etagere", r: 0, c: 1 },
+      { t: "etagere", r: 0, c: 3 },
+      { t: "etagere", r: 1, c: 5 },
+      { t: "etagere", r: 2, c: 3 },
+      { t: "etagere", r: 2, c: 5 },
+      { t: "etagere", r: 3, c: 0 },
+      { t: "etagere", r: 3, c: 2 },
+      { t: "etagere", r: 4, c: 1 },
+      { t: "etagere", r: 4, c: 3 },
+      { t: "etagere", r: 5, c: 0 },
+      { t: "etagere", r: 5, c: 1 },
+      { t: "etagere", r: 5, c: 3 },
+      { t: "etagere", r: 5, c: 5 },
+      { t: "table", r: 0, c: 2 },
+      { t: "caisse", r: 4, c: 5 }
+    ],
+    windows: [],
+    suspects: [
+      { n: "Aria", k: "A", clue: "Elle était dans la salle des <b>meilleures ventes</b>.", look: { hair: "long", hc: "#1e1a18", skin: "#7a4a3a", bg: "#c068c0" } },
+      { n: "Bruce", k: "B", clue: "Il était <b>à côté</b> de la <b>table</b>.", look: { hair: "court", hc: "#cfcfd6", skin: "#6a4430", bg: "#f0e050" } },
+      { n: "Calvin", k: "C", clue: "Il n'était <b>pas à côté</b> d'une <b>étagère</b>.", look: { hair: "court", hc: "#d8d8e0", skin: "#e8b090", bg: "#9a6ab0", beard: true } },
+      { n: "Don", k: "D", clue: "Il était <b>au sud</b> d'<b>Aria</b>.", look: { hair: "court", hc: "#6a4a38", skin: "#e0a07c", bg: "#e8e098", glasses: true, beard: true } },
+      { n: "Everly", k: "E", clue: "Elle était dans la salle des <b>romans d'amour</b>.", look: { hair: "boucle", hc: "#eeeeee", skin: "#9a6a4a", bg: "#8a6a5a", glasses: true } }
+    ],
+    victim: { n: "Vicky", k: "V", clue: "Elle était dans la dernière case restante, <b>seule</b> avec le <b>meurtrier</b>.", look: { hair: "long", hc: "#f0d050", skin: "#f3cfb0", bg: "#b0604a" } },
+    solution: { A: [4, 0], B: [1, 2], C: [2, 1], D: [5, 4], E: [0, 5], V: [3, 3] },
+    killer: "C"
+  },
+  {
     id: 30,
     title: "Jour de pluie",
     subtitle: "Qu'est-ce qui a bien pu précipiter un geste aussi cruel ?",
@@ -527,6 +600,7 @@ const ART = {
   tv: `<svg viewBox="0 0 100 100"><path d="M50 72v14" stroke="#2c2c34" stroke-width="6"/><rect x="28" y="84" width="44" height="8" rx="3" fill="#3a3a44"/><rect x="4" y="16" width="92" height="58" rx="4" fill="#2c2c34"/><rect x="10" y="22" width="80" height="46" rx="2" fill="#8fc0e8"/><path d="M10 22l40 0-28 46H10z" fill="#ffffff" opacity=".25"/><text x="50" y="54" font-size="20" font-weight="900" text-anchor="middle" fill="#2c2c34" font-family="sans-serif">TV</text></svg>`,
   plante: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="84" rx="26" ry="8" fill="#2c2c34" opacity=".35"/><path d="M30 58h40l-5 28H35z" fill="#7f86b5" stroke="#2c2c34" stroke-width="4" stroke-linejoin="round"/><g fill="#5f9a4a" stroke="#2c4a22" stroke-width="3" stroke-linejoin="round"><path d="M50 60C46 40 38 22 22 10c10 18 16 32 22 50z"/><path d="M50 60C54 40 62 22 80 12 70 30 64 44 56 60z"/><path d="M48 60C40 50 26 44 10 44c14 6 24 12 32 18z"/><path d="M52 60c8-10 22-16 38-16-14 6-24 12-32 18z"/><path d="M50 60C50 40 50 24 50 6c6 18 6 36 4 54z"/></g></svg>`,
   etagere: `<svg viewBox="0 0 100 100"><rect x="12" y="6" width="76" height="88" rx="3" fill="#6a4a36" stroke="#2c2c34" stroke-width="4"/><g fill="#3e2a1e"><rect x="18" y="12" width="64" height="22"/><rect x="18" y="39" width="64" height="22"/><rect x="18" y="66" width="64" height="22"/></g><g fill="#eee"><rect x="22" y="16" width="5" height="18"/><rect x="29" y="18" width="5" height="16"/><rect x="58" y="43" width="6" height="18"/><rect x="66" y="45" width="6" height="16"/><rect x="26" y="70" width="5" height="18"/><rect x="34" y="70" width="5" height="18"/><rect x="42" y="72" width="5" height="16"/><rect x="62" y="70" width="5" height="18"/></g></svg>`,
+  caisse: `<svg viewBox="0 0 100 100"><rect x="14" y="46" width="72" height="40" rx="3" fill="#6a5a6e" stroke="#2c2c34" stroke-width="4"/><rect x="22" y="16" width="34" height="30" rx="3" fill="#cfc6d6" stroke="#2c2c34" stroke-width="3"/><g fill="#2c2c34"><rect x="27" y="21" width="6" height="5"/><rect x="37" y="21" width="6" height="5"/><rect x="27" y="31" width="6" height="5"/><rect x="37" y="31" width="6" height="5"/></g><rect x="60" y="20" width="16" height="26" fill="#cfc6d6" stroke="#2c2c34" stroke-width="3"/></svg>`,
   boite: `<svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="3" fill="#c9a77e" stroke="#2c2c34" stroke-width="4"/><path d="M50 10v80" stroke="#2c2c34" stroke-width="3"/><path d="M10 50h40" stroke="#8a6a46" stroke-width="2"/></svg>`,
   fauteuil: `<svg viewBox="0 0 100 100"><rect x="14" y="16" width="72" height="72" rx="16" fill="#b8bcb8" opacity=".5"/><path d="M22 34c0-14 12-22 28-22s28 8 28 22v8H22z" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/><rect x="12" y="36" width="16" height="46" rx="7" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/><rect x="72" y="36" width="16" height="46" rx="7" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/><rect x="28" y="42" width="44" height="40" rx="5" fill="#fafafa" stroke="#6a6e6a" stroke-width="4"/></svg>`,
   tapis: `<svg viewBox="0 0 100 100"><rect x="14" y="14" width="72" height="72" fill="#8fb8c4" stroke="#3e5e6a" stroke-width="3"/><rect x="22" y="22" width="56" height="56" fill="#c6e2e6" stroke="#3e5e6a" stroke-width="2"/><rect x="28" y="28" width="44" height="44" fill="none" stroke="#8fb8c4" stroke-width="3"/></svg>`,
@@ -557,7 +631,7 @@ function tableSVG(cells) {
 }
 
 const OBJ_NOMS = {
-  table: "Table", tv: "TV", plante: "Plante", etagere: "Étagère", boite: "Boîte",
+  table: "Table", tv: "TV", plante: "Plante", etagere: "Étagère", boite: "Boîte", caisse: "Caisse enregistreuse",
   fauteuil: "Fauteuil", tapis: "Tapis", lit: "Lit", fenetre: "Fenêtre"
 };
 const OCCUPABLE = { fauteuil: true, tapis: true, lit: true };
@@ -1326,11 +1400,11 @@ function afficherRegles(onglet = "regles") {
     regles: `<h3>Votre objectif</h3><p>Identifier le meurtrier en trouvant qui était dans la même pièce que la victime.</p>
       <h3>En résumé</h3><p>Localisez chaque suspect grâce aux indices, en respectant ces règles :</p>
       <ul><li>Chaque personne se trouve dans une <b>ligne</b> et une <b>colonne</b> différentes.</li>
-      <li>Les <b>lits, fauteuils et tapis</b> sont les seuls objets qui peuvent être occupés. Les tables, TV, plantes, étagères et boîtes ne peuvent pas l'être.</li>
+      <li>Les <b>lits, fauteuils et tapis</b> sont les seuls objets qui peuvent être occupés. Les tables, TV, plantes, étagères, boîtes et caisses enregistreuses ne peuvent pas l'être.</li>
       <li>La <b>victime</b> se trouve dans la dernière case disponible. La personne qui se trouvait <b>seule avec elle</b> dans la même pièce est le meurtrier.</li></ul>
       <h3>Dans l'application</h3><ul><li><b>Glissez</b> un pion sur une case, ou touchez le pion puis la case.</li><li>Touchez un pion posé pour le retirer.</li><li>Touchez une case vide pour un <b>✕</b>, retouchez pour l'enlever.</li><li><b>✕ Auto</b> : place les ✕ sur la ligne et la colonne du pion posé.</li><li><b>↶ / ↷</b> : reculer et avancer, sans limite.</li><li>Quand vous êtes sûr, touchez <b>Accuser</b>.</li></ul>`,
     objets: `<h3>Peuvent être occupés</h3><div class="objs vert">${objets(["fauteuil", "tapis", "lit"])}</div>
-      <h3>Ne peuvent pas être occupés</h3><div class="objs rouge">${objets(["table", "tv", "plante", "etagere", "boite"])}</div>
+      <h3>Ne peuvent pas être occupés</h3><div class="objs rouge">${objets(["table", "tv", "plante", "etagere", "boite", "caisse"])}</div>
       <h3>Fenêtre</h3><div class="objs bleu"><div class="obj"><div class="ico"><div class="fenetre-ex"></div></div>Fenêtre</div></div>
       <p>Une fenêtre est un objet particulier qui n'apparaît que sur les lignes épaisses de la grille. Elle peut se trouver au bord de la grille ou entre deux cases : dans ce cas, elle est adjacente aux deux cases.</p>`,
     glossaire: `<div class="gloss">
@@ -1343,6 +1417,7 @@ function afficherRegles(onglet = "regles") {
       <div><h4>devant une fenêtre</h4><p>Une case qui touche la fenêtre ; entre deux cases, les deux comptent.</p></div>
       <div><h4>ligne / colonne</h4><p>Toute la ligne ou toute la colonne de la grille, même à travers les murs.</p></div>
       <div><h4>à l'ouest de (a) / à l'est de (a)</h4><p>N'importe quelle case dans une colonne à gauche (ouest) ou à droite (est) de (a), peu importe la ligne.</p></div>
+      <div><h4>au sud de (a) / au nord de (a)</h4><p>N'importe quelle case dans une ligne plus basse (sud) ou plus haute (nord) que (a), pas nécessairement dans la même pièce.</p></div>
       <div><h4>la seule personne dans un fauteuil</h4><p>Personne d'autre n'était dans un fauteuil, pas même la victime. Même chose pour la seule personne sur un tapis, à côté d'une table, etc.</p></div>
       <div><h4>pièce</h4><p>Toutes les zones fermées sont appelées « pièce », y compris les ruelles, les jacuzzis, etc.</p></div></div>`,
     conseils: `<h3>1. Analysez la grille ligne par ligne, colonne par colonne</h3><p>Il n'y a qu'une personne par ligne et par colonne. Si une ligne ou une colonne n'a qu'une case vide, celle-ci doit être occupée, même si vous ne savez pas encore par qui.</p>

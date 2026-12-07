@@ -139,6 +139,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .losange-menthe { background: linear-gradient(45deg, #a9cfbf 25%, transparent 25% 75%, #a9cfbf 75%), linear-gradient(-45deg, #a9cfbf 25%, transparent 25% 75%, #a9cfbf 75%), #e3f2ec; }
 .losange-gris { background: linear-gradient(45deg, #9a98b4 25%, transparent 25% 75%, #9a98b4 75%), linear-gradient(-45deg, #9a98b4 25%, transparent 25% 75%, #9a98b4 75%), #d9d8ec; }
 .brique-menthe { background: linear-gradient(0deg, #b4d0c4 0 3%, transparent 3% 50%, #b4d0c4 50% 53%, transparent 53%) 0 0 / 100% 100% no-repeat, linear-gradient(90deg, #b4d0c4 0 3%, transparent 3% 50%, #b4d0c4 50% 53%, transparent 53%) 0 0 / 100% 50% no-repeat, linear-gradient(90deg, transparent 25%, #b4d0c4 25% 28%, transparent 28% 75%, #b4d0c4 75% 78%, transparent 78%) 0 100% / 100% 50% no-repeat, #dcece5; }
+/* Planchers des affaires 5 et 6 */
+.planche-jaune { background: repeating-linear-gradient(90deg, #f6f0c4 0 31%, #e6dea4 31% 33%), #f6f0c4; }
+.losange-creme { background: linear-gradient(45deg, #f7e6cc 25%, transparent 25% 75%, #f7e6cc 75%), linear-gradient(-45deg, #f7e6cc 25%, transparent 25% 75%, #f7e6cc 75%), #ecd6b4; }
 .parquet-brun { background: repeating-linear-gradient(90deg, #d9b98e 0 23%, #c7a476 23% 25%); }
 .gazon { background: radial-gradient(#8fc46e 20%, transparent 21%) 0 0 / 25% 25%, #a6d486; }
 .beton { background: #d4d4d8; }

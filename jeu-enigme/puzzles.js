@@ -167,6 +167,76 @@ const PUZZLES = [
     killer: "A"
   },
   {
+    id: 5,
+    title: "La séance d'étude",
+    subtitle: "Il pensait sans doute que couler ses examens était la pire chose qu'il puisse lui arriver.",
+    note: "Astuce : si vous savez qu'Aaron se trouve sur un lit précis, alors personne d'autre ne peut être dans sa ligne. Vous pouvez barrer les cases !",
+    rooms: ["AACCEE", "AACCEE", "AACCEE", "AADDEE", "AADDEE", "AADDEE"],
+    names: { A: "Salon", C: "Bureau", D: "Salle de bain", E: "Chambre principale" },
+    floors: { A: "planche-beige", C: "planche-menthe", D: "planche-rose", E: "planche-mauve" },
+    objects: [
+      { t: "fauteuil", r: 0, c: 0 },
+      { t: "fauteuil", r: 2, c: 1 },
+      { t: "fauteuil", r: 1, c: 2 },
+      { t: "fauteuil", r: 4, c: 3 },
+      { t: "plante", r: 2, c: 2 },
+      { t: "plante", r: 5, c: 2 },
+      { t: "tv", r: 4, c: 0 },
+      { t: "table", r: 4, c: 2 },
+      { t: "table", r: 2, c: 5 },
+      { t: "table", r: 5, c: 5 },
+      { t: "lit", r: 3, c: 4, d: "h" }
+    ],
+    windows: [{ r: 0, c: 1, s: "n" }, { r: 0, c: 4, s: "n" }, { r: 3, c: 0, s: "w" }],
+    suspects: [
+      { n: "Aaron", k: "A", clue: "Il était sur le <b>lit</b>.", look: { hair: "court", hc: "#f0e060", skin: "#b08a6a", bg: "#e0a040" } },
+      { n: "Bruno", k: "B", clue: "C'était la <b>seule</b> personne assise dans un <b>fauteuil</b>.", look: { hair: "court", hc: "#1e1a18", skin: "#e0a07c", bg: "#6aa84a" } },
+      { n: "Clara", k: "C", clue: "C'était la <b>seule</b> personne devant une <b>fenêtre</b>.", look: { hair: "chignon", hc: "#f0d060", skin: "#f3cfb0", bg: "#5aa8b0", glasses: true } },
+      { n: "Donna", k: "D", clue: "Elle était dans la <b>salle de bain</b>.", look: { hair: "long", hc: "#b05aa8", skin: "#f3cfb0", bg: "#7a8ac8" } },
+      { n: "Evelyn", k: "E", clue: "Elle était <b>à côté</b> d'une <b>TV</b>.", look: { hair: "long", hc: "#1e1a18", skin: "#f3cfb0", bg: "#7a5aa8" } }
+    ],
+    victim: { n: "Vince", k: "V", clue: "Il était dans la dernière case restante.", look: { hair: "court", hc: "#1e1a18", skin: "#6a4430", bg: "#d85a3a" } },
+    solution: { A: [3, 5], B: [1, 2], C: [0, 4], D: [5, 3], E: [4, 1], V: [2, 0] },
+    killer: "E"
+  },
+  {
+    id: 6,
+    title: "La librairie du coin",
+    subtitle: "Personne n'aime voir un dos cassé.",
+    note: "Au sud de : dans une ligne inférieure, pas nécessairement dans la même pièce. Caisse enregistreuse : ne peut pas être occupée.",
+    rooms: ["AAABBB", "AAABBB", "CCCCBB", "CCCCDD", "EEEEDD", "EEEEDD"],
+    names: { A: "Romans policiers", B: "Romans d'amour", C: "Documentaires", D: "Caisse", E: "Meilleures ventes" },
+    floors: { A: "planche-beige", B: "planche-rose", C: "planche-jaune", D: "planche-mauve", E: "losange-creme" },
+    objects: [
+      { t: "etagere", r: 0, c: 1 },
+      { t: "etagere", r: 0, c: 3 },
+      { t: "etagere", r: 1, c: 5 },
+      { t: "etagere", r: 2, c: 3 },
+      { t: "etagere", r: 2, c: 5 },
+      { t: "etagere", r: 3, c: 0 },
+      { t: "etagere", r: 3, c: 2 },
+      { t: "etagere", r: 4, c: 1 },
+      { t: "etagere", r: 4, c: 3 },
+      { t: "etagere", r: 5, c: 0 },
+      { t: "etagere", r: 5, c: 1 },
+      { t: "etagere", r: 5, c: 3 },
+      { t: "etagere", r: 5, c: 5 },
+      { t: "table", r: 0, c: 2 },
+      { t: "caisse", r: 4, c: 5 }
+    ],
+    windows: [],
+    suspects: [
+      { n: "Aria", k: "A", clue: "Elle était dans la salle des <b>meilleures ventes</b>.", look: { hair: "long", hc: "#1e1a18", skin: "#7a4a3a", bg: "#c068c0" } },
+      { n: "Bruce", k: "B", clue: "Il était <b>à côté</b> de la <b>table</b>.", look: { hair: "court", hc: "#cfcfd6", skin: "#6a4430", bg: "#f0e050" } },
+      { n: "Calvin", k: "C", clue: "Il n'était <b>pas à côté</b> d'une <b>étagère</b>.", look: { hair: "court", hc: "#d8d8e0", skin: "#e8b090", bg: "#9a6ab0", beard: true } },
+      { n: "Don", k: "D", clue: "Il était <b>au sud</b> d'<b>Aria</b>.", look: { hair: "court", hc: "#6a4a38", skin: "#e0a07c", bg: "#e8e098", glasses: true, beard: true } },
+      { n: "Everly", k: "E", clue: "Elle était dans la salle des <b>romans d'amour</b>.", look: { hair: "boucle", hc: "#eeeeee", skin: "#9a6a4a", bg: "#8a6a5a", glasses: true } }
+    ],
+    victim: { n: "Vicky", k: "V", clue: "Elle était dans la dernière case restante, <b>seule</b> avec le <b>meurtrier</b>.", look: { hair: "long", hc: "#f0d050", skin: "#f3cfb0", bg: "#b0604a" } },
+    solution: { A: [4, 0], B: [1, 2], C: [2, 1], D: [5, 4], E: [0, 5], V: [3, 3] },
+    killer: "C"
+  },
+  {
     id: 30,
     title: "Jour de pluie",
     subtitle: "Qu'est-ce qui a bien pu précipiter un geste aussi cruel ?",
