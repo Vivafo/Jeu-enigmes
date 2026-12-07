@@ -181,6 +181,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ligne-reponse { border-bottom: 2px solid var(--encre); min-height: 1.8em; font-family: var(--script); font-size: 1.8rem; font-weight: 700; color: var(--rouge); }
 .erreurs { color: var(--rouge); text-align: center; font-weight: 700; }
 .postit { margin-top: 18px; background: var(--jaune); padding: 18px; font-family: var(--script); font-size: 1.35rem; line-height: 1.35; transform: rotate(-2deg); box-shadow: 4px 6px 0 rgba(0,0,0,.18); text-align: center; }
+.encadre { margin-top: 16px; background: #d9d6ef; border: 3px solid var(--encre); border-radius: 16px; padding: 12px 16px; display: flex; gap: 12px; align-items: center; box-shadow: 4px 5px 0 rgba(0,0,0,.18); }
+.encadre b { font-family: var(--script); font-size: 1.3rem; }
+.encadre p { margin: 2px 0 0; font-size: .98rem; }
+.encadre .ico { width: 48px; flex: none; }
+.encadre.astuce { background: var(--jaune); font-family: var(--script); }
 .postit .signe { margin-top: 6px; font-weight: 700; }
 
 /* ---------- Fenêtre modale ---------- */
@@ -308,6 +313,7 @@ textarea.bloc { width: 100%; min-height: 45vh; font: inherit; font-size: 1.1rem;
  * windows : {r, c, s}  s = côté de la case : n | s | e | w
  * suspects: {n: nom, k: lettre, clue: texte (<b> permis), look: apparence}
  * victim  : idem, sans indice
+ * encadres: [{titre, texte, icone?, astuce?}]  encadrés de la page (définition, astuce…), affichés sous les noms
  * solution: {lettre: [ligne, colonne]}
  * killer  : lettre du meurtrier
  */
@@ -437,6 +443,7 @@ const PUZZLES = [
     title: "Quatre fenêtres",
     subtitle: "Malgré les pièces lumineuses, l'obscurité a pris le dessus.",
     note: "",
+    encadres: [{ titre: "coin", texte: "case où deux murs d'une pièce se touchent" }],
     rooms: ["AAABBB", "AAABBB", "AAABBB", "CCCDDD", "CCCDDD", "CCCDDD"],
     names: { A: "Salon", B: "Chambre principale", C: "Salle de bain", D: "Chambre d'invités" },
     floors: { A: "carreau-rose", B: "carreau-jaune", C: "brique-beige", D: "damier-rose-jaune" },
@@ -468,7 +475,8 @@ const PUZZLES = [
     id: 5,
     title: "La séance d'étude",
     subtitle: "Il pensait sans doute que couler ses examens était la pire chose qu'il puisse lui arriver.",
-    note: "Astuce : si vous savez qu'Aaron se trouve sur un lit précis, alors personne d'autre ne peut être dans sa ligne. Vous pouvez barrer les cases !",
+    note: "",
+    encadres: [{ titre: "Astuce", astuce: true, texte: "Si vous savez qu'Aaron se trouve sur un lit précis, alors personne d'autre ne peut être dans sa ligne. Vous pouvez barrer les cases !" }],
     rooms: ["AACCEE", "AACCEE", "AACCEE", "AADDEE", "AADDEE", "AADDEE"],
     names: { A: "Salon", C: "Bureau", D: "Salle de bain", E: "Chambre principale" },
     floors: { A: "planche-beige", C: "planche-menthe", D: "planche-rose", E: "planche-mauve" },
@@ -501,7 +509,11 @@ const PUZZLES = [
     id: 6,
     title: "La librairie du coin",
     subtitle: "Personne n'aime voir un dos cassé.",
-    note: "Au sud de : dans une ligne inférieure, pas nécessairement dans la même pièce. Caisse enregistreuse : ne peut pas être occupée.",
+    note: "",
+    encadres: [
+      { titre: "au sud de", texte: "dans une ligne inférieure, pas nécessairement dans la même pièce" },
+      { titre: "Caisse enregistreuse", icone: "caisse", texte: "ne peut pas être occupée" }
+    ],
     rooms: ["AAABBB", "AAABBB", "CCCCBB", "CCCCDD", "EEEEDD", "EEEEDD"],
     names: { A: "Romans policiers", B: "Romans d'amour", C: "Documentaires", D: "Caisse", E: "Meilleures ventes" },
     floors: { A: "planche-beige", B: "planche-rose", C: "planche-jaune", D: "planche-mauve", E: "losange-creme" },
@@ -935,6 +947,7 @@ function ecranJeu(id) {
           <button class="btn grand rouge" id="accuser" ${G.solved ? "disabled" : ""}>${G.solved ? "Affaire résolue ✔" : "🔎 Accuser"}</button>
           ${G.errors ? `<div class="erreurs">Fausses accusations : ${G.errors}</div>` : ""}
         </div>
+        ${(Z.encadres || []).map(e => `<div class="encadre${e.astuce ? " astuce" : ""}">${e.icone ? `<div class="ico">${ART[e.icone]}</div>` : ""}<div><b>${esc(e.titre)}</b><p>${esc(e.texte)}</p></div></div>`).join("")}
         ${Z.note ? `<div class="postit">${esc(Z.note)}<div class="signe">Chef Williams</div></div>` : ""}
       </div>
     </div>
@@ -990,8 +1003,8 @@ function nomsSymboles(r, c) {
   return n;
 }
 let bulleMinuterie = null;
-function montrerNomSymbole(el, r, c) {
-  const n = nomsSymboles(r, c);
+function montrerNomSymbole(el, r, c, texte) {
+  const n = texte ? [texte] : nomsSymboles(r, c);
   const plan = $("#plan"); let b = $("#bulle-symbole");
   if (!n.length) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement("div"); b.id = "bulle-symbole"; plan.appendChild(b); }
@@ -1141,6 +1154,7 @@ function toucherCase(r, c) {
 
 /* Mode possibilités : ajoute ou enlève une petite lettre dans une case */
 function marquer(k, r, c) {
+  if (refuserCase(r, c)) return;
   const key = r + "," + c;
   if (G.cells[key] && G.cells[key] !== "X") return;
   const n = Object.assign({}, G.cells), mk = "m:" + key, m = n[mk] || "";
@@ -1160,7 +1174,24 @@ function enleverAutoX(src, k) {
   }
   return n;
 }
+/* Objets sur lesquels personne ne peut se tenir */
+const NON_OCCUPABLES = ["table", "tv", "plante", "etagere", "boite", "caisse"];
+function objetBloquant(r, c) {
+  for (const o of Z.objects) {
+    if (!NON_OCCUPABLES.includes(o.t)) continue;
+    const cs = o.cells || [[o.r, o.c]];
+    if (cs.some(p => p[0] === r && p[1] === c)) return OBJ_NOMS[o.t] || o.t;
+  }
+  return null;
+}
+function refuserCase(r, c) {
+  const o = objetBloquant(r, c);
+  if (!o) return false;
+  montrerNomSymbole(null, r, c, "✋ " + o + " : case non occupable");
+  return true;
+}
 function placer(k, r, c) {
+  if (refuserCase(r, c)) return;
   const n = {};
   for (const [key, v] of Object.entries(enleverAutoX(G.cells, k))) {
     if (v === k || (key.startsWith("a:") && key.slice(2) === r + "," + c)) continue;

@@ -171,6 +171,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ligne-reponse { border-bottom: 2px solid var(--encre); min-height: 1.8em; font-family: var(--script); font-size: 1.8rem; font-weight: 700; color: var(--rouge); }
 .erreurs { color: var(--rouge); text-align: center; font-weight: 700; }
 .postit { margin-top: 18px; background: var(--jaune); padding: 18px; font-family: var(--script); font-size: 1.35rem; line-height: 1.35; transform: rotate(-2deg); box-shadow: 4px 6px 0 rgba(0,0,0,.18); text-align: center; }
+.encadre { margin-top: 16px; background: #d9d6ef; border: 3px solid var(--encre); border-radius: 16px; padding: 12px 16px; display: flex; gap: 12px; align-items: center; box-shadow: 4px 5px 0 rgba(0,0,0,.18); }
+.encadre b { font-family: var(--script); font-size: 1.3rem; }
+.encadre p { margin: 2px 0 0; font-size: .98rem; }
+.encadre .ico { width: 48px; flex: none; }
+.encadre.astuce { background: var(--jaune); font-family: var(--script); }
 .postit .signe { margin-top: 6px; font-weight: 700; }
 
 /* ---------- Fenêtre modale ---------- */

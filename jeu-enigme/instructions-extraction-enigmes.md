@@ -25,6 +25,7 @@ Ton travail se limite à **transcrire fidèlement**. Ne résous pas l'énigme, n
 - **Post-it du Chef Williams** : recopie-le mot pour mot dans NOTE. Il contient parfois une règle de jeu (ex. « la terrasse et le jacuzzi sont des pièces différentes »).
 - **Indices généraux** : les bulles avec une **loupe** 🔍 en bas de page (ex. « Il n'y avait pas de pièce vide. », « Quelqu'un était sur le lit. ») ne sont rattachées à personne. Mets-les dans INDICES GÉNÉRAUX.
 - **Indice de la victime** : la victime a elle aussi un texte (ex. « Elle était seule avec le meurtrier. »). Recopie-le.
+- **Encadrés de la page** : de petits cadres (souvent bleu-lavande, parfois un papier jaune « Astuce ») sont placés sous les noms. Ils contiennent une **définition** (ex. « coin : case où deux murs d'une pièce se touchent », « au sud de : dans une ligne inférieure, pas nécessairement dans la même pièce »), une **règle sur un objet** (ex. « Caisse enregistreuse : ne peut pas être occupée ») ou une **astuce**. Recopie chacun mot pour mot dans ENCADRÉS : le jeu les affiche au joueur dès l'ouverture de l'affaire. Ne les confonds pas avec le post-it du Chef Williams (NOTE). Ignore seulement le petit dessin d'exemple qui les accompagne, mais mentionne le meuble s'il en montre un (ex. la caisse).
 - **Petit quadrillage vide et case « Le meurtrier est… »** : ce sont des zones pour le joueur. Ignore-les.
 
 - **Coordonnées** : `(ligne,colonne)` et **les deux commencent à 1** : la case en haut à gauche est **(1,1)**, et non (0,0). Lors de l'intégration dans `puzzles.js` (qui compte à partir de 0), on soustrait 1.
@@ -48,7 +49,8 @@ Identifie chaque meuble **d'abord par sa forme**, jamais par sa couleur : la cou
 | `tv` | Petit rectangle plat et sombre (écran), une case. |
 | `plante` | Feuillage vert dans un pot rond, une case. |
 | `etagere` | Meuble étroit rempli de petits rectangles (livres, tiroirs). |
-| `boite` | Carré avec rabats ou ruban (carton, caisse). |
+| `boite` | Carré avec rabats ou ruban (carton, caisse de rangement). |
+| `caisse` | Caisse enregistreuse : petit appareil gris avec écran et rangée de boutons posé sur un comptoir. Non occupable. |
 
 - Il n'y a **pas de baignoire** dans ces fiches : un meuble brun ou bleu-vert avec des pattes est une table.
 - Les formes ci-dessus décrivent les fiches déjà vues. Si une forme ne correspond à aucune ligne du tableau, ne devine pas : pose une question avec `autre:<description>`.
@@ -65,12 +67,15 @@ Ne remplace jamais ces expressions par une coordonnée : recopie le texte du liv
 - **coin** : case où deux murs d'une même pièce se rejoignent.
 - **devant la fenêtre** : case qui touche une fenêtre.
 - **à côté d'un mur** : case qui touche une ligne épaisse (mur entre deux pièces ou bord extérieur de la grille). Le livre ne le définit pas : si l'indice apparaît, note-le dans QUESTIONS pour confirmation.
+- **au sud de (X) / au nord de (X)** : n'importe quelle case dans une ligne plus basse (sud) ou plus haute (nord) que X, pas nécessairement dans la même pièce. **à l'est de / à l'ouest de** : même chose pour les colonnes.
+- **dans la salle des … / dans la <pièce>** : la case appartient à la pièce portant ce nom.
+- **la seule personne …** : personne d'autre, victime comprise, n'est dans cette situation.
 - **seul avec la victime / dans la même pièce** : la victime et le meurtrier occupent la même pièce.
-- **sur un lit / un fauteuil / un tapis** : seuls ces meubles sont occupables. Table, tv, plante, étagère et boîte ne le sont pas.
+- **sur un lit / un fauteuil / un tapis** : seuls ces meubles sont occupables. Table, tv, plante, étagère, boîte et caisse enregistreuse ne le sont pas : le jeu refuse de poser un pion dessus.
 
 ## Noms de meubles à utiliser
 
-`table`, `tv`, `plante`, `etagere` (bibliothèque, commode, meuble de rangement), `boite` (carton, caisse), `fauteuil`, `chaise`, `canape`, `tapis`, `lit`, `toilette`, `baignoire`, `douche`, `lavabo`, `comptoir`, `cuisiniere`, `frigo`, `piano`, `foyer`, `bureau`.
+`table`, `tv`, `plante`, `etagere` (bibliothèque, commode, meuble de rangement), `boite` (carton, caisse de rangement), `caisse` (caisse enregistreuse), `fauteuil`, `chaise`, `canape`, `tapis`, `lit`, `toilette`, `baignoire`, `douche`, `lavabo`, `comptoir`, `cuisiniere`, `frigo`, `piano`, `foyer`, `bureau`.
 Si un meuble n'entre dans aucune de ces catégories, écris `autre:<description>`.
 
 Les **tables** et les **comptoirs** peuvent couvrir 2 cases ou plus : liste-les toutes. Pour le **lit**, précise où se trouve la tête (l'oreiller) : `tete=haut`, `bas`, `gauche` ou `droite`.
@@ -114,6 +119,9 @@ VICTIME: <Nom> | femme/homme | indice: <texte exact> | apparence: ...
 INDICES GÉNÉRAUX:   (bulles avec loupe, ou AUCUN)
 - <texte exact>
 
+ENCADRÉS:        (cadres sous les noms, ou AUCUN)
+- <titre> : <texte exact>
+
 SOLUTION:        (recopie la page de résolution du livre si elle est fournie, sinon NON FOURNIE)
 <Nom> (r,c)
 ...
@@ -144,5 +152,6 @@ Q2. …
 6. Les coordonnées commencent à (1,1) en haut à gauche et ne dépassent jamais (N,N).
 7. Si la solution est fournie, vérifie qu'il y a une seule personne par ligne et par colonne, la victime comprise.
 8. Si la solution n'est pas fournie, écris `NON FOURNIE` : l'intégration la déduira par résolution et la vérifiera (solution unique).
+9. Chaque encadré de la page est recopié dans ENCADRÉS, avec son titre.
 
 Chaque photo montre **une seule fiche** (une affaire). Traite une affaire par réponse.

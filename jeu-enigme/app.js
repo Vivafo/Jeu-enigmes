@@ -247,6 +247,7 @@ function ecranJeu(id) {
           <button class="btn grand rouge" id="accuser" ${G.solved ? "disabled" : ""}>${G.solved ? "Affaire résolue ✔" : "🔎 Accuser"}</button>
           ${G.errors ? `<div class="erreurs">Fausses accusations : ${G.errors}</div>` : ""}
         </div>
+        ${(Z.encadres || []).map(e => `<div class="encadre${e.astuce ? " astuce" : ""}">${e.icone ? `<div class="ico">${ART[e.icone]}</div>` : ""}<div><b>${esc(e.titre)}</b><p>${esc(e.texte)}</p></div></div>`).join("")}
         ${Z.note ? `<div class="postit">${esc(Z.note)}<div class="signe">Chef Williams</div></div>` : ""}
       </div>
     </div>
@@ -302,8 +303,8 @@ function nomsSymboles(r, c) {
   return n;
 }
 let bulleMinuterie = null;
-function montrerNomSymbole(el, r, c) {
-  const n = nomsSymboles(r, c);
+function montrerNomSymbole(el, r, c, texte) {
+  const n = texte ? [texte] : nomsSymboles(r, c);
   const plan = $("#plan"); let b = $("#bulle-symbole");
   if (!n.length) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement("div"); b.id = "bulle-symbole"; plan.appendChild(b); }
@@ -453,6 +454,7 @@ function toucherCase(r, c) {
 
 /* Mode possibilités : ajoute ou enlève une petite lettre dans une case */
 function marquer(k, r, c) {
+  if (refuserCase(r, c)) return;
   const key = r + "," + c;
   if (G.cells[key] && G.cells[key] !== "X") return;
   const n = Object.assign({}, G.cells), mk = "m:" + key, m = n[mk] || "";
@@ -472,7 +474,24 @@ function enleverAutoX(src, k) {
   }
   return n;
 }
+/* Objets sur lesquels personne ne peut se tenir */
+const NON_OCCUPABLES = ["table", "tv", "plante", "etagere", "boite", "caisse"];
+function objetBloquant(r, c) {
+  for (const o of Z.objects) {
+    if (!NON_OCCUPABLES.includes(o.t)) continue;
+    const cs = o.cells || [[o.r, o.c]];
+    if (cs.some(p => p[0] === r && p[1] === c)) return OBJ_NOMS[o.t] || o.t;
+  }
+  return null;
+}
+function refuserCase(r, c) {
+  const o = objetBloquant(r, c);
+  if (!o) return false;
+  montrerNomSymbole(null, r, c, "✋ " + o + " : case non occupable");
+  return true;
+}
 function placer(k, r, c) {
+  if (refuserCase(r, c)) return;
   const n = {};
   for (const [key, v] of Object.entries(enleverAutoX(G.cells, k))) {
     if (v === k || (key.startsWith("a:") && key.slice(2) === r + "," + c)) continue;

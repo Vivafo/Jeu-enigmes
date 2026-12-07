@@ -10,6 +10,7 @@
  * windows : {r, c, s}  s = côté de la case : n | s | e | w
  * suspects: {n: nom, k: lettre, clue: texte (<b> permis), look: apparence}
  * victim  : idem, sans indice
+ * encadres: [{titre, texte, icone?, astuce?}]  encadrés de la page (définition, astuce…), affichés sous les noms
  * solution: {lettre: [ligne, colonne]}
  * killer  : lettre du meurtrier
  */
@@ -139,6 +140,7 @@ const PUZZLES = [
     title: "Quatre fenêtres",
     subtitle: "Malgré les pièces lumineuses, l'obscurité a pris le dessus.",
     note: "",
+    encadres: [{ titre: "coin", texte: "case où deux murs d'une pièce se touchent" }],
     rooms: ["AAABBB", "AAABBB", "AAABBB", "CCCDDD", "CCCDDD", "CCCDDD"],
     names: { A: "Salon", B: "Chambre principale", C: "Salle de bain", D: "Chambre d'invités" },
     floors: { A: "carreau-rose", B: "carreau-jaune", C: "brique-beige", D: "damier-rose-jaune" },
@@ -170,7 +172,8 @@ const PUZZLES = [
     id: 5,
     title: "La séance d'étude",
     subtitle: "Il pensait sans doute que couler ses examens était la pire chose qu'il puisse lui arriver.",
-    note: "Astuce : si vous savez qu'Aaron se trouve sur un lit précis, alors personne d'autre ne peut être dans sa ligne. Vous pouvez barrer les cases !",
+    note: "",
+    encadres: [{ titre: "Astuce", astuce: true, texte: "Si vous savez qu'Aaron se trouve sur un lit précis, alors personne d'autre ne peut être dans sa ligne. Vous pouvez barrer les cases !" }],
     rooms: ["AACCEE", "AACCEE", "AACCEE", "AADDEE", "AADDEE", "AADDEE"],
     names: { A: "Salon", C: "Bureau", D: "Salle de bain", E: "Chambre principale" },
     floors: { A: "planche-beige", C: "planche-menthe", D: "planche-rose", E: "planche-mauve" },
@@ -203,7 +206,11 @@ const PUZZLES = [
     id: 6,
     title: "La librairie du coin",
     subtitle: "Personne n'aime voir un dos cassé.",
-    note: "Au sud de : dans une ligne inférieure, pas nécessairement dans la même pièce. Caisse enregistreuse : ne peut pas être occupée.",
+    note: "",
+    encadres: [
+      { titre: "au sud de", texte: "dans une ligne inférieure, pas nécessairement dans la même pièce" },
+      { titre: "Caisse enregistreuse", icone: "caisse", texte: "ne peut pas être occupée" }
+    ],
     rooms: ["AAABBB", "AAABBB", "CCCCBB", "CCCCDD", "EEEEDD", "EEEEDD"],
     names: { A: "Romans policiers", B: "Romans d'amour", C: "Documentaires", D: "Caisse", E: "Meilleures ventes" },
     floors: { A: "planche-beige", B: "planche-rose", C: "planche-jaune", D: "planche-mauve", E: "losange-creme" },
