@@ -478,7 +478,7 @@ function enleverAutoX(src, k) {
   return n;
 }
 /* Objets sur lesquels personne ne peut se tenir */
-const NON_OCCUPABLES = ["table", "tv", "plante", "etagere", "boite", "cadeau", "caisse", "casier", "sac", "statue"];
+const NON_OCCUPABLES = ["table", "tv", "plante", "etagere", "boite", "cadeau", "rocher", "debris", "caisse", "casier", "sac", "statue"];
 function objetBloquant(r, c) {
   for (const o of Z.objects) {
     if (!NON_OCCUPABLES.includes(o.t)) continue;
