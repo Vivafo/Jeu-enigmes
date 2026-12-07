@@ -311,3 +311,7 @@ textarea.bloc { width: 100%; min-height: 45vh; font: inherit; font-size: 1.1rem;
 .dalle-sauge-fonce { background: linear-gradient(#9db6a6 0 2%, transparent 2%) 0 0 / 100% 50%, linear-gradient(90deg, #9db6a6 0 2%, transparent 2%) 0 0 / 50% 100%, #c2d6c8; }
 .dalle-mauve { background: linear-gradient(#bba5b6 0 1.5%, transparent 1.5%) 0 0 / 100% 50%, linear-gradient(90deg, #bba5b6 0 1.5%, transparent 1.5%) 0 0 / 50% 100%, #cdb8c6; }
 .losange-peche { background: linear-gradient(45deg, #eebfa8 25%, transparent 25% 75%, #eebfa8 75%), linear-gradient(-45deg, #eebfa8 25%, transparent 25% 75%, #eebfa8 75%), #f8ead8; }
+
+/* Planchers des affaires 7 à 10 */
+.planche-peche { background: repeating-linear-gradient(90deg, #f8e2cf 0 46%, #e8c8ae 46% 50%), #f8e2cf; }
+.eau { background: radial-gradient(ellipse at 30% 40%, #b8c8ec 0 30%, transparent 32%) 0 0 / 50% 50%, radial-gradient(ellipse at 75% 70%, #b8c8ec 0 28%, transparent 30%) 0 0 / 50% 50%, #e6ecfa; }
