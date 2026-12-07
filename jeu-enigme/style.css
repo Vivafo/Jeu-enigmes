@@ -135,6 +135,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .carreau-rose { background: linear-gradient(#e6b4b8 0 2%, transparent 2%) 0 0 / 100% 33.3%, linear-gradient(90deg, #e6b4b8 0 2%, transparent 2%) 0 0 / 33.3% 100%, #f8dfe0; }
 .carreau-jaune { background: linear-gradient(#e6d796 0 2%, transparent 2%) 0 0 / 100% 33.3%, linear-gradient(90deg, #e6d796 0 2%, transparent 2%) 0 0 / 33.3% 100%, #f9f1c8; }
 .damier-rose-jaune { background: conic-gradient(#f3c4c0 25%, #f8eebe 0 50%, #f3c4c0 0 75%, #f8eebe 0) 0 0 / 100% 100%; }
+/* Planchers de l'affaire 30 */
+.losange-menthe { background: linear-gradient(45deg, #a9cfbf 25%, transparent 25% 75%, #a9cfbf 75%), linear-gradient(-45deg, #a9cfbf 25%, transparent 25% 75%, #a9cfbf 75%), #e3f2ec; }
+.losange-gris { background: linear-gradient(45deg, #9a98b4 25%, transparent 25% 75%, #9a98b4 75%), linear-gradient(-45deg, #9a98b4 25%, transparent 25% 75%, #9a98b4 75%), #d9d8ec; }
+.brique-menthe { background: linear-gradient(0deg, #b4d0c4 0 3%, transparent 3% 50%, #b4d0c4 50% 53%, transparent 53%) 0 0 / 100% 100% no-repeat, linear-gradient(90deg, #b4d0c4 0 3%, transparent 3% 50%, #b4d0c4 50% 53%, transparent 53%) 0 0 / 100% 50% no-repeat, linear-gradient(90deg, transparent 25%, #b4d0c4 25% 28%, transparent 28% 75%, #b4d0c4 75% 78%, transparent 78%) 0 100% / 100% 50% no-repeat, #dcece5; }
 .parquet-brun { background: repeating-linear-gradient(90deg, #d9b98e 0 23%, #c7a476 23% 25%); }
 .gazon { background: radial-gradient(#8fc46e 20%, transparent 21%) 0 0 / 25% 25%, #a6d486; }
 .beton { background: #d4d4d8; }
