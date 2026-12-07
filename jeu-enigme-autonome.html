@@ -882,7 +882,7 @@ function majPions() {
     el.className = "case";
     el.innerHTML = `<div class="token pion pose${v === "V" ? " v" : ""}${coupable ? " coupable" : ""}" data-k="${v}">${v}</div>`;
   });
-  const places = new Set(Object.entries(G.cells).filter(([key]) => !key.startsWith("m:")).map(([, v]) => v));
+  const places = new Set(Object.entries(G.cells).filter(([key]) => !key.startsWith("m:") && !key.startsWith("a:")).map(([, v]) => v));
   document.querySelectorAll(".carte-suspect").forEach(el => {
     const k = el.dataset.carte;
     el.classList.toggle("placee", places.has(k));
@@ -920,7 +920,7 @@ function toucherCase(r, c) {
   const v = G.cells[key];
   if (selK) { if (G.possibles) marquer(selK, r, c); else placer(selK, r, c); return; }
   const n = Object.assign({}, G.cells);
-  if (!v) n[key] = "X"; else delete n[key];
+  if (!v) n[key] = "X"; else { delete n[key]; delete n["a:" + key]; }
   appliquer(n);
 }
 
@@ -933,10 +933,22 @@ function marquer(k, r, c) {
   if (nv) n[mk] = nv; else delete n[mk];
   appliquer(n);
 }
+/* ✕ Auto : chaque ✕ automatique garde, dans "a:r,c", les lettres des pions qui l'ont posé.
+   Quand un pion bouge ou est retiré, ses ✕ automatiques disparaissent (sauf si un autre pion les justifie). */
+function enleverAutoX(src, k) {
+  const n = Object.assign({}, src);
+  for (const key of Object.keys(n)) {
+    if (!key.startsWith("a:")) continue;
+    const reste = n[key].replace(k, ""), cell = key.slice(2);
+    if (reste) n[key] = reste;
+    else { delete n[key]; if (n[cell] === "X") delete n[cell]; }
+  }
+  return n;
+}
 function placer(k, r, c) {
   const n = {};
-  for (const [key, v] of Object.entries(G.cells)) {
-    if (v === k) continue;
+  for (const [key, v] of Object.entries(enleverAutoX(G.cells, k))) {
+    if (v === k || (key.startsWith("a:") && key.slice(2) === r + "," + c)) continue;
     if (key.startsWith("m:")) {               // le pion est posé : sa lettre disparaît des possibilités
       const reste = key === "m:" + r + "," + c ? "" : v.replace(k, "");
       if (reste) n[key] = reste;
@@ -947,8 +959,12 @@ function placer(k, r, c) {
   n[r + "," + c] = k;
   if (G.autoX) {
     const R = Z.rooms.length, C = Z.rooms[0].length;
-    for (let i = 0; i < C; i++) if (!n[r + "," + i]) n[r + "," + i] = "X";
-    for (let i = 0; i < R; i++) if (!n[i + "," + c]) n[i + "," + c] = "X";
+    const auto = key => {
+      if (!n[key]) { n[key] = "X"; n["a:" + key] = k; }
+      else if (n["a:" + key] && !n["a:" + key].includes(k)) n["a:" + key] += k;
+    };
+    for (let i = 0; i < C; i++) auto(r + "," + i);
+    for (let i = 0; i < R; i++) auto(i + "," + c);
   }
   selK = null;
   appliquer(n);
@@ -956,7 +972,7 @@ function placer(k, r, c) {
 }
 function retirer(k) {
   const n = {};
-  for (const [key, v] of Object.entries(G.cells)) if (v !== k) n[key] = v;
+  for (const [key, v] of Object.entries(enleverAutoX(G.cells, k))) if (v !== k) n[key] = v;
   appliquer(n);
 }
 

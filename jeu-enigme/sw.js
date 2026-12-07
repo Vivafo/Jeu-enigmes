@@ -1,5 +1,5 @@
 // Mode hors ligne : change VERSION à chaque mise à jour des énigmes
-const VERSION = "enigme-v6";
+const VERSION = "enigme-v7";
 const FICHIERS = ["./", "index.html", "style.css", "app.js", "art.js", "puzzles.js", "manifest.json", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))); self.clients.claim(); });

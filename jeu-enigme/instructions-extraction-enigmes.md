@@ -1,0 +1,102 @@
+# Instructions : extraire une affaire du livre « Le meurtrier est… »
+
+Tu reçois des photos de pages d'un livre d'énigmes. Chaque affaire montre une grille carrée vue de haut (de 8×8 à 15×15 cases), divisée en pièces, avec des meubles, des fenêtres, des suspects et une victime.
+
+Ton travail se limite à **transcrire fidèlement**. Ne résous pas l'énigme, n'invente rien et ne « corrige » rien.
+
+## Règle d'or : être sûr, sinon demander
+
+- Tu dois être **certain** de chaque information transcrite : pièce de chaque case, meubles, fenêtres, indices et noms.
+- Ne devine **jamais**. Dès que tu as un doute, même petit, mets `??Q<numéro>` à l'endroit concerné. Par exemple : `(3,??Q2) n` ou une lettre de pièce remplacée par `?` dans la GRILLE avec la question correspondante.
+- Regroupe tous tes doutes dans la section **QUESTIONS**, numérotés **Q1, Q2, Q3…** dans l'ordre. Chaque question indique :
+  - la case ou l'élément concerné (ligne, colonne, suspect…) ;
+  - ce que tu vois ;
+  - les choix possibles, avec des lettres : **a)**, **b)**, **c)**.
+- L'utilisateur répondra par numéro, par exemple : `Q1 b, Q2 a, Q3 : c'est une étagère`.
+- Après ses réponses, renvoie la fiche **complète et corrigée**, sans aucun `?`, avec `QUESTIONS: AUCUNE`.
+- Si tu n'as aucun doute, écris `QUESTIONS: AUCUNE` dès la première réponse.
+- S'il manque une photo (indices sur une autre page, page de solution…), pose aussi la question.
+
+## Règles de lecture
+
+- **Photos tournées** : la photo est souvent prise de côté. Avant de lire, redresse mentalement la grille pour que le **titre de la page soit à l'endroit**. La ligne 0 est alors celle du haut.
+- **Titre et contexte** : note le numéro, le titre (ex. « 8. Jacuzzi dans le jardin ») et la phrase en italique juste en dessous.
+- **Pièces imbriquées** : une pièce peut se trouver entièrement à l'intérieur d'une autre (ex. JACUZZI au centre de TERRASSE). Elle reçoit sa propre lettre. Les murs noirs épais séparent les pièces.
+- **Post-it du Chef Williams** : recopie-le mot pour mot dans NOTE. Il contient parfois une règle de jeu (ex. « la terrasse et le jacuzzi sont des pièces différentes »).
+- **Indices généraux** : les bulles avec une **loupe** 🔍 en bas de page (ex. « Il n'y avait pas de pièce vide. », « Quelqu'un était sur le lit. ») ne sont rattachées à personne. Mets-les dans INDICES GÉNÉRAUX.
+- **Indice de la victime** : la victime a elle aussi un texte (ex. « Elle était seule avec le meurtrier. »). Recopie-le.
+- **Petit quadrillage vide et case « Le meurtrier est… »** : ce sont des zones pour le joueur. Ignore-les.
+
+- **Coordonnées** : `r` = ligne, `c` = colonne, et **les deux commencent à 0** dans le coin **en haut à gauche**.
+- Avant de commencer, **compte les cases** d'un côté de la grille. Toutes les lignes doivent avoir exactement ce nombre de lettres.
+- **Pièces** : les pièces ne sont pas forcément rectangulaires (formes en L, en T, en U, etc.). Repère les murs épais et les changements de plancher. **Chaque case** doit recevoir la lettre de sa pièce, sans exception.
+- **Meubles qui couvrent plusieurs cases** (lit, tapis, table longue, canapé…) : donne **toutes** les cases couvertes, et non seulement la première.
+- **Fenêtres** : une fenêtre est posée sur un mur extérieur. Donne la case qui la touche et le côté du mur : `n` (haut), `s` (bas), `e` (droite), `w` (gauche). Une fenêtre qui longe 2 cases compte pour 2 entrées.
+- **Portes** : ne les note pas, sauf si un indice en parle.
+- **Indices** : chaque suspect peut avoir un indice, mais pas forcément. Il arrive aussi qu'un indice se trouve sur une autre page que la grille. Recopie le texte **mot pour mot**, en français. Si la page est en anglais, traduis-la et donne aussi l'original. S'il n'y a pas d'indice, écris `AUCUN`. Note aussi le texte d'introduction et toute note de bas de page.
+
+## Noms de meubles à utiliser
+
+`table`, `tv`, `plante`, `etagere` (bibliothèque, commode, meuble de rangement), `boite` (carton, caisse), `fauteuil`, `chaise`, `canape`, `tapis`, `lit`, `toilette`, `baignoire`, `douche`, `lavabo`, `comptoir`, `cuisiniere`, `frigo`, `piano`, `foyer`, `bureau`.
+Si un meuble n'entre dans aucune de ces catégories, écris `autre:<description>`.
+
+Les **tables** et les **comptoirs** peuvent couvrir 2 cases ou plus : liste-les toutes. Pour le **lit**, précise où se trouve la tête (l'oreiller) : `tete=haut`, `bas`, `gauche` ou `droite`.
+
+## Format de sortie (à respecter exactement)
+
+```
+AFFAIRE: <numéro>
+TITRE: <titre>
+INTRO: <texte d'introduction>
+NOTE: <texte du post-it, ou AUCUNE>
+TAILLE: <N>x<N>
+
+PIECES:
+A = <nom>  (plancher: <couleur et motif, ex. planche beige, damier vert, tuile blanche>)
+B = <nom>  (plancher: ...)
+...
+
+GRILLE:          (une ligne par rangée, N lettres sans espaces)
+AAABBBCC
+AAABBBCC
+...
+
+MEUBLES:         (une ligne par meuble, avec toutes ses cases)
+lit tete=haut : (1,4) (2,4)
+tapis : (3,1) (3,2) (4,1) (4,2)
+tv : (0,6)
+...
+
+FENETRES:
+(0,1) n
+(5,7) e
+...
+
+SUSPECTS:        (dans l'ordre du livre)
+<Nom> | <homme/femme> | indice: <texte exact ou AUCUN> | apparence: <cheveux (style, couleur), peau, lunettes, barbe, couleur du fond>
+...
+
+VICTIME: <Nom> | femme/homme | indice: <texte exact> | apparence: ...
+
+INDICES GÉNÉRAUX:   (bulles avec loupe, ou AUCUN)
+- <texte exact>
+
+SOLUTION:        (recopie la page de résolution du livre si elle est fournie, sinon NON FOURNIE)
+<Nom> (r,c)
+...
+MEURTRIER: <Nom>
+
+QUESTIONS:       (ou AUCUNE)
+Q1. <case ou élément> : <ce que tu vois>. Est-ce a) … b) … c) … ?
+Q2. …
+```
+
+## Vérifications avant de répondre
+
+1. La GRILLE compte exactement N lignes de N lettres.
+2. Chaque lettre de la GRILLE apparaît dans PIECES, et inversement.
+3. Aucune case de meuble ne sort de la grille.
+4. Chaque suspect apparaît une seule fois, et le nombre de suspects correspond à la page.
+5. Relis chaque indice en le comparant à la photo, mot pour mot.
+
+Traite **une affaire par réponse**. Si les photos montrent plusieurs affaires, fais-les une à la suite de l'autre, chacune dans le format complet.
