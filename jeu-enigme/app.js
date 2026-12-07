@@ -241,6 +241,7 @@ function ecranJeu(id) {
       </div>
       <div class="colonne-suspects">
         <div class="suspects">${persos.map(carteSuspect).join("")}</div>
+        ${(Z.indices || []).length ? `<div class="indices-loupe">${Z.indices.map(t => `<div class="bulle-loupe"><span class="loupe">🔍</span><span>${t}</span></div>`).join("")}</div>` : ""}
         <div class="accuser">
           <div class="papier">Le meurtrier est…<div class="ligne-reponse" id="reponse">${G.solved ? esc(nomDe(Z.killer)) : ""}</div></div>
           <button class="btn grand rouge" id="accuser" ${G.solved ? "disabled" : ""}>${G.solved ? "Affaire résolue ✔" : "🔎 Accuser"}</button>
@@ -284,12 +285,39 @@ function nomDe(k) { return (Z.suspects.find(s => s.k === k) || Z.victim).n; }
 function carteSuspect(s) {
   return `<div class="carte-suspect${s.victime ? " victime" : ""}" data-carte="${s.k}">
     <div class="polaroid petit">${faceSVG(s.look, s.victime)}<div class="nom-script">${esc(s.n)}</div></div>
-    <div class="bulle-indice">${s.victime ? "<b>La victime.</b><br>Dans la dernière case restante." : s.clue}</div>
+    <div class="bulle-indice">${s.victime ? "<b>La victime.</b><br>" + (s.clue || "Dans la dernière case restante.") : s.clue}</div>
     <div class="token pion${s.victime ? " v" : ""}" data-k="${s.k}">${s.k}</div>
   </div>`;
 }
 
 /* ---------- Dessin du plan ---------- */
+/* Nom des symboles présents sur une case (pour l'étiquette au toucher) */
+function nomsSymboles(r, c) {
+  const n = [];
+  for (const o of Z.objects) {
+    const cs = o.cells || (o.t === "lit" ? (o.d === "h" ? [[o.r, o.c], [o.r, o.c + 1]] : [[o.r, o.c], [o.r + 1, o.c]]) : [[o.r, o.c]]);
+    if (cs.some(p => p[0] === r && p[1] === c)) n.push(OBJ_NOMS[o.t] || o.t);
+  }
+  if ((Z.windows || []).some(f => f.r === r && f.c === c)) n.push(OBJ_NOMS.fenetre);
+  return n;
+}
+let bulleMinuterie = null;
+function montrerNomSymbole(el, r, c) {
+  const n = nomsSymboles(r, c);
+  const plan = $("#plan"); let b = $("#bulle-symbole");
+  if (!n.length) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement("div"); b.id = "bulle-symbole"; plan.appendChild(b); }
+  b.textContent = n.join(" · ");
+  const R = Z.rooms.length, C = Z.rooms[0].length;
+  b.style.left = ((c + 0.5) / C * 100) + "%";
+  b.style.top = (r / R * 100) + "%";
+  b.classList.toggle("dessous", r === 0);
+  if (r === 0) b.style.top = ((r + 1) / R * 100) + "%";
+  b.classList.remove("cache"); void b.offsetWidth; b.classList.add("visible");
+  clearTimeout(bulleMinuterie);
+  bulleMinuterie = setTimeout(() => b.classList.remove("visible"), 1600);
+}
+
 function roomAt(r, c) { return Z.rooms[r] && Z.rooms[r][c]; }
 
 const TEINTES = ["#ffcf8a", "#8ac8ff", "#a8e07a", "#f0a0d8", "#ffe76a", "#b0a8ff", "#7adcc8", "#ff9a8a"];
@@ -307,9 +335,15 @@ function planHTML(P, opts = {}) {
   }
   let objets = "";
   for (const o of P.objects) {
-    let w = 1, h = 1, svg = ART[o.t];
-    if (o.t === "lit") { if (o.d === "h") { w = 2; svg = ART.litH; } else { h = 2; svg = ART.litV; } }
-    objets += `<div class="objet o-${o.t}" style="left:${o.c / C * 100}%;top:${o.r / R * 100}%;width:${w / C * 100}%;height:${h / R * 100}%">${svg}</div>`;
+    let r0 = o.r, c0 = o.c, w = 1, h = 1, svg = ART[o.t];
+    if (o.cells) { // objet sur plusieurs cases : [[r,c],...] absolues
+      r0 = Math.min(...o.cells.map(p => p[0])); c0 = Math.min(...o.cells.map(p => p[1]));
+      h = Math.max(...o.cells.map(p => p[0])) - r0 + 1; w = Math.max(...o.cells.map(p => p[1])) - c0 + 1;
+      const rel = o.cells.map(p => [p[0] - r0, p[1] - c0]);
+      if (o.t === "table") svg = tableSVG(rel);
+      else svg = svg.replace("<svg ", '<svg preserveAspectRatio="none" ');
+    } else if (o.t === "lit") { if (o.d === "h") { w = 2; svg = ART.litH; } else { h = 2; svg = ART.litV; } }
+    objets += `<div class="objet o-${o.t}${o.cells ? " multi" : ""}" style="left:${c0 / C * 100}%;top:${r0 / R * 100}%;width:${w / C * 100}%;height:${h / R * 100}%">${svg}</div>`;
   }
   for (const f of P.windows || []) {
     const horiz = f.s === "n" || f.s === "s";
@@ -356,6 +390,7 @@ function dessinerPlan() {
   plan.innerHTML = planHTML(Z, { crime: G.solved });
   plan.querySelectorAll(".case").forEach(el => el.addEventListener("click", e => {
     if (e.target.closest(".token")) return;
+    montrerNomSymbole(el, +el.dataset.r, +el.dataset.c);
     toucherCase(+el.dataset.r, +el.dataset.c);
   }));
 }

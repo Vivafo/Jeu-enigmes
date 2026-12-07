@@ -1,7 +1,7 @@
 /* Dessins SVG originaux : objets, fenêtres, visages style polaroïd */
 
 const ART = {
-  table: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="24" ry="6" fill="#3a3a44"/><rect x="45" y="36" width="10" height="54" fill="#55555f" stroke="#2c2c34" stroke-width="3"/><ellipse cx="50" cy="32" rx="44" ry="20" fill="#b8a0c0" stroke="#2c2c34" stroke-width="4"/><ellipse cx="50" cy="29" rx="34" ry="13" fill="#c9b6d0"/></svg>`,
+  table: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="91" rx="24" ry="6" fill="#3a3a44"/><rect x="45" y="26" width="10" height="65" fill="#55555f" stroke="#2c2c34" stroke-width="3"/><ellipse cx="50" cy="23" rx="44" ry="19" fill="#b8a0c0" stroke="#2c2c34" stroke-width="4"/><ellipse cx="50" cy="20" rx="34" ry="12" fill="#c9b6d0"/></svg>`,
   tv: `<svg viewBox="0 0 100 100"><path d="M50 72v14" stroke="#2c2c34" stroke-width="6"/><rect x="28" y="84" width="44" height="8" rx="3" fill="#3a3a44"/><rect x="4" y="16" width="92" height="58" rx="4" fill="#2c2c34"/><rect x="10" y="22" width="80" height="46" rx="2" fill="#8fc0e8"/><path d="M10 22l40 0-28 46H10z" fill="#ffffff" opacity=".25"/><text x="50" y="54" font-size="20" font-weight="900" text-anchor="middle" fill="#2c2c34" font-family="sans-serif">TV</text></svg>`,
   plante: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="84" rx="26" ry="8" fill="#2c2c34" opacity=".35"/><path d="M30 58h40l-5 28H35z" fill="#7f86b5" stroke="#2c2c34" stroke-width="4" stroke-linejoin="round"/><g fill="#5f9a4a" stroke="#2c4a22" stroke-width="3" stroke-linejoin="round"><path d="M50 60C46 40 38 22 22 10c10 18 16 32 22 50z"/><path d="M50 60C54 40 62 22 80 12 70 30 64 44 56 60z"/><path d="M48 60C40 50 26 44 10 44c14 6 24 12 32 18z"/><path d="M52 60c8-10 22-16 38-16-14 6-24 12-32 18z"/><path d="M50 60C50 40 50 24 50 6c6 18 6 36 4 54z"/></g></svg>`,
   etagere: `<svg viewBox="0 0 100 100"><rect x="12" y="6" width="76" height="88" rx="3" fill="#6a4a36" stroke="#2c2c34" stroke-width="4"/><g fill="#3e2a1e"><rect x="18" y="12" width="64" height="22"/><rect x="18" y="39" width="64" height="22"/><rect x="18" y="66" width="64" height="22"/></g><g fill="#eee"><rect x="22" y="16" width="5" height="18"/><rect x="29" y="18" width="5" height="16"/><rect x="58" y="43" width="6" height="18"/><rect x="66" y="45" width="6" height="16"/><rect x="26" y="70" width="5" height="18"/><rect x="34" y="70" width="5" height="18"/><rect x="42" y="72" width="5" height="16"/><rect x="62" y="70" width="5" height="18"/></g></svg>`,
@@ -12,9 +12,34 @@ const ART = {
   litH: `<svg viewBox="0 0 200 100" preserveAspectRatio="none"><rect x="8" y="12" width="184" height="76" rx="5" fill="#f2f2f2" stroke="#6a6e6a" stroke-width="4"/><rect x="16" y="22" width="34" height="56" rx="6" fill="#ffffff" stroke="#8a8e8a" stroke-width="3"/><rect x="62" y="12" width="130" height="76" rx="4" fill="#a8d2c2" stroke="#6a6e6a" stroke-width="4"/><rect x="62" y="12" width="18" height="76" fill="#cfe6dc" stroke="#6a6e6a" stroke-width="3"/></svg>`
 };
 
+/* Grande table sur plusieurs cases (carré, rectangle ou L).
+   cells : [[r,c],...] relatives au coin haut-gauche ; même style que la table ronde, pattes longues */
+function tableSVG(cells) {
+  const W = Math.max(...cells.map(p => p[1])) + 1, H = Math.max(...cells.map(p => p[0])) + 1;
+  const dans = (r, c) => cells.some(p => p[0] === r && p[1] === c);
+  const m = 8, ep = 4;
+  let pattes = "", bord = "", dessus = "", reflet = "";
+  for (const [r, c] of cells) {
+    const x = c * 100, y = r * 100;
+    const g = dans(r, c - 1) ? 0 : m, d = dans(r, c + 1) ? 0 : m, h = dans(r - 1, c) ? 0 : m;
+    const basLibre = !dans(r + 1, c), b = basLibre ? 44 : 0;
+    if (basLibre) {
+      for (const px of [22, 78]) {
+        if ((px < 50 && dans(r, c - 1)) || (px > 50 && dans(r, c + 1))) continue;
+        pattes += `<ellipse cx="${x + px}" cy="${y + 92}" rx="9" ry="4" fill="#3a3a44"/><rect x="${x + px - 4}" y="${y + 40}" width="8" height="52" fill="#55555f" stroke="#2c2c34" stroke-width="3"/>`;
+      }
+    }
+    const rx = x + g, ry = y + h, rw = 100 - g - d, rh = 100 - h - b;
+    bord += `<rect x="${rx - ep}" y="${ry - ep}" width="${rw + 2 * ep}" height="${rh + 2 * ep}" fill="#2c2c34"/>`;
+    dessus += `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="#b8a0c0"/>`;
+    reflet += `<rect x="${rx + (g ? 8 : 0)}" y="${ry + (h ? 8 : 0)}" width="${rw - (g ? 8 : 0) - (d ? 8 : 0)}" height="${rh - (h ? 8 : 0) - (b ? 10 : 0)}" fill="#c9b6d0"/>`;
+  }
+  return `<svg viewBox="0 0 ${W * 100} ${H * 100}">${pattes}${bord}${dessus}${reflet}</svg>`;
+}
+
 const OBJ_NOMS = {
   table: "Table", tv: "TV", plante: "Plante", etagere: "Étagère", boite: "Boîte",
-  fauteuil: "Fauteuil", tapis: "Tapis", lit: "Lit"
+  fauteuil: "Fauteuil", tapis: "Tapis", lit: "Lit", fenetre: "Fenêtre"
 };
 const OCCUPABLE = { fauteuil: true, tapis: true, lit: true };
 
