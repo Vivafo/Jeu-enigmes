@@ -228,6 +228,7 @@ function ecranJeu(id) {
     <div class="outils">
       <button class="btn-outil" id="undo" title="Reculer">↶ Reculer</button>
       <button class="btn-outil" id="redo" title="Avancer">Avancer ↷</button>
+      <button class="btn-outil bascule" id="possibles" title="Noter les cases possibles en petit, comme au sudoku">✎ Possibilités</button>
       <button class="btn-outil bascule" id="autox" title="Bloquer automatiquement la ligne et la colonne quand on place un pion">✕ Auto</button>
       <button class="btn-outil" id="notes">🗒 Bloc-notes</button>
       <button class="btn-outil" id="effacer">🧽 Effacer</button>
@@ -236,7 +237,7 @@ function ecranJeu(id) {
       <div class="colonne-plan">
         <p class="accroche">${esc(Z.subtitle)}</p>
         <div class="plan" id="plan" style="--R:${R};--C:${C}"></div>
-        <p class="aide-geste">Glisse un pion sur une case (ou touche le pion puis la case). Touche une case vide pour un ✕.</p>
+        <p class="aide-geste" id="aide"></p>
       </div>
       <div class="colonne-suspects">
         <div class="suspects">${persos.map(carteSuspect).join("")}</div>
@@ -257,6 +258,7 @@ function ecranJeu(id) {
   $("#undo").onclick = annuler;
   $("#redo").onclick = refaire;
   $("#autox").onclick = () => { G.autoX = !G.autoX; save(); majOutils(); };
+  $("#possibles").onclick = () => { G.possibles = !G.possibles; save(); majOutils(); majAide(); };
   $("#notes").onclick = blocNotes;
   $("#effacer").onclick = () => {
     if (G.solved) return;
@@ -266,11 +268,17 @@ function ecranJeu(id) {
     $("#oui", box).onclick = () => { appliquer({}); fermerModal(); };
   };
   $("#accuser").onclick = accuser;
-  majOutils();
+  majOutils(); majAide();
   demarrerChrono();
   if (Z.tuto && !G.time && !Object.keys(G.cells).length) tutorielIntro();
 }
 
+function majAide() {
+  const a = $("#aide"); if (!a) return;
+  a.innerHTML = G.possibles
+    ? `<b>Mode possibilités :</b> touche une lettre, puis les cases où elle <b>pourrait</b> être (elle s'écrit en petit). Touche encore pour l'enlever. Quand tu es certain, désactive ✎ et pose le pion.`
+    : "Glisse un pion sur une case (ou touche le pion puis la case). Touche une case vide pour un ✕.";
+}
 function nomDe(k) { return (Z.suspects.find(s => s.k === k) || Z.victim).n; }
 
 function carteSuspect(s) {
@@ -356,13 +364,17 @@ function majPions() {
   const plan = $("#plan");
   plan.querySelectorAll(".case").forEach(el => {
     const v = G.cells[el.dataset.r + "," + el.dataset.c];
-    if (!v) { el.innerHTML = ""; el.className = "case"; return; }
+    if (!v) {
+      const m = G.cells["m:" + el.dataset.r + "," + el.dataset.c] || "";
+      el.innerHTML = m ? `<span class="marques">${[...m].sort().map(x => `<i${x === "V" ? ' class="v"' : ""}>${x}</i>`).join("")}</span>` : "";
+      el.className = "case"; return;
+    }
     if (v === "X") { el.innerHTML = `<span class="croix">✕</span>`; el.className = "case"; return; }
     const coupable = G.solved && v === Z.killer;
     el.className = "case";
     el.innerHTML = `<div class="token pion pose${v === "V" ? " v" : ""}${coupable ? " coupable" : ""}" data-k="${v}">${v}</div>`;
   });
-  const places = new Set(Object.values(G.cells));
+  const places = new Set(Object.entries(G.cells).filter(([key]) => !key.startsWith("m:")).map(([, v]) => v));
   document.querySelectorAll(".carte-suspect").forEach(el => {
     const k = el.dataset.carte;
     el.classList.toggle("placee", places.has(k));
@@ -377,6 +389,7 @@ function majOutils() {
   $("#undo").disabled = !G.hist.length || G.solved;
   $("#redo").disabled = !G.fut.length || G.solved;
   $("#autox").classList.toggle("actif", !!G.autoX);
+  $("#possibles").classList.toggle("actif", !!G.possibles);
   $("#effacer").disabled = G.solved;
 }
 
@@ -397,15 +410,32 @@ function toucherCase(r, c) {
   if (G.solved) return;
   const key = r + "," + c;
   const v = G.cells[key];
-  if (selK) { placer(selK, r, c); return; }
+  if (selK) { if (G.possibles) marquer(selK, r, c); else placer(selK, r, c); return; }
   const n = Object.assign({}, G.cells);
   if (!v) n[key] = "X"; else delete n[key];
   appliquer(n);
 }
 
+/* Mode possibilités : ajoute ou enlève une petite lettre dans une case */
+function marquer(k, r, c) {
+  const key = r + "," + c;
+  if (G.cells[key] && G.cells[key] !== "X") return;
+  const n = Object.assign({}, G.cells), mk = "m:" + key, m = n[mk] || "";
+  const nv = m.includes(k) ? m.replace(k, "") : m + k;
+  if (nv) n[mk] = nv; else delete n[mk];
+  appliquer(n);
+}
 function placer(k, r, c) {
   const n = {};
-  for (const [key, v] of Object.entries(G.cells)) if (v !== k) n[key] = v;
+  for (const [key, v] of Object.entries(G.cells)) {
+    if (v === k) continue;
+    if (key.startsWith("m:")) {               // le pion est posé : sa lettre disparaît des possibilités
+      const reste = key === "m:" + r + "," + c ? "" : v.replace(k, "");
+      if (reste) n[key] = reste;
+      continue;
+    }
+    n[key] = v;
+  }
   n[r + "," + c] = k;
   if (G.autoX) {
     const R = Z.rooms.length, C = Z.rooms[0].length;
@@ -451,7 +481,7 @@ document.addEventListener("pointerup", e => {
   document.querySelectorAll(".case.survol").forEach(x => x.classList.remove("survol"));
   if (d.moved) {
     const sous = document.elementFromPoint(e.clientX, e.clientY)?.closest(".case");
-    if (sous) placer(d.k, +sous.dataset.r, +sous.dataset.c);
+    if (sous) { if (G.possibles && !d.depuisPlan) marquer(d.k, +sous.dataset.r, +sous.dataset.c); else placer(d.k, +sous.dataset.r, +sous.dataset.c); }
     else if (d.depuisPlan) retirer(d.k);
     return;
   }

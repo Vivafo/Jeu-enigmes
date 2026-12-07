@@ -86,7 +86,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .zone-jeu { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
 @media (max-width: 860px), (orientation: portrait) { .zone-jeu { grid-template-columns: 1fr; } }
 .accroche { font-style: italic; text-align: center; margin: 0 0 10px; color: #555; }
-.aide-geste { text-align: center; color: #777; font-size: .9rem; margin: 8px 0 0; }
+.aide-geste { text-align: center; color: #666; font-size: .95rem; margin: 26px 0 0; }
 
 .plan {
   position: relative; width: 100%; max-height: 78vh;
@@ -245,3 +245,8 @@ textarea.bloc { width: 100%; min-height: 45vh; font: inherit; font-size: 1.1rem;
 .point.actif { background: var(--bleu-f); }
 .petit-btn { font-size: .9rem; padding: 4px 10px; margin-left: 10px; vertical-align: middle; box-shadow: 0 2px 0 var(--encre); }
 .carte-suspect .polaroid.petit .nom-script { font-size: 1.05rem; text-overflow: clip; }
+/* Mode possibilités (petites lettres pâles) */
+.marques { position: absolute; inset: 6%; display: grid; grid-template-columns: repeat(3, 1fr); align-content: start; pointer-events: none; }
+.marques i { font-style: normal; font-weight: 800; font-size: clamp(.7rem, 1.9vw, 1.15rem); line-height: 1.15; text-align: center; color: #4a5a9a; opacity: .6; font-family: "Trebuchet MS", sans-serif; }
+.marques i.v { color: #b0507a; }
+#possibles.actif { background: #4a5a9a; }

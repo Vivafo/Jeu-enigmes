@@ -96,7 +96,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .zone-jeu { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
 @media (max-width: 860px), (orientation: portrait) { .zone-jeu { grid-template-columns: 1fr; } }
 .accroche { font-style: italic; text-align: center; margin: 0 0 10px; color: #555; }
-.aide-geste { text-align: center; color: #777; font-size: .9rem; margin: 8px 0 0; }
+.aide-geste { text-align: center; color: #666; font-size: .95rem; margin: 26px 0 0; }
 
 .plan {
   position: relative; width: 100%; max-height: 78vh;
@@ -255,6 +255,11 @@ textarea.bloc { width: 100%; min-height: 45vh; font: inherit; font-size: 1.1rem;
 .point.actif { background: var(--bleu-f); }
 .petit-btn { font-size: .9rem; padding: 4px 10px; margin-left: 10px; vertical-align: middle; box-shadow: 0 2px 0 var(--encre); }
 .carte-suspect .polaroid.petit .nom-script { font-size: 1.05rem; text-overflow: clip; }
+/* Mode possibilités (petites lettres pâles) */
+.marques { position: absolute; inset: 6%; display: grid; grid-template-columns: repeat(3, 1fr); align-content: start; pointer-events: none; }
+.marques i { font-style: normal; font-weight: 800; font-size: clamp(.7rem, 1.9vw, 1.15rem); line-height: 1.15; text-align: center; color: #4a5a9a; opacity: .6; font-family: "Trebuchet MS", sans-serif; }
+.marques i.v { color: #b0507a; }
+#possibles.actif { background: #4a5a9a; }
 </style>
 </head>
 <body>
@@ -369,8 +374,8 @@ const PUZZLES = [
 <script>/* Dessins SVG originaux : objets, fenêtres, visages style polaroïd */
 
 const ART = {
-  table: `<svg viewBox="0 0 100 100"><rect x="14" y="70" width="8" height="20" fill="#3a3a44"/><rect x="78" y="70" width="8" height="20" fill="#3a3a44"/><rect x="8" y="10" width="84" height="66" rx="3" fill="#9e8fa6" stroke="#2c2c34" stroke-width="4"/><rect x="8" y="64" width="84" height="12" fill="#3a3a44"/></svg>`,
-  tv: `<svg viewBox="0 0 100 100"><rect x="12" y="62" width="76" height="28" rx="4" fill="#4a4a54" stroke="#2c2c34" stroke-width="4"/><rect x="16" y="12" width="68" height="54" rx="6" fill="#6a6a74" stroke="#2c2c34" stroke-width="4"/><rect x="25" y="20" width="50" height="34" rx="3" fill="#f4f4f6"/><path d="M52 27v17" stroke="#2c2c34" stroke-width="3"/><circle cx="48" cy="44" r="4.5" fill="#2c2c34"/><path d="M52 27l8 3" stroke="#2c2c34" stroke-width="3"/></svg>`,
+  table: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="24" ry="6" fill="#3a3a44"/><rect x="45" y="36" width="10" height="54" fill="#55555f" stroke="#2c2c34" stroke-width="3"/><ellipse cx="50" cy="32" rx="44" ry="20" fill="#b8a0c0" stroke="#2c2c34" stroke-width="4"/><ellipse cx="50" cy="29" rx="34" ry="13" fill="#c9b6d0"/></svg>`,
+  tv: `<svg viewBox="0 0 100 100"><path d="M50 72v14" stroke="#2c2c34" stroke-width="6"/><rect x="28" y="84" width="44" height="8" rx="3" fill="#3a3a44"/><rect x="4" y="16" width="92" height="58" rx="4" fill="#2c2c34"/><rect x="10" y="22" width="80" height="46" rx="2" fill="#8fc0e8"/><path d="M10 22l40 0-28 46H10z" fill="#ffffff" opacity=".25"/><text x="50" y="54" font-size="20" font-weight="900" text-anchor="middle" fill="#2c2c34" font-family="sans-serif">TV</text></svg>`,
   plante: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="84" rx="26" ry="8" fill="#2c2c34" opacity=".35"/><path d="M30 58h40l-5 28H35z" fill="#7f86b5" stroke="#2c2c34" stroke-width="4" stroke-linejoin="round"/><g fill="#5f9a4a" stroke="#2c4a22" stroke-width="3" stroke-linejoin="round"><path d="M50 60C46 40 38 22 22 10c10 18 16 32 22 50z"/><path d="M50 60C54 40 62 22 80 12 70 30 64 44 56 60z"/><path d="M48 60C40 50 26 44 10 44c14 6 24 12 32 18z"/><path d="M52 60c8-10 22-16 38-16-14 6-24 12-32 18z"/><path d="M50 60C50 40 50 24 50 6c6 18 6 36 4 54z"/></g></svg>`,
   etagere: `<svg viewBox="0 0 100 100"><rect x="12" y="6" width="76" height="88" rx="3" fill="#6a4a36" stroke="#2c2c34" stroke-width="4"/><g fill="#3e2a1e"><rect x="18" y="12" width="64" height="22"/><rect x="18" y="39" width="64" height="22"/><rect x="18" y="66" width="64" height="22"/></g><g fill="#eee"><rect x="22" y="16" width="5" height="18"/><rect x="29" y="18" width="5" height="16"/><rect x="58" y="43" width="6" height="18"/><rect x="66" y="45" width="6" height="16"/><rect x="26" y="70" width="5" height="18"/><rect x="34" y="70" width="5" height="18"/><rect x="42" y="72" width="5" height="16"/><rect x="62" y="70" width="5" height="18"/></g></svg>`,
   boite: `<svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="3" fill="#c9a77e" stroke="#2c2c34" stroke-width="4"/><path d="M50 10v80" stroke="#2c2c34" stroke-width="3"/><path d="M10 50h40" stroke="#8a6a46" stroke-width="2"/></svg>`,
@@ -664,6 +669,7 @@ function ecranJeu(id) {
     <div class="outils">
       <button class="btn-outil" id="undo" title="Reculer">↶ Reculer</button>
       <button class="btn-outil" id="redo" title="Avancer">Avancer ↷</button>
+      <button class="btn-outil bascule" id="possibles" title="Noter les cases possibles en petit, comme au sudoku">✎ Possibilités</button>
       <button class="btn-outil bascule" id="autox" title="Bloquer automatiquement la ligne et la colonne quand on place un pion">✕ Auto</button>
       <button class="btn-outil" id="notes">🗒 Bloc-notes</button>
       <button class="btn-outil" id="effacer">🧽 Effacer</button>
@@ -672,7 +678,7 @@ function ecranJeu(id) {
       <div class="colonne-plan">
         <p class="accroche">${esc(Z.subtitle)}</p>
         <div class="plan" id="plan" style="--R:${R};--C:${C}"></div>
-        <p class="aide-geste">Glisse un pion sur une case (ou touche le pion puis la case). Touche une case vide pour un ✕.</p>
+        <p class="aide-geste" id="aide"></p>
       </div>
       <div class="colonne-suspects">
         <div class="suspects">${persos.map(carteSuspect).join("")}</div>
@@ -693,6 +699,7 @@ function ecranJeu(id) {
   $("#undo").onclick = annuler;
   $("#redo").onclick = refaire;
   $("#autox").onclick = () => { G.autoX = !G.autoX; save(); majOutils(); };
+  $("#possibles").onclick = () => { G.possibles = !G.possibles; save(); majOutils(); majAide(); };
   $("#notes").onclick = blocNotes;
   $("#effacer").onclick = () => {
     if (G.solved) return;
@@ -702,11 +709,17 @@ function ecranJeu(id) {
     $("#oui", box).onclick = () => { appliquer({}); fermerModal(); };
   };
   $("#accuser").onclick = accuser;
-  majOutils();
+  majOutils(); majAide();
   demarrerChrono();
   if (Z.tuto && !G.time && !Object.keys(G.cells).length) tutorielIntro();
 }
 
+function majAide() {
+  const a = $("#aide"); if (!a) return;
+  a.innerHTML = G.possibles
+    ? `<b>Mode possibilités :</b> touche une lettre, puis les cases où elle <b>pourrait</b> être (elle s'écrit en petit). Touche encore pour l'enlever. Quand tu es certain, désactive ✎ et pose le pion.`
+    : "Glisse un pion sur une case (ou touche le pion puis la case). Touche une case vide pour un ✕.";
+}
 function nomDe(k) { return (Z.suspects.find(s => s.k === k) || Z.victim).n; }
 
 function carteSuspect(s) {
@@ -792,13 +805,17 @@ function majPions() {
   const plan = $("#plan");
   plan.querySelectorAll(".case").forEach(el => {
     const v = G.cells[el.dataset.r + "," + el.dataset.c];
-    if (!v) { el.innerHTML = ""; el.className = "case"; return; }
+    if (!v) {
+      const m = G.cells["m:" + el.dataset.r + "," + el.dataset.c] || "";
+      el.innerHTML = m ? `<span class="marques">${[...m].sort().map(x => `<i${x === "V" ? ' class="v"' : ""}>${x}</i>`).join("")}</span>` : "";
+      el.className = "case"; return;
+    }
     if (v === "X") { el.innerHTML = `<span class="croix">✕</span>`; el.className = "case"; return; }
     const coupable = G.solved && v === Z.killer;
     el.className = "case";
     el.innerHTML = `<div class="token pion pose${v === "V" ? " v" : ""}${coupable ? " coupable" : ""}" data-k="${v}">${v}</div>`;
   });
-  const places = new Set(Object.values(G.cells));
+  const places = new Set(Object.entries(G.cells).filter(([key]) => !key.startsWith("m:")).map(([, v]) => v));
   document.querySelectorAll(".carte-suspect").forEach(el => {
     const k = el.dataset.carte;
     el.classList.toggle("placee", places.has(k));
@@ -813,6 +830,7 @@ function majOutils() {
   $("#undo").disabled = !G.hist.length || G.solved;
   $("#redo").disabled = !G.fut.length || G.solved;
   $("#autox").classList.toggle("actif", !!G.autoX);
+  $("#possibles").classList.toggle("actif", !!G.possibles);
   $("#effacer").disabled = G.solved;
 }
 
@@ -833,15 +851,32 @@ function toucherCase(r, c) {
   if (G.solved) return;
   const key = r + "," + c;
   const v = G.cells[key];
-  if (selK) { placer(selK, r, c); return; }
+  if (selK) { if (G.possibles) marquer(selK, r, c); else placer(selK, r, c); return; }
   const n = Object.assign({}, G.cells);
   if (!v) n[key] = "X"; else delete n[key];
   appliquer(n);
 }
 
+/* Mode possibilités : ajoute ou enlève une petite lettre dans une case */
+function marquer(k, r, c) {
+  const key = r + "," + c;
+  if (G.cells[key] && G.cells[key] !== "X") return;
+  const n = Object.assign({}, G.cells), mk = "m:" + key, m = n[mk] || "";
+  const nv = m.includes(k) ? m.replace(k, "") : m + k;
+  if (nv) n[mk] = nv; else delete n[mk];
+  appliquer(n);
+}
 function placer(k, r, c) {
   const n = {};
-  for (const [key, v] of Object.entries(G.cells)) if (v !== k) n[key] = v;
+  for (const [key, v] of Object.entries(G.cells)) {
+    if (v === k) continue;
+    if (key.startsWith("m:")) {               // le pion est posé : sa lettre disparaît des possibilités
+      const reste = key === "m:" + r + "," + c ? "" : v.replace(k, "");
+      if (reste) n[key] = reste;
+      continue;
+    }
+    n[key] = v;
+  }
   n[r + "," + c] = k;
   if (G.autoX) {
     const R = Z.rooms.length, C = Z.rooms[0].length;
@@ -887,7 +922,7 @@ document.addEventListener("pointerup", e => {
   document.querySelectorAll(".case.survol").forEach(x => x.classList.remove("survol"));
   if (d.moved) {
     const sous = document.elementFromPoint(e.clientX, e.clientY)?.closest(".case");
-    if (sous) placer(d.k, +sous.dataset.r, +sous.dataset.c);
+    if (sous) { if (G.possibles && !d.depuisPlan) marquer(d.k, +sous.dataset.r, +sous.dataset.c); else placer(d.k, +sous.dataset.r, +sous.dataset.c); }
     else if (d.depuisPlan) retirer(d.k);
     return;
   }
