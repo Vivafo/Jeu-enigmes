@@ -327,6 +327,9 @@ textarea.bloc { width: 100%; min-height: 45vh; font: inherit; font-size: 1.1rem;
 .planche-peche { background: repeating-linear-gradient(90deg, #f8e2cf 0 46%, #e8c8ae 46% 50%), #f8e2cf; }
 .eau { background: radial-gradient(ellipse at 30% 40%, #b8c8ec 0 30%, transparent 32%) 0 0 / 50% 50%, radial-gradient(ellipse at 75% 70%, #b8c8ec 0 28%, transparent 30%) 0 0 / 50% 50%, #e6ecfa; }
 
+/* asphalte (rue) */
+.asphalte { background: radial-gradient(circle at 30% 30%, #7a7a86 0 20%, transparent 22%) 0 0 / 40% 40%, radial-gradient(circle at 75% 70%, #8c8c98 0 18%, transparent 20%) 0 0 / 50% 50%, #9a9aa6; }
+
 </style>
 </head>
 <body>
@@ -341,7 +344,7 @@ textarea.bloc { width: 100%; min-height: 45vh; font: inherit; font-size: 1.1rem;
  * names   : nom affiché de chaque pièce (lettre -> nom)
  * objects : {t, r, c}   (r = ligne, c = colonne, à partir de 0 ; sur les fiches d'extraction, (1,1) = case en haut à gauche)
  *           t = table | tv | plante | etagere | boite | cadeau | rocher | debris | caisse | casier | sac   (non occupables ; sac = sac de frappe)
- *               fauteuil | tapis | lit                 (occupables)
+ *               fauteuil | tapis | lit | voiture       (occupables ; voiture = 2 cases {cells}, l'arrière est à gauche)
  *           lit : d = 'h' (horizontal, tête à gauche) ou 'v' (vertical, tête en haut)
  * windows : {r, c, s}  s = côté de la case : n | s | e | w
  * suspects: {n: nom, k: lettre, clue: texte (<b> permis), look: apparence}
@@ -1793,6 +1796,261 @@ const PUZZLES = [
     victim: { n: "Victor", k: "V", clue: "Il était <b>seul</b> avec le <b>meurtrier</b>.", look: { hair: "court", hc: "#1e1a18", skin: "#e0a07c", bg: "#9a5a4a", glasses: true, beard: true } },
     solution: { A: [1, 5], B: [2, 0], C: [8, 6], D: [3, 2], E: [4, 8], F: [6, 7], G: [7, 1], H: [5, 4], V: [0, 3] },
     killer: "A"
+  },
+  {
+    id: 31,
+    title: "La maison de retraite",
+    subtitle: "Même si je n'approuve pas son choix d'activité, au moins le meurtrier essaye de se maintenir en forme !",
+    note: "",
+    encadres: [
+      { titre: "Astuce", astuce: true, texte: "Il n'y avait pas de pièce vide." }
+    ],
+    rooms: ["CCCCCOOTT", "CCCCCOOTT", "CSSCCOOTT", "SSSAAOOTT", "SSSAAOOTT", "SSSOOOOOO", "SSSOOOOOO", "SSSSVVVVV", "SSSSVVVVV"],
+    names: { C: "Cuisine", S: "Salle à manger", A: "Ascenseur", O: "Couloir", T: "Salle d'activités", V: "Accueil" },
+    floors: { C: "tuile-blanche", S: "damier-bleu", A: "carreau-blanc", O: "damier-mauve", T: "planche-menthe", V: "damier-vert" },
+    objects: [
+      { t: "table", r: 0, c: 0 },
+      { t: "etagere", r: 0, c: 1 },
+      { t: "table", cells: [[0, 4], [1, 4], [1, 3]] },
+      { t: "fauteuil", r: 0, c: 7 },
+      { t: "tv", r: 0, c: 8 },
+      { t: "plante", r: 1, c: 5 },
+      { t: "tapis", cells: [[1, 6], [2, 6]] },
+      { t: "table", cells: [[1, 7], [2, 7]] },
+      { t: "table", r: 2, c: 5 },
+      { t: "fauteuil", r: 2, c: 8 },
+      { t: "plante", r: 3, c: 5 },
+      { t: "tapis", cells: [[3, 3], [4, 3]] },
+      { t: "tapis", cells: [[3, 7], [3, 8]] },
+      { t: "tapis", cells: [[4, 5], [4, 6], [5, 5], [5, 6]] },
+      { t: "fauteuil", r: 5, c: 7 },
+      { t: "plante", r: 5, c: 8 },
+      { t: "tapis", r: 6, c: 8 },
+      { t: "fauteuil", r: 3, c: 0 },
+      { t: "tapis", cells: [[3, 1], [3, 2]] },
+      { t: "table", cells: [[4, 0], [4, 1]] },
+      { t: "fauteuil", r: 6, c: 0 },
+      { t: "table", cells: [[6, 1], [7, 1]] },
+      { t: "tapis", r: 6, c: 2 },
+      { t: "fauteuil", r: 7, c: 0 },
+      { t: "fauteuil", r: 7, c: 2 },
+      { t: "plante", r: 8, c: 0 },
+      { t: "tapis", cells: [[7, 6], [8, 6]] },
+      { t: "table", cells: [[7, 7], [8, 7]] },
+      { t: "fauteuil", r: 7, c: 8 },
+      { t: "tv", r: 8, c: 8 }
+    ],
+    windows: [],
+    suspects: [
+      { n: "Andy", k: "A", clue: "Il y avait une <b>TV</b> dans sa <b>pièce</b>.", look: { hair: "chauve", hc: "#ececf2", skin: "#e8b080", bg: "#8a6aa8", beard: true } },
+      { n: "Bella", k: "B", clue: "Elle était dans la <b>ligne du haut</b>.", look: { hair: "boucle", hc: "#d8d0c8", skin: "#e8b890", bg: "#f0d8e0" } },
+      { n: "Clark", k: "C", clue: "Il était dans le <b>couloir</b>, <b>seul</b> avec <b>Frankie</b>.", look: { hair: "court", hc: "#c8c8d0", skin: "#e8b080", bg: "#5a9a9a", glasses: true } },
+      { n: "Dale", k: "D", clue: "Il n'y avait <b>pas de femme</b> dans sa pièce.", look: { hair: "court", hc: "#a0a0a8", skin: "#a07050", bg: "#5a7a5a", glasses: true, beard: true } },
+      { n: "Everett", k: "E", clue: "C'était la <b>seule</b> personne assise dans un <b>fauteuil</b>.", look: { hair: "chauve", hc: "#c8c8d0", skin: "#e8b080", bg: "#7a8ab0", glasses: true, beard: true } },
+      { n: "Frankie", k: "F", clue: "Il était <b>à côté</b> d'une <b>plante</b>.", look: { hair: "court", hc: "#c0c0c8", skin: "#e8b080", bg: "#8a4a5a" } },
+      { n: "Greta", k: "G", clue: "Elle était dans la <b>salle d'activités</b>.", look: { hair: "boucle", hc: "#d0d0d8", skin: "#e8b890", bg: "#d8e8d0" } },
+      { n: "Harriet", k: "H", clue: "C'était la <b>seule</b> personne sur un <b>tapis</b>.", look: { hair: "boucle", hc: "#d0d0d8", skin: "#6a4a34", bg: "#8a7ab0", glasses: true } }
+    ],
+    victim: { n: "Vladimir", k: "V", clue: "Il était <b>seul</b> avec le <b>meurtrier</b>.", look: { hair: "court", hc: "#a0a0a8", skin: "#e8b080", bg: "#c88868", glasses: true, beard: true } },
+    solution: { A: [8, 5], B: [0, 2], C: [6, 7], D: [5, 1], E: [7, 0], F: [3, 6], G: [1, 8], H: [4, 3], V: [2, 4] },
+    killer: "B"
+  },
+  {
+    id: 32,
+    title: "La meilleure pizza du coin",
+    subtitle: "Est-ce une histoire de rivalité entre pizzerias qui a mal tourné ? Ou tout simplement un client non satisfait ?",
+    note: "",
+    encadres: [
+      { titre: "Voiture", icone: "voiture", texte: "peut être occupée" }
+    ],
+    rooms: ["LLLLLLKK", "LLLLLLKK", "LLLLLLKK", "RRRRRRRR", "RRRRRRRR", "GGGGGGGG", "GGGGGGHH", "GGGGHHHH"],
+    names: { L: "Pizzeria de Luigi", K: "Cuisine de Luigi", R: "Rue", G: "Pizzeria de Giuseppe", H: "Cuisine de Giuseppe" },
+    floors: { L: "damier-vert", K: "losange-menthe", R: "asphalte", G: "damier-saumon", H: "losange-peche" },
+    objects: [
+      { t: "tv", r: 0, c: 1 },
+      { t: "table", r: 0, c: 4 },
+      { t: "fauteuil", r: 0, c: 5 },
+      { t: "table", cells: [[0, 6], [0, 7]] },
+      { t: "plante", r: 1, c: 0 },
+      { t: "table", r: 1, c: 2 },
+      { t: "fauteuil", r: 1, c: 3 },
+      { t: "fauteuil", r: 2, c: 2 },
+      { t: "fauteuil", r: 2, c: 7 },
+      { t: "voiture", cells: [[3, 1], [3, 2]] },
+      { t: "voiture", cells: [[3, 5], [3, 6]] },
+      { t: "voiture", cells: [[4, 0], [4, 1]] },
+      { t: "fauteuil", r: 5, c: 0 },
+      { t: "plante", r: 5, c: 4 },
+      { t: "table", r: 6, c: 0 },
+      { t: "fauteuil", r: 6, c: 1 },
+      { t: "table", r: 6, c: 2 },
+      { t: "fauteuil", r: 6, c: 3 },
+      { t: "plante", r: 7, c: 1 },
+      { t: "tv", r: 7, c: 2 },
+      { t: "table", r: 7, c: 4 },
+      { t: "table", cells: [[6, 7], [7, 7], [7, 6]] }
+    ],
+    windows: [{ r: 2, c: 3, s: "s" }, { r: 4, c: 6, s: "s" }, { r: 4, c: 7, s: "s" }],
+    suspects: [
+      { n: "Aubrey", k: "A", clue: "Il y avait une <b>TV</b> dans sa <b>ligne</b> et dans la même <b>pièce</b> qu'elle.", look: { hair: "carre", hc: "#1e1a18", skin: "#e8b890", bg: "#e8a090", glasses: true } },
+      { n: "Brad", k: "B", clue: "Il était dans la <b>rue</b>, devant une <b>fenêtre</b>.", look: { hair: "court", hc: "#b8b8c0", skin: "#e0a070", bg: "#c88858" } },
+      { n: "Chloe", k: "C", clue: "Elle était à l'<b>arrière</b> d'une <b>voiture</b>.", look: { hair: "long", hc: "#1e1a18", skin: "#a8744c", bg: "#6a9a6a", glasses: true } },
+      { n: "Dominic", k: "D", clue: "Il était dans la <b>huitième colonne</b>.", look: { hair: "court", hc: "#f0d040", skin: "#e8b890", bg: "#5a9a5a", glasses: true } },
+      { n: "Elton", k: "E", clue: "Il était dans la <b>cuisine</b> de <b>Giuseppe</b>.", look: { hair: "court", hc: "#c8c8d0", skin: "#6a4a34", bg: "#e0c870" } },
+      { n: "Fabian", k: "F", clue: "C'était la <b>seule</b> personne assise dans un <b>fauteuil</b>.", look: { hair: "court", hc: "#c04030", skin: "#e8b080", bg: "#e8c060", beard: true } },
+      { n: "Giuseppe", k: "G", clue: "Il était exactement une <b>ligne</b> au <b>sud</b> de <b>Chloe</b>.", look: { hair: "court", hc: "#1e1a18", skin: "#e8b080", bg: "#d88850", beard: true } }
+    ],
+    victim: { n: "Luigi", k: "V", clue: "Il était <b>seul</b> avec le <b>meurtrier</b>.", look: { hair: "court", hc: "#1e1a18", skin: "#d09060", bg: "#a85a48", beard: true } },
+    solution: { A: [0, 2], B: [3, 3], C: [4, 0], D: [1, 7], E: [7, 5], F: [6, 1], G: [5, 6], V: [2, 4] },
+    killer: "A"
+  },
+  {
+    id: 33,
+    title: "La nouvelle maison de Vicky",
+    subtitle: "La peinture n'a même pas eu le temps de sécher ! Oh… ce n'est pas de la peinture.",
+    note: "",
+    encadres: [
+      { titre: "Astuce", astuce: true, texte: "Seule une personne était sur un lit." }
+    ],
+    rooms: ["SSSJJJJJJ", "SSSJJJJJJ", "SSSJJJJJJ", "SSSNNIIII", "SSSNNIIII", "KKKNNIIII", "KKKPPPPPP", "KKKPPPPPP", "KKKPPPPPP"],
+    names: { S: "Salle à manger", J: "Séjour", N: "Salon", I: "Chambre d'invités", K: "Cuisine", P: "Chambre principale" },
+    floors: { S: "planche-menthe", J: "brique-creme", N: "damier-menthe", I: "dalle-grise", K: "losange-menthe", P: "brique-menthe" },
+    objects: [
+      { t: "table", cells: [[0, 1], [1, 1], [2, 1]] },
+      { t: "plante", r: 2, c: 2 },
+      { t: "fauteuil", r: 3, c: 1 },
+      { t: "fauteuil", r: 1, c: 3 },
+      { t: "table", r: 1, c: 6 },
+      { t: "tv", r: 1, c: 8 },
+      { t: "plante", r: 3, c: 3 },
+      { t: "fauteuil", r: 4, c: 4 },
+      { t: "plante", r: 3, c: 5 },
+      { t: "lit", r: 4, c: 6, d: "h" },
+      { t: "table", cells: [[6, 1], [6, 2], [7, 1], [7, 2]] },
+      { t: "fauteuil", r: 8, c: 1 },
+      { t: "plante", r: 7, c: 3 },
+      { t: "fauteuil", r: 7, c: 4 },
+      { t: "lit", r: 7, c: 5, d: "h" },
+      { t: "tv", r: 7, c: 8 }
+    ],
+    windows: [{ r: 0, c: 3, s: "n" }, { r: 0, c: 4, s: "n" }, { r: 0, c: 8, s: "e" }, { r: 4, c: 8, s: "e" }, { r: 8, c: 0, s: "w" }, { r: 8, c: 3, s: "s" }, { r: 8, c: 4, s: "s" }],
+    suspects: [
+      { n: "Alistair", k: "A", clue: "Il était dans la <b>chambre d'invités</b>. Il n'était <b>pas à côté</b> d'un <b>mur</b>.", look: { hair: "court", hc: "#b08860", skin: "#e8b080", bg: "#7a9ab8", beard: true } },
+      { n: "Brooke", k: "B", clue: "Elle était dans la <b>cuisine</b>.", look: { hair: "long", hc: "#1e1a18", skin: "#6a4a34", bg: "#b8d0e0", glasses: true } },
+      { n: "Cadence", k: "C", clue: "Elle était <b>seule</b> dans la <b>salle à manger</b>.", look: { hair: "long", hc: "#a85a3c", skin: "#e8b890", bg: "#9ab8c0" } },
+      { n: "Dan", k: "D", clue: "Il était <b>à côté</b> d'une <b>plante</b>.", look: { hair: "boucle", hc: "#1e1a18", skin: "#e8b080", bg: "#a8d0c0", beard: true } },
+      { n: "Ethan", k: "E", clue: "Il était <b>devant</b> une <b>fenêtre</b>.", look: { hair: "court", hc: "#8a8a98", skin: "#e8b080", bg: "#8ab8b0" } },
+      { n: "Francesca", k: "F", clue: "Elle était assise dans un <b>fauteuil</b>.", look: { hair: "chignon", hc: "#d0d0d8", skin: "#e8b890", bg: "#7aaa8a", glasses: true } },
+      { n: "George", k: "G", clue: "Il était dans le <b>salon</b>. Quelqu'un d'autre était dans la pièce.", look: { hair: "court", hc: "#e8d078", skin: "#e8b890", bg: "#d0d8e0" } },
+      { n: "Huxley", k: "H", clue: "Il y avait une <b>TV</b> dans sa <b>pièce</b>, dans la même <b>ligne</b>.", look: { hair: "boucle", hc: "#1e1a18", skin: "#e8b080", bg: "#9ab0c8", glasses: true } }
+    ],
+    victim: { n: "Vicky", k: "V", clue: "Elle était <b>seule</b> avec le <b>meurtrier</b>.", look: { hair: "long", hc: "#f0d040", skin: "#e8b080", bg: "#d85a4a" } },
+    solution: { A: [4, 6], B: [6, 0], C: [1, 2], D: [3, 4], E: [0, 8], F: [8, 1], G: [5, 3], H: [7, 7], V: [2, 5] },
+    killer: "E"
+  },
+  {
+    id: 34,
+    title: "Le bal masqué",
+    subtitle: "Avec tous ces masques, le meurtrier part avec une longueur d'avance.",
+    note: "",
+    rooms: ["OOOOOOOOO", "OOOOOOOOO", "GGGGGGSSS", "GGGGGGSSS", "GGGGGGSSS", "GGGGGGSSS", "GGGGGGLLL", "CCCCCLLLL", "CCCCCLLLL"],
+    names: { O: "Couloir", G: "Grande salle", S: "Salle à manger", L: "Salon", C: "Cuisine" },
+    floors: { O: "planche-mauve", G: "damier-peche", S: "damier-lilas", L: "planche-rose", C: "planche-lilas" },
+    objects: [
+      { t: "plante", r: 0, c: 4 },
+      { t: "fauteuil", r: 0, c: 8 },
+      { t: "plante", r: 1, c: 1 },
+      { t: "table", r: 1, c: 2 },
+      { t: "plante", r: 1, c: 6 },
+      { t: "tapis", cells: [[2, 2], [2, 3], [2, 4], [3, 2], [3, 3], [3, 4], [4, 2], [4, 3], [4, 4]] },
+      { t: "table", r: 2, c: 4 },
+      { t: "plante", r: 2, c: 5 },
+      { t: "plante", r: 4, c: 2 },
+      { t: "tapis", cells: [[5, 0], [5, 1], [6, 0], [6, 1]] },
+      { t: "plante", r: 6, c: 2 },
+      { t: "table", r: 6, c: 3 },
+      { t: "table", cells: [[3, 6], [3, 7]] },
+      { t: "fauteuil", r: 3, c: 8 },
+      { t: "plante", r: 5, c: 7 },
+      { t: "fauteuil", r: 5, c: 8 },
+      { t: "fauteuil", r: 6, c: 8 },
+      { t: "fauteuil", r: 7, c: 5 },
+      { t: "fauteuil", r: 7, c: 6 },
+      { t: "table", r: 7, c: 7 },
+      { t: "fauteuil", r: 7, c: 8 },
+      { t: "plante", r: 8, c: 6 },
+      { t: "fauteuil", r: 7, c: 0 },
+      { t: "table", cells: [[7, 3], [8, 2], [8, 3], [8, 4]] }
+    ],
+    windows: [{ r: 3, c: 0, s: "w" }, { r: 4, c: 0, s: "w" }, { r: 5, c: 0, s: "w" }, { r: 6, c: 0, s: "w" }, { r: 3, c: 8, s: "e" }, { r: 4, c: 8, s: "e" }, { r: 6, c: 8, s: "e" }],
+    suspects: [
+      { n: "Alexander", k: "A", clue: "Il était dans une pièce avec <b>trois femmes</b>. Il était dans la <b>colonne</b> la plus à <b>droite</b> de la pièce.", look: { hair: "court", hc: "#1e1a18", skin: "#e0a070", bg: "#5a4a6a", beard: true } },
+      { n: "Bennett", k: "B", clue: "Il était <b>à côté</b> d'une <b>table</b>.", look: { hair: "court", hc: "#1e1a18", skin: "#e8b890", bg: "#6a4a7a" } },
+      { n: "Caitlin", k: "C", clue: "C'était la <b>seule</b> personne assise dans un <b>fauteuil</b>.", look: { hair: "long", hc: "#f0d878", skin: "#e8b890", bg: "#8a6aa0" } },
+      { n: "Darla", k: "D", clue: "Elle était <b>à côté</b> d'une <b>plante</b>.", look: { hair: "carre", hc: "#f4f4f8", skin: "#a07050", bg: "#8a6aa0" } },
+      { n: "Eric", k: "E", clue: "Il était <b>seul</b>. Il n'était <b>pas à côté</b> d'un <b>mur</b>.", look: { hair: "court", hc: "#1e1a18", skin: "#e8b890", bg: "#c08a98" } },
+      { n: "Francine", k: "F", clue: "Elle était devant une <b>fenêtre</b>.", look: { hair: "long", hc: "#c04a30", skin: "#e8b890", bg: "#4a3a50" } },
+      { n: "Gemma", k: "G", clue: "Elle était dans la même <b>ligne</b> et la même <b>pièce</b> qu'un <b>fauteuil</b>.", look: { hair: "chignon", hc: "#1e1a18", skin: "#e8b890", bg: "#5a4a70" } },
+      { n: "Harriet", k: "H", clue: "C'était la <b>seule</b> personne sur un <b>tapis</b>.", look: { hair: "carre", hc: "#6a4a34", skin: "#e8b890", bg: "#4a3a50" } }
+    ],
+    victim: { n: "Vin", k: "V", clue: "Il était <b>seul</b> avec le <b>meurtrier</b>.", look: { hair: "chauve", hc: "#d8d0c0", skin: "#e8b890", bg: "#e0a898" } },
+    solution: { A: [6, 5], B: [8, 1], C: [7, 8], D: [5, 2], E: [4, 7], F: [3, 0], G: [0, 6], H: [2, 3], V: [1, 4] },
+    killer: "G"
+  },
+  {
+    id: 35,
+    title: "La Saint-Valentin",
+    subtitle: "« Jusqu'à ce que la mort nous sépare. » Il y en a un qui était un peu trop impatient.",
+    note: "",
+    rooms: ["MMMNNNNNN", "MMMNNNNNN", "MMMNNNNNN", "MMBBUUUNN", "MMBBUUUNN", "KKKKUUUNN", "KKKKUUUPP", "IIIIIPPPP", "IIIIIPPPP"],
+    names: { M: "Salle à manger", N: "Salon", B: "Salle de bain", U: "Bureau", K: "Cuisine", I: "Chambre d'invités", P: "Chambre principale" },
+    floors: { M: "planche-peche", N: "carreau-rose", B: "carreau-blanc", U: "losange-peche", K: "dalle-lilas", I: "brique-lilas", P: "planche-beige" },
+    objects: [
+      { t: "etagere", r: 0, c: 1 },
+      { t: "plante", r: 0, c: 2 },
+      { t: "fauteuil", r: 0, c: 3 },
+      { t: "table", cells: [[0, 4], [0, 5]] },
+      { t: "tv", r: 0, c: 6 },
+      { t: "fauteuil", r: 1, c: 0 },
+      { t: "table", cells: [[1, 1], [2, 1]] },
+      { t: "fauteuil", r: 1, c: 5 },
+      { t: "fauteuil", r: 2, c: 0 },
+      { t: "fauteuil", r: 2, c: 2 },
+      { t: "plante", r: 2, c: 4 },
+      { t: "etagere", r: 2, c: 8 },
+      { t: "fauteuil", r: 3, c: 1 },
+      { t: "fauteuil", r: 3, c: 3 },
+      { t: "fauteuil", r: 3, c: 4 },
+      { t: "fauteuil", r: 3, c: 5 },
+      { t: "plante", r: 4, c: 0 },
+      { t: "table", r: 4, c: 4 },
+      { t: "etagere", r: 4, c: 6 },
+      { t: "table", cells: [[5, 0], [5, 1], [5, 2]] },
+      { t: "etagere", r: 5, c: 6 },
+      { t: "fauteuil", r: 6, c: 4 },
+      { t: "lit", r: 6, c: 8, d: "v" },
+      { t: "lit", r: 7, c: 0, d: "h" },
+      { t: "fauteuil", r: 7, c: 4 },
+      { t: "plante", r: 8, c: 0 },
+      { t: "fauteuil", r: 8, c: 1 },
+      { t: "etagere", r: 8, c: 4 },
+      { t: "plante", r: 8, c: 7 },
+      { t: "etagere", r: 8, c: 8 }
+    ],
+    windows: [],
+    suspects: [
+      { n: "Aaliyah", k: "A", clue: "C'était la <b>seule</b> personne <b>à côté</b> d'une <b>étagère</b>.", look: { hair: "long", hc: "#e890b0", skin: "#e8b890", bg: "#8a4a4a", glasses: true } },
+      { n: "Bastian", k: "B", clue: "Il était dans le <b>salon</b> avec <b>Hartley</b> et une <b>femme</b>.", look: { hair: "court", hc: "#d8d8e0", skin: "#e8b080", bg: "#f0e0e0" } },
+      { n: "Carly", k: "C", clue: "Elle était <b>seule</b> avec un <b>homme</b>. Tous deux étaient assis dans un <b>fauteuil</b>.", look: { hair: "long", hc: "#f0f0f4", skin: "#a07050", bg: "#a888b8" } },
+      { n: "Dave", k: "D", clue: "Il était dans la <b>quatrième ligne</b>.", look: { hair: "court", hc: "#1e1a18", skin: "#e8b890", bg: "#c8a0c0" } },
+      { n: "Eli", k: "E", clue: "Il était dans la <b>troisième colonne</b>.", look: { hair: "court", hc: "#c8603a", skin: "#e8b890", bg: "#8a70a0" } },
+      { n: "Felicity", k: "F", clue: "Elle était <b>à côté</b> d'une <b>plante</b>.", look: { hair: "carre", hc: "#f0e050", skin: "#e8b890", bg: "#4a3030" } },
+      { n: "Gabriella", k: "G", clue: "Elle était <b>seule</b>.", look: { hair: "long", hc: "#2a1e1a", skin: "#e8b890", bg: "#e8a090" } },
+      { n: "Hartley", k: "H", clue: "Il y avait une <b>femme</b> dans la case située <b>une colonne</b> à l'<b>ouest</b> et <b>deux lignes</b> au <b>nord</b> par rapport à lui.", look: { hair: "court", hc: "#1e1a18", skin: "#e8b080", bg: "#e0b0c0", beard: true } }
+    ],
+    victim: { n: "Vernon", k: "V", clue: "Il était <b>seul</b> avec le <b>meurtrier</b>.", look: { hair: "court", hc: "#1e1a18", skin: "#d09060", bg: "#c08070" } },
+    solution: { A: [2, 7], B: [0, 3], C: [1, 0], D: [3, 1], E: [6, 2], F: [8, 6], G: [5, 4], H: [4, 8], V: [7, 5] },
+    killer: "F"
   }
 ];
 
@@ -1809,6 +2067,7 @@ const ART = {
   casier: `<svg viewBox="0 0 100 100"><rect x="18" y="6" width="64" height="86" rx="3" fill="#5a6a9a" stroke="#2c2c34" stroke-width="4"/><rect x="26" y="14" width="48" height="70" fill="#7a8ab8" stroke="#2c2c34" stroke-width="2"/><g fill="#2c2c34"><rect x="46" y="24" width="20" height="3"/><rect x="46" y="31" width="20" height="3"/><rect x="46" y="38" width="20" height="3"/><circle cx="35" cy="34" r="4"/></g><rect x="26" y="86" width="8" height="8" fill="#2c2c34"/><rect x="66" y="86" width="8" height="8" fill="#2c2c34"/></svg>`,
   statue: `<svg viewBox="0 0 100 100"><rect x="14" y="82" width="72" height="12" rx="2" fill="#4a4a54" stroke="#2c2c34" stroke-width="3"/><path d="M40 82c-6-14-4-30 2-40-6-6-6-16 0-22 6-6 16-4 18 4 4 8-2 14-4 18 6 10 8 26 2 40z" fill="#8a8494" stroke="#2c2c34" stroke-width="3"/><path d="M42 60c6 4 12 4 18 0M44 72c6 4 10 4 14 0" stroke="#5a5664" stroke-width="3" fill="none"/></svg>`,
   sac: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="84" rx="30" ry="8" fill="#2c2c34" opacity=".35"/><rect x="22" y="14" width="56" height="68" rx="12" fill="#c04a46" stroke="#2c2c34" stroke-width="4"/><ellipse cx="50" cy="18" rx="28" ry="8" fill="#d8645e" stroke="#2c2c34" stroke-width="3"/><path d="M22 36h56M22 62h56" stroke="#7a2a28" stroke-width="3"/></svg>`,
+  voiture: `<svg viewBox="0 0 200 100"><ellipse cx="100" cy="88" rx="88" ry="7" fill="#2c2c34" opacity=".3"/><path d="M12 76V56Q12 48 20 46L48 42L68 22H128L152 42L180 48Q190 50 190 58V76Z" fill="#e6e6ee" stroke="#2c2c34" stroke-width="4" stroke-linejoin="round"/><path d="M72 40L84 27H100V40ZM108 27H124L140 40H108Z" fill="#a8b8c8" stroke="#2c2c34" stroke-width="3" stroke-linejoin="round"/><circle cx="52" cy="76" r="13" fill="#3a3a44" stroke="#2c2c34" stroke-width="3"/><circle cx="152" cy="76" r="13" fill="#3a3a44" stroke="#2c2c34" stroke-width="3"/><rect x="183" y="56" width="8" height="8" rx="2" fill="#f0d878" stroke="#2c2c34" stroke-width="2"/><rect x="9" y="56" width="6" height="8" rx="2" fill="#c04a46" stroke="#2c2c34" stroke-width="2"/></svg>`,
   cadeau: `<svg viewBox="0 0 100 100"><rect x="14" y="30" width="72" height="56" rx="4" fill="#b070b8" stroke="#2c2c34" stroke-width="4"/><rect x="44" y="30" width="12" height="56" fill="#9fc4e0" stroke="#2c2c34" stroke-width="2"/><path d="M50 30C36 6 14 14 28 28zM50 30C64 6 86 14 72 28z" fill="#9fc4e0" stroke="#2c2c34" stroke-width="3"/></svg>`,
   rocher: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="82" rx="36" ry="8" fill="#2c2c34" opacity=".3"/><path d="M14 70C10 48 24 24 50 22c26-2 40 20 36 46-2 10-14 14-36 14S16 80 14 70z" fill="#7a7488" stroke="#2c2c34" stroke-width="4"/><path d="M30 40c6-8 16-12 24-10" stroke="#a49eb4" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
   debris: `<svg viewBox="0 0 100 100"><path d="M12 78l10-30 14-10 12-18 18 16 16 10 8 32z" fill="#7a7488" stroke="#2c2c34" stroke-width="4" stroke-linejoin="round"/><path d="M26 82L74 24" stroke="#b8905a" stroke-width="11" stroke-linecap="round"/><path d="M26 82L74 24" stroke="#2c2c34" stroke-width="3" stroke-linecap="round" opacity=".6"/><path d="M70 82L30 28" stroke="#9a7648" stroke-width="10" stroke-linecap="round"/></svg>`,
@@ -1862,9 +2121,9 @@ function tapisSVG(cells) {
 
 const OBJ_NOMS = {
   table: "Table", tv: "TV", plante: "Plante", etagere: "Étagère", boite: "Boîte", cadeau: "Cadeau", rocher: "Rocher", debris: "Débris", casier: "Casier", sac: "Sac de frappe", statue: "Statue", caisse: "Caisse enregistreuse",
-  fauteuil: "Fauteuil", tapis: "Tapis", lit: "Lit", fenetre: "Fenêtre"
+  fauteuil: "Fauteuil", voiture: "Voiture", tapis: "Tapis", lit: "Lit", fenetre: "Fenêtre"
 };
-const OCCUPABLE = { fauteuil: true, tapis: true, lit: true };
+const OCCUPABLE = { fauteuil: true, tapis: true, lit: true, voiture: true };
 
 /* Visage sans traits, style « portrait plat » */
 function faceSVG(look, crossed) {

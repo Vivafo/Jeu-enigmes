@@ -316,3 +316,6 @@ textarea.bloc { width: 100%; min-height: 45vh; font: inherit; font-size: 1.1rem;
 /* Planchers des affaires 7 à 10 */
 .planche-peche { background: repeating-linear-gradient(90deg, #f8e2cf 0 46%, #e8c8ae 46% 50%), #f8e2cf; }
 .eau { background: radial-gradient(ellipse at 30% 40%, #b8c8ec 0 30%, transparent 32%) 0 0 / 50% 50%, radial-gradient(ellipse at 75% 70%, #b8c8ec 0 28%, transparent 30%) 0 0 / 50% 50%, #e6ecfa; }
+
+/* asphalte (rue) */
+.asphalte { background: radial-gradient(circle at 30% 30%, #7a7a86 0 20%, transparent 22%) 0 0 / 40% 40%, radial-gradient(circle at 75% 70%, #8c8c98 0 18%, transparent 20%) 0 0 / 50% 50%, #9a9aa6; }

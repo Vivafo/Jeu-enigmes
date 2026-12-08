@@ -9,6 +9,7 @@ const ART = {
   casier: `<svg viewBox="0 0 100 100"><rect x="18" y="6" width="64" height="86" rx="3" fill="#5a6a9a" stroke="#2c2c34" stroke-width="4"/><rect x="26" y="14" width="48" height="70" fill="#7a8ab8" stroke="#2c2c34" stroke-width="2"/><g fill="#2c2c34"><rect x="46" y="24" width="20" height="3"/><rect x="46" y="31" width="20" height="3"/><rect x="46" y="38" width="20" height="3"/><circle cx="35" cy="34" r="4"/></g><rect x="26" y="86" width="8" height="8" fill="#2c2c34"/><rect x="66" y="86" width="8" height="8" fill="#2c2c34"/></svg>`,
   statue: `<svg viewBox="0 0 100 100"><rect x="14" y="82" width="72" height="12" rx="2" fill="#4a4a54" stroke="#2c2c34" stroke-width="3"/><path d="M40 82c-6-14-4-30 2-40-6-6-6-16 0-22 6-6 16-4 18 4 4 8-2 14-4 18 6 10 8 26 2 40z" fill="#8a8494" stroke="#2c2c34" stroke-width="3"/><path d="M42 60c6 4 12 4 18 0M44 72c6 4 10 4 14 0" stroke="#5a5664" stroke-width="3" fill="none"/></svg>`,
   sac: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="84" rx="30" ry="8" fill="#2c2c34" opacity=".35"/><rect x="22" y="14" width="56" height="68" rx="12" fill="#c04a46" stroke="#2c2c34" stroke-width="4"/><ellipse cx="50" cy="18" rx="28" ry="8" fill="#d8645e" stroke="#2c2c34" stroke-width="3"/><path d="M22 36h56M22 62h56" stroke="#7a2a28" stroke-width="3"/></svg>`,
+  voiture: `<svg viewBox="0 0 200 100"><ellipse cx="100" cy="88" rx="88" ry="7" fill="#2c2c34" opacity=".3"/><path d="M12 76V56Q12 48 20 46L48 42L68 22H128L152 42L180 48Q190 50 190 58V76Z" fill="#e6e6ee" stroke="#2c2c34" stroke-width="4" stroke-linejoin="round"/><path d="M72 40L84 27H100V40ZM108 27H124L140 40H108Z" fill="#a8b8c8" stroke="#2c2c34" stroke-width="3" stroke-linejoin="round"/><circle cx="52" cy="76" r="13" fill="#3a3a44" stroke="#2c2c34" stroke-width="3"/><circle cx="152" cy="76" r="13" fill="#3a3a44" stroke="#2c2c34" stroke-width="3"/><rect x="183" y="56" width="8" height="8" rx="2" fill="#f0d878" stroke="#2c2c34" stroke-width="2"/><rect x="9" y="56" width="6" height="8" rx="2" fill="#c04a46" stroke="#2c2c34" stroke-width="2"/></svg>`,
   cadeau: `<svg viewBox="0 0 100 100"><rect x="14" y="30" width="72" height="56" rx="4" fill="#b070b8" stroke="#2c2c34" stroke-width="4"/><rect x="44" y="30" width="12" height="56" fill="#9fc4e0" stroke="#2c2c34" stroke-width="2"/><path d="M50 30C36 6 14 14 28 28zM50 30C64 6 86 14 72 28z" fill="#9fc4e0" stroke="#2c2c34" stroke-width="3"/></svg>`,
   rocher: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="82" rx="36" ry="8" fill="#2c2c34" opacity=".3"/><path d="M14 70C10 48 24 24 50 22c26-2 40 20 36 46-2 10-14 14-36 14S16 80 14 70z" fill="#7a7488" stroke="#2c2c34" stroke-width="4"/><path d="M30 40c6-8 16-12 24-10" stroke="#a49eb4" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
   debris: `<svg viewBox="0 0 100 100"><path d="M12 78l10-30 14-10 12-18 18 16 16 10 8 32z" fill="#7a7488" stroke="#2c2c34" stroke-width="4" stroke-linejoin="round"/><path d="M26 82L74 24" stroke="#b8905a" stroke-width="11" stroke-linecap="round"/><path d="M26 82L74 24" stroke="#2c2c34" stroke-width="3" stroke-linecap="round" opacity=".6"/><path d="M70 82L30 28" stroke="#9a7648" stroke-width="10" stroke-linecap="round"/></svg>`,
@@ -62,9 +63,9 @@ function tapisSVG(cells) {
 
 const OBJ_NOMS = {
   table: "Table", tv: "TV", plante: "Plante", etagere: "Étagère", boite: "Boîte", cadeau: "Cadeau", rocher: "Rocher", debris: "Débris", casier: "Casier", sac: "Sac de frappe", statue: "Statue", caisse: "Caisse enregistreuse",
-  fauteuil: "Fauteuil", tapis: "Tapis", lit: "Lit", fenetre: "Fenêtre"
+  fauteuil: "Fauteuil", voiture: "Voiture", tapis: "Tapis", lit: "Lit", fenetre: "Fenêtre"
 };
-const OCCUPABLE = { fauteuil: true, tapis: true, lit: true };
+const OCCUPABLE = { fauteuil: true, tapis: true, lit: true, voiture: true };
 
 /* Visage sans traits, style « portrait plat » */
 function faceSVG(look, crossed) {
