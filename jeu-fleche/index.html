@@ -60,6 +60,12 @@ input[type=range]{width:100%;height:36px;accent-color:#ff7a45}
 .dist .db{height:12px;border-radius:6px;background:#ffffff14;overflow:hidden}
 .dist .db i{display:block;height:100%;background:linear-gradient(90deg,#ff9a6a,#ff7a45)}
 .dist .val{text-align:right;color:#fff;font-variant-numeric:tabular-nums}
+.chip .sw{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px;border:1px solid #fff6}
+.gtitle{margin-top:12px;color:#a9b2cc;font-size:14px}
+.gauges{display:grid;grid-template-columns:auto 1fr 52px;gap:10px 12px;align-items:center;margin-top:8px;font-size:15px}
+.gauges .lab{color:#c8cfe2}.gauges .lab small{color:#7f88a6}
+.gauges .val{text-align:right;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.gauges input{width:100%;accent-color:#ff7a45;height:32px}
 .pv-busy{opacity:.45}
 h3{margin:16px 0 8px;font-size:17px}
 .rules{color:#c8cfe2;line-height:1.5;font-size:15px;margin:0;padding-left:18px}
@@ -71,7 +77,7 @@ h3{margin:16px 0 8px;font-size:17px}
 #hud>*{pointer-events:auto}
 .hb{width:52px;height:52px;border-radius:50%;background:#ffffffd9;color:#2b3150;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px #0003}
 #mid{flex:1;text-align:center;pointer-events:none!important}
-#hearts{font-size:24px;letter-spacing:2px;line-height:1}
+#hearts{font-size:20px;font-weight:700;letter-spacing:1px;line-height:1.2;color:#2b3150;background:#ffffffcc;padding:4px 12px;border-radius:14px;display:inline-block}
 #count{font-weight:700;font-size:16px;margin-top:4px;padding:3px 10px;border-radius:10px;background:#ffffffcc;color:#2b3150;display:inline-block}
 #hint{height:52px;border-radius:26px;padding:0 18px;background:#5a6cf0;color:#fff;font-weight:700;font-size:17px;box-shadow:0 2px 8px #0003}
 #prog{position:absolute;left:12px;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);height:4px;border-radius:2px;background:#0000001f;overflow:hidden;pointer-events:none}
@@ -125,8 +131,14 @@ h3{margin:16px 0 8px;font-size:17px}
     <div class="chips" id="sizePresets"></div>
    </div>
 
+   <h3>Difficulté</h3>
+   <div class="chips" id="diffChips"></div>
+   <div class="gtitle" id="diffInfo"></div>
+
    <h3>Longueur des flèches</h3>
    <div class="chips" id="profiles"></div>
+   <div class="gtitle">Jauges — glisse pour choisir la part de chaque longueur</div>
+   <div class="gauges" id="gauges"></div>
 
    <div class="preview" id="preview"></div>
 
@@ -137,6 +149,8 @@ h3{margin:16px 0 8px;font-size:17px}
    </div>
    <h3>Apparence</h3>
    <div class="chips" id="themes"></div>
+   <h3>Couleur des flèches</h3>
+   <div class="chips" id="colors"></div>
    <div class="row" style="margin-top:14px">
     <button class="btn" id="startBtn">Commencer ▶</button>
     <button class="btn alt" id="rerollBtn">🎲 Autre tirage</button>
@@ -178,6 +192,7 @@ h3{margin:16px 0 8px;font-size:17px}
   <button class="hb" id="zIn" aria-label="Zoom avant">＋</button>
   <button class="hb" id="zOut" aria-label="Zoom arrière">－</button>
   <button class="hb" id="recenter" aria-label="Recentrer">⌂</button>
+  <button class="hb" id="colBtn" aria-label="Couleur des flèches">🎨</button>
   <button class="hb" id="fsBtn" aria-label="Plein écran">⛶</button>
  </div>
  <div id="pad">
@@ -204,11 +219,34 @@ h3{margin:16px 0 8px;font-size:17px}
    ===================================================================== */
 const STORE_KEY = 'jeuFleche.parties.v1';
 const PREF_KEY  = 'jeuFleche.prefs.v3';
-const PREF_DEFAULT = {mode:'n', n:100, side:16, profile:'equilibre', theme:'creme', lives:'standard'};
+const PREF_DEFAULT = {mode:'n', n:100, side:16, profile:'equilibre', theme:'creme', lives:'standard', w:[12,34,34,15,5], diff:'normal', color:'auto'};
 const GEN_VERSION = 5;
 const MIN_N = 6, MAX_N = 10000;
 
 /* ---------- Cœurs selon le nombre de flèches ---------- */
+/* Couleurs des flèches : 'auto' = couleur du thème, 'multi' = plusieurs couleurs */
+const ARROW_COLORS = [
+  ['auto', 'Selon le thème', null], ['#1b1b1b', 'Noir', '#1b1b1b'], ['#1f4fa0', 'Bleu', '#1f4fa0'],
+  ['#c62828', 'Rouge', '#c62828'], ['#2e7d32', 'Vert', '#2e7d32'], ['#6a1b9a', 'Violet', '#6a1b9a'],
+  ['#e65100', 'Orange', '#e65100'], ['#00838f', 'Turquoise', '#00838f'], ['#f5f5f5', 'Blanc', '#f5f5f5'],
+  ['multi', 'Multicolore', null],
+];
+const MULTI = ['#d32f2f', '#1e63c6', '#2e7d32', '#8e24aa', '#ef6c00', '#00838f', '#5d4037'];
+const arrowColorOf = (th, c) => c && c !== 'auto' && c !== 'multi' ? c : th.line;
+
+/* Difficulté : longueurs, cœurs, indices et aide */
+const DIFFS = {
+  facile:    {label:'😊 Facile',    profile:'courtes',   hearts:2,   hints:Infinity, help:true,
+              info:'Flèches courtes, deux fois plus de cœurs, indices illimités, les flèches libres ont un point vert.'},
+  normal:    {label:'🙂 Normal',    profile:'equilibre', hearts:1,   hints:Infinity, help:false,
+              info:'Longueurs équilibrées, cœurs normaux, indices illimités.'},
+  difficile: {label:'😬 Difficile', profile:'sinueuses', hearts:0.7, hints:3,        help:false,
+              info:'Flèches longues et sinueuses, moins de cœurs, 3 indices seulement.'},
+  expert:    {label:'🔥 Expert',    w:[2,8,25,35,30],    hearts:0.4, hints:0,        help:false,
+              info:'Flèches très longues, très peu de cœurs, aucun indice.'},
+};
+const diffOf = k => DIFFS[k] || DIFFS.normal;
+const heartsDiff = (n, k) => Math.max(1, Math.round(heartsFor(n) * diffOf(k).hearts));
 function heartsFor(n){
   if (n <= 500) return 3;
   if (n <= 1000) return 4;
@@ -217,9 +255,16 @@ function heartsFor(n){
 
 /* ---------- Thèmes ---------- */
 const THEMES = {
-  creme: {label:'Crème', bg1:'#efd9a4', bg2:'#e2c27c', face:'#fbf3dc', line:'#1b1b1b', edge:'#8a7a55', accent:'#e0452f', hud:'#2b3150'},
-  bleu:  {label:'Bleu',  bg1:'#e8eef7', bg2:'#c9d5e8', face:'#f5f8fc', line:'#1f4fa0', edge:'#8ea2c4', accent:'#ff6a2a', hud:'#2b3150'},
-  neon:  {label:'Néon',  bg1:'#0d1630', bg2:'#050913', face:'#0e1a2e', line:'#43b4ff', edge:'#2a5e8c', accent:'#ff4d3a', hud:'#2b3150'},
+  creme: {label:'Crème', bg1:'#efd9a4', bg2:'#e2c27c', face:'#fbf3dc', line:'#1b1b1b', edge:'#6e6244', accent:'#e0452f', hud:'#2b3150'},
+  bleu:  {label:'Bleu',  bg1:'#e8eef7', bg2:'#c9d5e8', face:'#f5f8fc', line:'#1f4fa0', edge:'#72829d', accent:'#ff6a2a', hud:'#2b3150'},
+  blanc: {label:'Papier', bg1:'#ffffff', bg2:'#e4e6ea', face:'#ffffff', line:'#111111', edge:'#8c8f96', accent:'#e0452f', hud:'#2b3150'},
+  bois:  {label:'Bois',  bg1:'#c79a6b', bg2:'#8f6440', face:'#f3e1c4', line:'#3b2414', edge:'#6b4a2c', accent:'#d9361e', hud:'#2b3150'},
+  foret: {label:'Forêt', bg1:'#cfe3c4', bg2:'#8fb784', face:'#eef6e8', line:'#1e4d2b', edge:'#5f7d56', accent:'#e0452f', hud:'#2b3150'},
+  rose:  {label:'Rose',  bg1:'#fbe0ea', bg2:'#f2b6c9', face:'#fff5f8', line:'#7a1f45', edge:'#b77d92', accent:'#ff5a1f', hud:'#2b3150'},
+  ocean: {label:'Océan', bg1:'#bfe8ee', bg2:'#5fb3c4', face:'#eefafb', line:'#0b4a5e', edge:'#4f8a96', accent:'#ff6a2a', hud:'#2b3150'},
+  ardoise:{label:'Ardoise', bg1:'#5a6270', bg2:'#2f343d', face:'#3c4350', line:'#f1f1f1', edge:'#1f2329', accent:'#ff6a4a', hud:'#2b3150'},
+  nuit:  {label:'Nuit',  bg1:'#1d1b33', bg2:'#08070f', face:'#1a1830', line:'#ffd166', edge:'#3a3560', accent:'#ff4d6d', hud:'#2b3150'},
+  neon:  {label:'Néon',  bg1:'#0d1630', bg2:'#050913', face:'#0e1a2e', line:'#43b4ff', edge:'#224b70', accent:'#ff4d3a', hud:'#2b3150'},
 };
 
 /* ---------- Hasard reproductible ---------- */
@@ -245,6 +290,22 @@ const PROFILES = {
   sinueuses: {label:'Longues et sinueuses', w:[0.04, 0.10, 0.26, 0.34, 0.26], max:90, cap:110, turn:0.68, keep:0.6, avg:19},
   courtes:   {label:'Plutôt courtes',       w:[0.45, 0.35, 0.15, 0.05, 0],    max:20, cap:24,  turn:0.5,  keep:0.2, avg:6},
 };
+// Profil « Personnalisé » : construit à partir des jauges (poids par catégorie)
+const LEN_MID = [3, 7, 14.5, 27, 42], LEN_MAX = [4, 9, 19, 34, 90];
+function profOf(cfg){
+  if (cfg.profile === 'perso' && Array.isArray(cfg.w)) {
+    const t = cfg.w.reduce((x, y) => x + Math.max(0, y), 0);
+    if (t > 0) {
+      const w = cfg.w.map(x => Math.max(0, x) / t);
+      let top = 0; w.forEach((x, i) => { if (x > 0) top = i; });
+      const max = LEN_MAX[top];
+      const avg = Math.max(4, 0.8 * w.reduce((a, x, i) => a + x * LEN_MID[i], 0));
+      return {label: 'Personnalisé', w, max, cap: max + Math.max(4, Math.round(max * 0.2)),
+        turn: 0.5 + 0.2 * (w[3] + w[4]), keep: 0.2 + 0.4 * (w[2] + w[3] + w[4]), avg};
+    }
+  }
+  return PROFILES[cfg.profile] || PROFILES.equilibre;
+}
 function sampleLen(prof, rnd){
   let x = rnd(), acc = 0;
   for (let i = 0; i < LEN_CATS.length; i++) {
@@ -277,7 +338,7 @@ const pCross = N => Math.min(0.6, 0.012 * N);
 const isMulti = (a, NN) => { const f = (a.cells[0] / NN) | 0; for (const g of a.cells) if (((g / NN) | 0) !== f) return true; return false; };
 function generateLevel(cfg, seed){
   const rnd = mulberry32((seed ^ 0x2545F491) >>> 0);
-  const prof = PROFILES[cfg.profile] || PROFILES.equilibre;
+  const prof = profOf(cfg);
 
   // Nombre de flèches visé pour une grille donnée : la longueur moyenne voulue décide
   const fitCount = N => Math.max(MIN_N, Math.round(6 * N * N * 0.93 / prof.avg));
@@ -695,7 +756,7 @@ function b64ToBits(b64, n){
 }
 function serialize(){
   return {
-    id: G.id, n: G.n, seed: G.seed, cfg: G.cfg, N: LV.N, gv: GEN_VERSION, theme: G.theme, unlimited: G.unlimited,
+    id: G.id, n: G.n, seed: G.seed, cfg: G.cfg, N: LV.N, gv: GEN_VERSION, theme: G.theme, unlimited: G.unlimited, diff: G.diff, color: G.color,
     heartsMax: G.heartsMax, hearts: G.hearts, errors: G.errors, hints: G.hints,
     timeMs: Math.round(G.timeMs), status: G.status, created: G.created, updated: Date.now(),
     remaining: G.remaining, removed: bitsToB64(G.removed),
@@ -729,11 +790,13 @@ const newSeed = () => ((Date.now() & 0x7fffffff) ^ Math.floor(Math.random() * 0x
 let previewSeed = newSeed();
 let preview = null;          // {key, level}
 let previewTimer = 0;
-const currentCfg = () => prefs.mode === 'size'
-  ? {mode: 'size', side: prefs.side, profile: prefs.profile}
-  : {mode: 'n', n: prefs.n, profile: prefs.profile};
-const cfgKey = (cfg, seed) => JSON.stringify([cfg.mode, cfg.mode === 'size' ? cfg.side : cfg.n, cfg.profile, seed]);
-const cfgLabel = cfg => (PROFILES[cfg.profile] || PROFILES.equilibre).label;
+const currentCfg = () => {
+  const c = prefs.mode === 'size' ? {mode: 'size', side: prefs.side, profile: prefs.profile} : {mode: 'n', n: prefs.n, profile: prefs.profile};
+  if (prefs.profile === 'perso') c.w = prefs.w.slice();
+  return c;
+};
+const cfgKey = (cfg, seed) => JSON.stringify([cfg.mode, cfg.mode === 'size' ? cfg.side : cfg.n, cfg.profile, cfg.w || 0, seed]);
+const cfgLabel = cfg => profOf(cfg).label + (cfg.profile === 'perso' && cfg.w ? ' (' + cfg.w.join('/') + ')' : '');
 
 function setMode(m){
   prefs.mode = m; savePrefs();
@@ -760,8 +823,28 @@ function setSide(v){
   savePrefs(); schedulePreview();
 }
 function setProfile(p){
-  prefs.profile = p; savePrefs();
+  prefs.profile = p;
+  if (PROFILES[p]) prefs.w = PROFILES[p].w.map(x => Math.round(x * 100));
+  savePrefs();
   document.querySelectorAll('#profiles .chip').forEach(c => c.classList.toggle('on', c.dataset.p === p));
+  renderGauges(); schedulePreview();
+}
+/* Jauges : une par catégorie de longueur (0 à 100) */
+function renderGauges(){
+  const t = prefs.w.reduce((a, b) => a + b, 0) || 1;
+  $('gauges').innerHTML = LEN_CATS.map((c, i) => `
+    <span class="lab">${c.label} <small>${c.sub}</small></span>
+    <input type="range" min="0" max="100" step="1" value="${prefs.w[i]}" data-g="${i}">
+    <span class="val">${Math.round(100 * prefs.w[i] / t)} %</span>`).join('');
+}
+function onGauge(e){
+  const i = e.target.dataset.g; if (i === undefined) return;
+  prefs.w[+i] = +e.target.value;
+  if (prefs.w.every(x => x === 0)) { prefs.w[+i] = 1; }
+  prefs.profile = 'perso'; savePrefs();
+  document.querySelectorAll('#profiles .chip').forEach(c => c.classList.toggle('on', c.dataset.p === 'perso'));
+  const t = prefs.w.reduce((a, b) => a + b, 0) || 1;
+  document.querySelectorAll('#gauges .val').forEach((v, k) => v.textContent = Math.round(100 * prefs.w[k] / t) + ' %');
   schedulePreview();
 }
 
@@ -774,7 +857,7 @@ function schedulePreview(){
 function computePreview(){
   const cfg = currentCfg(), key = cfgKey(cfg, previewSeed);
   if (!preview || preview.key !== key) preview = {key, cfg, seed: previewSeed, level: generateLevel(cfg, previewSeed)};
-  const L = preview.level, total = L.arrows.length, st = lenStats(L), h = heartsFor(total);
+  const L = preview.level, total = L.arrows.length, st = lenStats(L), h = heartsDiff(total, prefs.diff);
   const max = Math.max(...st.counts, 1);
   $('preview').innerHTML = `
     <div class="pv-top"><span class="pv-n">${fmt(total)}</span><span class="pv-l">flèches sur le cube</span></div>
@@ -792,7 +875,12 @@ function computePreview(){
 function renderMenu(){
   $('presets').innerHTML = PRESETS.map(n => `<button class="chip" data-n="${n}">${fmt(n)}</button>`).join('');
   $('sizePresets').innerHTML = SIZE_PRESETS.map(([v, l]) => `<button class="chip" data-s="${v}">${l} · ${v}×${v}</button>`).join('');
-  $('profiles').innerHTML = Object.entries(PROFILES).map(([k, p]) => `<button class="chip" data-p="${k}">${p.label}</button>`).join('');
+  $('profiles').innerHTML = Object.entries(PROFILES).map(([k, p]) => `<button class="chip" data-p="${k}">${p.label}</button>`).join('') + '<button class="chip" data-p="perso">🎚️ Personnalisé</button>';
+  if (!Array.isArray(prefs.w) || prefs.w.length !== 5) prefs.w = PROFILES.equilibre.w.map(x => Math.round(x * 100));
+  $('gauges').addEventListener('input', onGauge);
+  $('diffChips').innerHTML = Object.entries(DIFFS).map(([k, d]) => `<button class="chip ${prefs.diff===k?'on':''}" data-d="${k}">${d.label}</button>`).join('');
+  $('diffInfo').textContent = diffOf(prefs.diff).info;
+  $('colors').innerHTML = ARROW_COLORS.map(([k, l, c]) => `<button class="chip ${prefs.color===k?'on':''}" data-c="${k}">${c ? `<span class="sw" style="background:${c}"></span>` : k === 'multi' ? '<span class="sw" style="background:conic-gradient(#d32f2f,#ef6c00,#2e7d32,#1e63c6,#8e24aa,#d32f2f)"></span>' : '🎨 '}${l}</button>`).join('');
   $('themes').innerHTML = Object.entries(THEMES).map(([k,t]) => `<button class="chip ${prefs.theme===k?'on':''}" data-t="${k}">${t.label}</button>`).join('');
   document.querySelectorAll('#livesChips .chip').forEach(c => c.classList.toggle('on', c.dataset.l === prefs.lives));
   setN(prefs.n); setSide(prefs.side); setProfile(prefs.profile); setMode(prefs.mode);
@@ -845,6 +933,22 @@ $('themes').addEventListener('click', e => {
   prefs.theme = b.dataset.t; savePrefs();
   document.querySelectorAll('#themes .chip').forEach(c => c.classList.toggle('on', c === b));
 });
+$('diffChips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  prefs.diff = b.dataset.d;
+  document.querySelectorAll('#diffChips .chip').forEach(c => c.classList.toggle('on', c === b));
+  $('diffInfo').textContent = diffOf(prefs.diff).info;
+  const d = diffOf(prefs.diff);
+  if (d.w) { prefs.w = d.w.slice(); prefs.profile = 'perso'; savePrefs();
+    document.querySelectorAll('#profiles .chip').forEach(c => c.classList.toggle('on', c.dataset.p === 'perso'));
+    renderGauges(); schedulePreview(); }
+  else setProfile(d.profile);
+});
+$('colors').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  prefs.color = b.dataset.c; savePrefs();
+  document.querySelectorAll('#colors .chip').forEach(c => c.classList.toggle('on', c === b));
+});
 $('livesChips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
   prefs.lives = b.dataset.l; savePrefs();
@@ -856,7 +960,7 @@ $('startBtn').addEventListener('click', () => {
   const cfg = currentCfg();
   const key = cfgKey(cfg, previewSeed);
   const ready = preview && preview.key === key ? preview.level : null;
-  startGame({cfg, seed: previewSeed, theme: prefs.theme, unlimited: prefs.lives === 'illimite'}, false, ready);
+  startGame({cfg, seed: previewSeed, theme: prefs.theme, unlimited: prefs.lives === 'illimite', diff: prefs.diff, color: prefs.color}, false, ready);
   goFullscreen();
   preview = null; previewSeed = newSeed();
 });
@@ -864,7 +968,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const list = loadSaves(); const s = list.find(x => x.id === b.dataset.id); if (!s) return;
   if (b.dataset.act === 'open') startGame(s, true);
-  else if (b.dataset.act === 'replay') startGame({cfg: s.cfg, seed: s.seed, theme: s.theme || prefs.theme, unlimited: !!s.unlimited});
+  else if (b.dataset.act === 'replay') startGame({cfg: s.cfg, seed: s.seed, theme: s.theme || prefs.theme, unlimited: !!s.unlimited, diff: s.diff, color: s.color});
   else if (b.dataset.act === 'del') {
     // confirmation dans la page (confirm() est bloqué dans certaines applis)
     if (b.dataset.sure) { writeSaves(list.filter(x => x.id !== s.id)); renderSaves(); }
@@ -883,9 +987,9 @@ function startGame(src, resume, readyLevel){
     G = {
       id: resume ? src.id : 'p' + Date.now().toString(36) + Math.floor(Math.random()*1e6).toString(36),
       n: total, seed: src.seed, cfg: src.cfg, theme: src.theme || prefs.theme,
-      heartsMax: heartsFor(total), hearts: heartsFor(total), errors: 0, hints: 0, timeMs: 0,
+      heartsMax: heartsDiff(total, src.diff), hearts: heartsDiff(total, src.diff), errors: 0, hints: 0, timeMs: 0,
       status: 'en cours', created: Date.now(), removed: new Uint8Array(total), remaining: total,
-      unlimited: !!src.unlimited,
+      unlimited: !!src.unlimited, diff: DIFFS[src.diff] ? src.diff : 'normal', color: src.color || prefs.color || 'auto',
     };
     view = {R: defaultRot(), zoom: 1, panX: 0, panY: 0};
     if (resume) {
@@ -897,7 +1001,7 @@ function startGame(src, resume, readyLevel){
       G.remaining = rem;
       if (src.view && src.view.R && src.view.R.length === 9) view = {R: orthonormalize(src.view.R), zoom: src.view.zoom || 1, panX: src.view.panX || 0, panY: src.view.panY || 0};
     }
-    anims = []; animating.clear(); rotAnim = null; hintId = -1; flashId = -1;
+    anims = []; animating.clear(); rotAnim = null; helpDirty = true; hintId = -1; flashId = -1;
     faceDirty = [true,true,true,true,true,true]; faceTex = [null,null,null,null,null,null];
     $('menu').classList.add('hidden'); $('game').classList.remove('hidden'); $('over').classList.add('hidden');
     $('busy').classList.add('hidden');
@@ -936,9 +1040,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && G)
 function updateHud(){
   if (!G) return;
   let h = '';
-  if (G.unlimited) h = '♾️ ' + (G.errors ? G.errors + ' erreur' + (G.errors > 1 ? 's' : '') : '');
-  else for (let i = 0; i < G.heartsMax; i++) h += i < G.hearts ? '❤️' : '🤍';
+  if (G.unlimited) h = `♾️ Vies illimitées · ${G.errors} perdue${G.errors > 1 ? 's' : ''}`;
+  else { for (let i = 0; i < G.heartsMax; i++) h += i < G.hearts ? '❤️' : '🤍'; h += `  ${G.hearts} / ${G.heartsMax}`; }
   $('hearts').textContent = h;
+  const lim = diffOf(G.diff).hints;
+  $('hint').textContent = lim === Infinity ? '💡 Indice' : `💡 ${Math.max(0, lim - G.hints)}`;
+  $('hint').style.opacity = G.hints >= lim ? 0.45 : 1;
   $('count').textContent = `${fmt(G.remaining)} / ${fmt(G.n)} · ${fmtTime(G.timeMs)}`;
   $('prog').firstElementChild.style.width = (100 * (G.n - G.remaining) / G.n) + '%';
 }
@@ -955,7 +1062,7 @@ function showEnd(){
   $('over').classList.remove('hidden');
   const m = $('oMenu'); if (m) m.onclick = () => backToMenu();
   const nw = $('oNew'); if (nw) nw.onclick = () => backToMenu();
-  const rt = $('oRetry'); if (rt) rt.onclick = () => { const s = {cfg: G.cfg, seed: G.seed, theme: G.theme, unlimited: G.unlimited}; saveNow(); startGame(s); };
+  const rt = $('oRetry'); if (rt) rt.onclick = () => { const s = {cfg: G.cfg, seed: G.seed, theme: G.theme, unlimited: G.unlimited, diff: G.diff, color: G.color}; saveNow(); startGame(s); };
 }
 
 /* =====================================================================
@@ -998,9 +1105,10 @@ function tapArrow(id){
     if (navigator.vibrate) navigator.vibrate(90);
     if (!G.unlimited && G.hearts <= 0) G.status = 'perdue';
   }
-  updateHud(); saveSoon(); needDraw = true;
+  updateHud(); saveSoon(); needDraw = true; helpDirty = true;
 }
 
+let helpDirty = true, helpSet = null;
 function freeArrows(){
   const out = [];
   for (const a of LV.arrows) if (!G.removed[a.id] && !animating.has(a.id) && rayInfo(a).free) out.push(a.id);
@@ -1008,6 +1116,8 @@ function freeArrows(){
 }
 function doHint(){
   if (!G || G.status !== 'en cours') return;
+  const lim = diffOf(G.diff).hints;
+  if (G.hints >= lim) { toast(lim === 0 ? 'Aucun indice en mode Expert' : 'Plus d\'indice disponible'); return; }
   const free = freeArrows();
   if (!free.length) return;
   // Préférence : face la plus tournée vers nous, puis flèche la plus proche du centre de l'écran
@@ -1078,13 +1188,27 @@ function shade(hex, k){
   return `rgb(${Math.round(r*k)},${Math.round(g*k)},${Math.round(b*k)})`;
 }
 function buildFacePaths(f){
-  const lines = new Path2D(), heads = new Path2D();
+  const multi = G.color === 'multi', k = multi ? MULTI.length : 1;
+  const groups = [];
+  for (let i = 0; i < k; i++) groups.push({lines: new Path2D(), heads: new Path2D(), ci: i});
   for (const id of LV.faceArrows[f]) {
     if (G.removed[id] || animating.has(id)) continue;
-    addArrowFace(lines, heads, LV.arrows[id], f);
+    const g = groups[multi ? arrowCi(id) : 0];
+    addArrowFace(g.lines, g.heads, LV.arrows[id], f);
   }
-  facePaths[f] = {lines, heads};
+  facePaths[f] = {groups, multi};
   faceDirty[f] = false;
+}
+const arrowCi = id => ((id * 2654435761) >>> 0) % MULTI.length;
+const arrowCol = (th, id) => G.color === 'multi' ? MULTI[arrowCi(id)] : arrowColorOf(th, G.color);
+function paintFace(c, f, th, lw){
+  const P = facePaths[f];
+  c.lineWidth = lw; c.lineCap = 'butt'; c.lineJoin = 'miter';
+  for (const g of P.groups) {
+    const col = P.multi ? MULTI[g.ci] : arrowColorOf(th, G.color);
+    c.strokeStyle = col; c.fillStyle = col;
+    c.stroke(g.lines); c.fill(g.heads);
+  }
 }
 // Ajoute aux chemins les morceaux de la flèche situés sur la face f (coordonnées de face)
 function addArrowFace(lines, heads, a, f){
@@ -1097,8 +1221,8 @@ function addArrowFace(lines, heads, a, f){
     if (i === last) {
       const dx = DC[a.dir], dy = DR[a.dir], ex = P[P.length - 2], ey = P[P.length - 1];
       lines.lineTo(ex + dx * 0.12, ey + dy * 0.12);
-      const bx = ex + dx * 0.04, by = ey + dy * 0.04, w = 0.3;
-      heads.moveTo(ex + dx * 0.5, ey + dy * 0.5);
+      const bx = ex + dx * 0.04, by = ey + dy * 0.04, w = 0.33;
+      heads.moveTo(ex + dx * 0.55, ey + dy * 0.55);
       heads.lineTo(bx - dy * w, by + dx * w);
       heads.lineTo(bx + dy * w, by - dx * w);
       heads.closePath();
@@ -1157,9 +1281,7 @@ function draw(now){
         c.width = c.height = Math.ceil(N * scale);
         const g = c.getContext('2d');
         g.setTransform(scale, 0, 0, scale, 0, 0);
-        g.lineWidth = lw; g.lineCap = 'butt'; g.lineJoin = 'miter';
-        g.strokeStyle = th.line; g.fillStyle = th.line;
-        g.stroke(facePaths[f].lines); g.fill(facePaths[f].heads);
+        paintFace(g, f, th, lw);
         t = faceTex[f] = {canvas: c, scale, lw};
       }
       ctx.setTransform(dpr*A[0]/t.scale, dpr*A[1]/t.scale, dpr*A[2]/t.scale, dpr*A[3]/t.scale, dpr*A[4], dpr*A[5]);
@@ -1167,9 +1289,7 @@ function draw(now){
       ctx.drawImage(t.canvas, 0, 0);
       continue;
     }
-    ctx.lineWidth = lw; ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
-    ctx.strokeStyle = th.line; ctx.fillStyle = th.line;
-    ctx.stroke(facePaths[f].lines); ctx.fill(facePaths[f].heads);
+    paintFace(ctx, f, th, lw);
   }
   const visSet = new Set(vis.map(v => v[0]));
 
@@ -1187,6 +1307,18 @@ function draw(now){
     }
     ctx.globalAlpha = 1;
   };
+  // Mode facile : un point vert sur la pointe des flèches libres
+  if (diffOf(G.diff).help && G.status === 'en cours') {
+    if (helpDirty || !helpSet) { helpSet = freeArrows(); helpDirty = false; }
+    ctx.fillStyle = '#2fbf71';
+    for (const id of helpSet) {
+      const a = LV.arrows[id]; if (G.removed[id] || animating.has(id) || !visSet.has(a.f)) continue;
+      const A = faceAffine(a.f);
+      ctx.setTransform(dpr*A[0], dpr*A[1], dpr*A[2], dpr*A[3], dpr*A[4], dpr*A[5]);
+      const q = headLocal(a), rr = (q / LV.N) | 0, cc = q - rr * LV.N;
+      ctx.beginPath(); ctx.arc(cc + 0.5, rr + 0.5, 0.2, 0, 2 * Math.PI); ctx.fill();
+    }
+  }
   if (hintId >= 0) { if (now < hintUntil) special(hintId, '#2fbf71', 0.6 + 0.4 * Math.sin(now / 140)); else hintId = -1; }
   if (flashId >= 0) { if (now < flashUntil) special(flashId, th.accent, 1); else flashId = -1; }
 
@@ -1224,12 +1356,12 @@ function draw(now){
       const S = [n[1]*D[2]-n[2]*D[1], n[2]*D[0]-n[0]*D[2], n[0]*D[1]-n[1]*D[0]];
       const at = (k, w) => proj([e[0] + D[0]*k*cs + S[0]*w*cs, e[1] + D[1]*k*cs + S[1]*w*cs, e[2] + D[2]*k*cs + S[2]*w*cs]);
       const l1 = at(0.12, 0); if (pen) L.lineTo(l1[0], l1[1]);
-      const tip = at(0.5, 0), b1 = at(0.04, 0.3), b2 = at(0.04, -0.3);
+      const tip = at(0.55, 0), b1 = at(0.04, 0.33), b2 = at(0.04, -0.33);
       Hd.moveTo(tip[0], tip[1]); Hd.lineTo(b1[0], b1[1]); Hd.lineTo(b2[0], b2[1]); Hd.closePath();
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = alpha;
-    const col = an.kind === 'bump' ? th.accent : th.line;
+    const col = an.kind === 'bump' ? th.accent : arrowCol(th, an.id);
     ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw * ppc;
     ctx.stroke(L); ctx.fill(Hd); ctx.globalAlpha = 1;
   }
@@ -1406,6 +1538,14 @@ $('fsBtn').addEventListener('click', () => {
   goFullscreen();
 });
 document.addEventListener('fullscreenchange', () => { $('fsBtn').textContent = fsEl() ? '🗗' : '⛶'; setTimeout(resize, 100); });
+$('colBtn').addEventListener('click', () => {
+  if (!G) return;
+  const keys = ARROW_COLORS.map(c => c[0]);
+  G.color = keys[(keys.indexOf(G.color) + 1) % keys.length];
+  prefs.color = G.color; savePrefs();
+  faceDirty = [true,true,true,true,true,true]; needDraw = true; saveSoon();
+  toast('Flèches : ' + ARROW_COLORS.find(c => c[0] === G.color)[1]);
+});
 $('recenter').addEventListener('click', () => { view = {R: defaultRot(), zoom: 1, panX: 0, panY: 0}; rotAnim = null; needDraw = true; saveSoon(); });
 
 /* ---------- Sauvegarde quand on quitte ---------- */
