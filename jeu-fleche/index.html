@@ -77,6 +77,9 @@ h3{margin:16px 0 8px;font-size:17px}
 #prog{position:absolute;left:12px;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);height:4px;border-radius:2px;background:#0000001f;overflow:hidden;pointer-events:none}
 #prog i{display:block;height:100%;background:#ff7a45;width:0}
 #tools{position:absolute;right:12px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+#pad{position:absolute;left:12px;bottom:max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:8px}
+#pad .hb{opacity:.9}
+#pad .e{visibility:hidden}
 #toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:#222c;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;pointer-events:none;transition:opacity .3s;opacity:0}
 #over{position:absolute;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:20px}
 .obox{background:#fff;border-radius:20px;padding:26px;max-width:420px;width:100%;text-align:center;color:#2b3150}
@@ -127,6 +130,11 @@ h3{margin:16px 0 8px;font-size:17px}
 
    <div class="preview" id="preview"></div>
 
+   <h3>Vies</h3>
+   <div class="chips" id="livesChips">
+    <button class="chip" data-l="standard">❤️ Standard</button>
+    <button class="chip" data-l="illimite">♾️ Illimitées</button>
+   </div>
    <h3>Apparence</h3>
    <div class="chips" id="themes"></div>
    <div class="row" style="margin-top:14px">
@@ -143,7 +151,10 @@ h3{margin:16px 0 8px;font-size:17px}
   <div class="card">
    <h2>Règles</h2>
    <ul class="rules">
-    <li>Glisse le doigt pour <b>tourner le cube</b>. Pince avec deux doigts pour <b>zoomer</b> et te déplacer.</li>
+    <li>Glisse un doigt pour <b>tourner le cube</b> dans tous les sens (360°). Deux doigts : <b>pincer</b> pour zoomer, <b>glisser</b> pour déplacer, <b>tourner</b> pour faire pivoter la face.</li>
+    <li>Boutons en bas à gauche : ◀ ▶ ▲ ▼ tournent le cube d'un quart de tour, ↺ ↻ font pivoter la face devant toi, ◻ redresse la face la plus visible.</li>
+    <li>⛶ met le jeu en plein écran (sans les barres d'Android). ⌂ remet le cube à sa position de départ.</li>
+    <li>Vies <b>Standard</b> : un nombre de cœurs selon la taille. <b>Illimitées</b> : on compte seulement les erreurs.</li>
     <li>Touche une flèche : elle avance dans le sens de sa pointe.</li>
     <li>Si le chemin devant la pointe est libre jusqu'au bord de la face, la flèche <b>sort</b>.</li>
     <li>Sinon elle cogne une autre flèche, revient à sa place et tu perds un <b>cœur</b>.</li>
@@ -166,7 +177,19 @@ h3{margin:16px 0 8px;font-size:17px}
  <div id="tools">
   <button class="hb" id="zIn" aria-label="Zoom avant">＋</button>
   <button class="hb" id="zOut" aria-label="Zoom arrière">－</button>
-  <button class="hb" id="recenter" aria-label="Recentrer">⟲</button>
+  <button class="hb" id="recenter" aria-label="Recentrer">⌂</button>
+  <button class="hb" id="fsBtn" aria-label="Plein écran">⛶</button>
+ </div>
+ <div id="pad">
+  <button class="hb" data-r="ccw" aria-label="Tourner la face à gauche">↺</button>
+  <button class="hb" data-r="up" aria-label="Tourner le cube vers le haut">▲</button>
+  <button class="hb" data-r="cw" aria-label="Tourner la face à droite">↻</button>
+  <button class="hb" data-r="left" aria-label="Tourner le cube vers la gauche">◀</button>
+  <button class="hb" data-r="snap" aria-label="Redresser la face">◻</button>
+  <button class="hb" data-r="right" aria-label="Tourner le cube vers la droite">▶</button>
+  <span class="e"></span>
+  <button class="hb" data-r="down" aria-label="Tourner le cube vers le bas">▼</button>
+  <span class="e"></span>
  </div>
  <div id="toast"></div>
  <div id="over" class="hidden"><div class="obox" id="obox"></div></div>
@@ -181,7 +204,7 @@ h3{margin:16px 0 8px;font-size:17px}
    ===================================================================== */
 const STORE_KEY = 'jeuFleche.parties.v1';
 const PREF_KEY  = 'jeuFleche.prefs.v3';
-const PREF_DEFAULT = {mode:'n', n:100, side:16, profile:'equilibre', theme:'creme'};
+const PREF_DEFAULT = {mode:'n', n:100, side:16, profile:'equilibre', theme:'creme', lives:'standard'};
 const GEN_VERSION = 5;
 const MIN_N = 6, MAX_N = 10000;
 
@@ -672,7 +695,7 @@ function b64ToBits(b64, n){
 }
 function serialize(){
   return {
-    id: G.id, n: G.n, seed: G.seed, cfg: G.cfg, N: LV.N, gv: GEN_VERSION, theme: G.theme,
+    id: G.id, n: G.n, seed: G.seed, cfg: G.cfg, N: LV.N, gv: GEN_VERSION, theme: G.theme, unlimited: G.unlimited,
     heartsMax: G.heartsMax, hearts: G.hearts, errors: G.errors, hints: G.hints,
     timeMs: Math.round(G.timeMs), status: G.status, created: G.created, updated: Date.now(),
     remaining: G.remaining, removed: bitsToB64(G.removed),
@@ -756,7 +779,7 @@ function computePreview(){
   $('preview').innerHTML = `
     <div class="pv-top"><span class="pv-n">${fmt(total)}</span><span class="pv-l">flèches sur le cube</span></div>
     <div class="pv-m">${fmt(Math.ceil(total / 6))} par face environ · grille ${L.N} × ${L.N} par face · remplie à ${Math.round(st.fill * 100)} %</div>
-    <div class="pv-m" style="color:#ffb3a0">${'❤️'.repeat(h)} ${h} cœurs</div>
+    <div class="pv-m" style="color:#ffb3a0">${prefs.lives === 'illimite' ? '♾️ Vies illimitées' : '❤️'.repeat(h) + ' ' + h + ' cœurs'}</div>
     <div class="dist">${LEN_CATS.map((c, i) => `
       <span class="lab">${c.label} <small>${c.sub} cases</small></span>
       <span class="db"><i style="width:${100 * st.counts[i] / max}%"></i></span>
@@ -771,9 +794,11 @@ function renderMenu(){
   $('sizePresets').innerHTML = SIZE_PRESETS.map(([v, l]) => `<button class="chip" data-s="${v}">${l} · ${v}×${v}</button>`).join('');
   $('profiles').innerHTML = Object.entries(PROFILES).map(([k, p]) => `<button class="chip" data-p="${k}">${p.label}</button>`).join('');
   $('themes').innerHTML = Object.entries(THEMES).map(([k,t]) => `<button class="chip ${prefs.theme===k?'on':''}" data-t="${k}">${t.label}</button>`).join('');
+  document.querySelectorAll('#livesChips .chip').forEach(c => c.classList.toggle('on', c.dataset.l === prefs.lives));
   setN(prefs.n); setSide(prefs.side); setProfile(prefs.profile); setMode(prefs.mode);
   renderSaves();
 }
+const livesTxt = s => s.unlimited ? '♾️ vies illimitées' : `❤️ ${s.hearts}/${s.heartsMax}`;
 function saveTitle(s){
   const c = s.cfg || {mode: 'n'};
   return `${fmt(s.n)} flèches` + (s.N ? ` · ${s.N}×${s.N}` : '');
@@ -787,7 +812,7 @@ function renderSaves(){
     const pct = Math.floor(100 * (cur.n - cur.remaining) / cur.n);
     $('resumeCard').innerHTML = `<h2>Reprendre</h2><div class="row"><div style="flex:1">
       <div class="t" style="font-weight:700;font-size:18px">${saveTitle(cur)} — ${pct} %</div>
-      <div class="m" style="color:#a9b2cc">Reste ${fmt(cur.remaining)} flèches · ❤️ ${cur.hearts}/${cur.heartsMax} · ${fmtTime(cur.timeMs)} · ${fmtDate(cur.updated)}</div>
+      <div class="m" style="color:#a9b2cc">Reste ${fmt(cur.remaining)} flèches · ${livesTxt(cur)} · ${fmtTime(cur.timeMs)} · ${fmtDate(cur.updated)}</div>
       <div class="bar"><i style="width:${pct}%"></i></div></div>
       <button class="btn" data-act="open" data-id="${cur.id}">Continuer ▶</button></div>`;
   }
@@ -800,7 +825,7 @@ function renderSaves(){
       : `<button class="btn small alt" data-act="replay" data-id="${s.id}">Rejouer ce niveau</button>`;
     return `<div class="save"><div class="info">
       <div class="t">${saveTitle(s)} ${tag}</div>
-      <div class="m">${pct} % · reste ${fmt(s.remaining)} · ❤️ ${s.hearts}/${s.heartsMax} · ${s.errors} erreur${s.errors>1?'s':''} · ${s.hints} indice${s.hints>1?'s':''} · ${fmtTime(s.timeMs)}</div>
+      <div class="m">${pct} % · reste ${fmt(s.remaining)} · ${livesTxt(s)} · ${s.errors} erreur${s.errors>1?'s':''} · ${s.hints} indice${s.hints>1?'s':''} · ${fmtTime(s.timeMs)}</div>
       <div class="m">${s.cfg ? cfgLabel(s.cfg) + ' · ' : ''}commencée ${fmtDate(s.created)} · modifiée ${fmtDate(s.updated)}</div>
       <div class="bar"><i style="width:${pct}%"></i></div></div>
       ${main}<button class="btn small danger" data-act="del" data-id="${s.id}">Supprimer</button></div>`;
@@ -820,19 +845,26 @@ $('themes').addEventListener('click', e => {
   prefs.theme = b.dataset.t; savePrefs();
   document.querySelectorAll('#themes .chip').forEach(c => c.classList.toggle('on', c === b));
 });
+$('livesChips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  prefs.lives = b.dataset.l; savePrefs();
+  document.querySelectorAll('#livesChips .chip').forEach(c => c.classList.toggle('on', c === b));
+  computePreview();
+});
 $('rerollBtn').addEventListener('click', () => { previewSeed = newSeed(); schedulePreview(); });
 $('startBtn').addEventListener('click', () => {
   const cfg = currentCfg();
   const key = cfgKey(cfg, previewSeed);
   const ready = preview && preview.key === key ? preview.level : null;
-  startGame({cfg, seed: previewSeed, theme: prefs.theme}, false, ready);
+  startGame({cfg, seed: previewSeed, theme: prefs.theme, unlimited: prefs.lives === 'illimite'}, false, ready);
+  goFullscreen();
   preview = null; previewSeed = newSeed();
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const list = loadSaves(); const s = list.find(x => x.id === b.dataset.id); if (!s) return;
   if (b.dataset.act === 'open') startGame(s, true);
-  else if (b.dataset.act === 'replay') startGame({cfg: s.cfg, seed: s.seed, theme: s.theme || prefs.theme});
+  else if (b.dataset.act === 'replay') startGame({cfg: s.cfg, seed: s.seed, theme: s.theme || prefs.theme, unlimited: !!s.unlimited});
   else if (b.dataset.act === 'del') {
     // confirmation dans la page (confirm() est bloqué dans certaines applis)
     if (b.dataset.sure) { writeSaves(list.filter(x => x.id !== s.id)); renderSaves(); }
@@ -853,6 +885,7 @@ function startGame(src, resume, readyLevel){
       n: total, seed: src.seed, cfg: src.cfg, theme: src.theme || prefs.theme,
       heartsMax: heartsFor(total), hearts: heartsFor(total), errors: 0, hints: 0, timeMs: 0,
       status: 'en cours', created: Date.now(), removed: new Uint8Array(total), remaining: total,
+      unlimited: !!src.unlimited,
     };
     view = {R: defaultRot(), zoom: 1, panX: 0, panY: 0};
     if (resume) {
@@ -903,7 +936,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && G)
 function updateHud(){
   if (!G) return;
   let h = '';
-  for (let i = 0; i < G.heartsMax; i++) h += i < G.hearts ? '❤️' : '🤍';
+  if (G.unlimited) h = '♾️ ' + (G.errors ? G.errors + ' erreur' + (G.errors > 1 ? 's' : '') : '');
+  else for (let i = 0; i < G.heartsMax; i++) h += i < G.hearts ? '❤️' : '🤍';
   $('hearts').textContent = h;
   $('count').textContent = `${fmt(G.remaining)} / ${fmt(G.n)} · ${fmtTime(G.timeMs)}`;
   $('prog').firstElementChild.style.width = (100 * (G.n - G.remaining) / G.n) + '%';
@@ -921,7 +955,7 @@ function showEnd(){
   $('over').classList.remove('hidden');
   const m = $('oMenu'); if (m) m.onclick = () => backToMenu();
   const nw = $('oNew'); if (nw) nw.onclick = () => backToMenu();
-  const rt = $('oRetry'); if (rt) rt.onclick = () => { const s = {cfg: G.cfg, seed: G.seed, theme: G.theme}; saveNow(); startGame(s); };
+  const rt = $('oRetry'); if (rt) rt.onclick = () => { const s = {cfg: G.cfg, seed: G.seed, theme: G.theme, unlimited: G.unlimited}; saveNow(); startGame(s); };
 }
 
 /* =====================================================================
@@ -959,9 +993,10 @@ function tapArrow(id){
     anims.push({id, kind: 'bump', t0: performance.now(), dur: 260 + bmax * 40, bmax});
     animating.add(id); markDirty(a);
     flashId = info.blockId; flashUntil = performance.now() + 700;
-    G.hearts--; G.errors++;
+    G.errors++;
+    if (!G.unlimited) G.hearts--;
     if (navigator.vibrate) navigator.vibrate(90);
-    if (G.hearts <= 0) G.status = 'perdue';
+    if (!G.unlimited && G.hearts <= 0) G.status = 'perdue';
   }
   updateHud(); saveSoon(); needDraw = true;
 }
@@ -1256,7 +1291,7 @@ cv.addEventListener('pointerdown', e => {
   if (pointers.size === 1) gesture = {type: 'one', sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, t: performance.now()};
   else if (pointers.size === 2) {
     const [a, b] = [...pointers.values()];
-    gesture = {type: 'two', d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x)/2, my: (a.y + b.y)/2};
+    gesture = {type: 'two', d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x)/2, my: (a.y + b.y)/2, ang: Math.atan2(b.y - a.y, b.x - a.x)};
   }
 });
 cv.addEventListener('pointermove', e => {
@@ -1276,7 +1311,10 @@ cv.addEventListener('pointermove', e => {
     const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x)/2, my = (a.y + b.y)/2;
     view.panX += mx - gesture.mx; view.panY += my - gesture.my;
     if (gesture.d > 10) zoomAt(d / gesture.d, mx, my);
-    gesture.d = d; gesture.mx = mx; gesture.my = my; needDraw = true;
+    const ang = Math.atan2(b.y - a.y, b.x - a.x);
+    let da = ang - gesture.ang; if (da > Math.PI) da -= 2*Math.PI; if (da < -Math.PI) da += 2*Math.PI;
+    if (d > 60 && Math.abs(da) < 0.5) { view.R = orthonormalize(mul(rotMat(0,0,1, -da), view.R)); rotAnim = null; }
+    gesture.ang = ang; gesture.d = d; gesture.mx = mx; gesture.my = my; needDraw = true;
   }
 });
 function endPointer(e){
@@ -1320,6 +1358,54 @@ function handleTap(x, y){
 $('hint').addEventListener('click', doHint);
 $('zIn').addEventListener('click', () => zoomAt(1.4, W/2, midY()));
 $('zOut').addEventListener('click', () => zoomAt(1/1.4, W/2, midY()));
+/* Rotation par boutons : quart de tour (axes de l'écran) */
+function turn(ax, ang){
+  if (!G) return;
+  rotAnim = {ax, total: ang, done: 0, t0: performance.now(), dur: 380, cb: null};
+  needDraw = true;
+}
+// Redresse : la face la plus visible bien en face, ses bords alignés sur l'écran
+function snapView(){
+  if (!G) return;
+  let best = 0, bz = -2;
+  for (let f = 0; f < 6; f++) { const z = apply(view.R, FACES[f].n)[2]; if (z > bz) { bz = z; best = f; } }
+  rotateFaceToFront(best, () => {
+    const u = apply(view.R, FACES[best].U);
+    const a = Math.atan2(u[1], u[0]);
+    const target = Math.round(a / (Math.PI/2)) * (Math.PI/2);
+    turn([0,0,1], target - a);
+  });
+}
+$('pad').addEventListener('click', e => {
+  const b = e.target.closest('[data-r]'); if (!b) return;
+  const Q = Math.PI / 2;
+  switch (b.dataset.r) {
+    case 'left':  turn([0,1,0], -Q); break;
+    case 'right': turn([0,1,0],  Q); break;
+    case 'up':    turn([1,0,0], -Q); break;
+    case 'down':  turn([1,0,0],  Q); break;
+    case 'cw':    turn([0,0,1], -Q); break;
+    case 'ccw':   turn([0,0,1],  Q); break;
+    case 'snap':  snapView(); break;
+  }
+});
+/* Plein écran : cache les barres d'Android (état et navigation) */
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function goFullscreen(){
+  const el = document.documentElement;
+  try {
+    if (fsEl()) return;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req) { const p = req.call(el, {navigationUI: 'hide'}); if (p && p.catch) p.catch(() => {}); }
+  } catch(e) {}
+}
+$('fsBtn').addEventListener('click', () => {
+  if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  const canFs = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  if (!canFs) { toast('Plein écran bloqué ici : ouvre le jeu dans Chrome ou installe-le'); return; }
+  goFullscreen();
+});
+document.addEventListener('fullscreenchange', () => { $('fsBtn').textContent = fsEl() ? '🗗' : '⛶'; setTimeout(resize, 100); });
 $('recenter').addEventListener('click', () => { view = {R: defaultRot(), zoom: 1, panX: 0, panY: 0}; rotAnim = null; needDraw = true; saveSoon(); });
 
 /* ---------- Sauvegarde quand on quitte ---------- */

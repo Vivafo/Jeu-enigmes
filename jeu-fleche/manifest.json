@@ -4,7 +4,7 @@
   "description": "Jeu de patience : fais sortir de 6 à 10 000 flèches d'un cube 3D. Fonctionne sans réseau.",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "any",
   "background_color": "#1d2233",
   "theme_color": "#1d2233",
