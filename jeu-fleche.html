@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1d2233">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Jeu de flèches</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#1d2233;color:#222;user-select:none;-webkit-user-select:none}
+button{font:inherit;cursor:pointer;border:0}
+.hidden{display:none!important}
+
+/* ---------- Menu ---------- */
+#menu{position:fixed;inset:0;overflow-y:auto;background:linear-gradient(160deg,#252b42,#141827);color:#eef1f8;padding:max(18px,env(safe-area-inset-top)) 18px 40px}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:34px;margin:8px 0 4px;letter-spacing:.5px}
+h1 span{color:#ff7a45}
+.sub{color:#a9b2cc;margin:0 0 18px}
+.card{background:#ffffff10;border:1px solid #ffffff1c;border-radius:18px;padding:18px;margin-bottom:18px}
+.card h2{margin:0 0 12px;font-size:20px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.big-n{font-size:44px;font-weight:800;min-width:150px}
+input[type=number]{font:inherit;font-size:22px;width:140px;padding:10px 12px;border-radius:12px;border:2px solid #ffffff30;background:#0d1020;color:#fff}
+input[type=range]{width:100%;height:36px;accent-color:#ff7a45}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{padding:9px 14px;border-radius:999px;background:#ffffff14;color:#eef1f8;font-size:15px}
+.chip.on{background:#ff7a45;color:#fff}
+.hearts-info{font-size:18px;color:#ffb3a0}
+.btn{padding:14px 22px;border-radius:14px;background:#ff7a45;color:#fff;font-weight:700;font-size:18px}
+.btn.alt{background:#ffffff1a;color:#eef1f8}
+.btn.danger{background:#ffffff10;color:#ff9a9a}
+.btn.small{padding:9px 14px;font-size:15px;border-radius:11px}
+.save{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:#0000002a;margin-bottom:10px;flex-wrap:wrap}
+.save .info{flex:1;min-width:220px}
+.save .t{font-weight:700;font-size:17px}
+.save .m{color:#a9b2cc;font-size:14px;margin-top:3px}
+.bar{height:6px;border-radius:3px;background:#ffffff1a;overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;background:#ff7a45}
+.tag{font-size:12px;padding:3px 8px;border-radius:6px;margin-left:6px;vertical-align:middle}
+.tag.c{background:#3a6df033;color:#9cb9ff}.tag.g{background:#2fbf7133;color:#7fe0aa}.tag.p{background:#ff5a5a33;color:#ff9a9a}
+.empty{color:#a9b2cc}
+.tabs{display:flex;gap:6px;background:#0000002e;padding:5px;border-radius:14px;margin-bottom:14px}
+.tab{flex:1;padding:12px 8px;border-radius:10px;background:transparent;color:#c8cfe2;font-weight:700;font-size:16px}
+.tab.on{background:#ff7a45;color:#fff}
+.unit{font-size:18px;color:#c8cfe2}
+.preview{margin-top:14px;padding:14px;border-radius:14px;background:#0000002e}
+.pv-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pv-n{font-size:40px;font-weight:800;color:#fff}
+.pv-l{font-size:18px;color:#c8cfe2}
+.pv-m{color:#a9b2cc;font-size:15px;margin-top:4px}
+.dist{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin-top:12px;font-size:14px}
+.dist .lab{color:#c8cfe2}.dist .lab small{color:#7f88a6}
+.dist .db{height:12px;border-radius:6px;background:#ffffff14;overflow:hidden}
+.dist .db i{display:block;height:100%;background:linear-gradient(90deg,#ff9a6a,#ff7a45)}
+.dist .val{text-align:right;color:#fff;font-variant-numeric:tabular-nums}
+.pv-busy{opacity:.45}
+h3{margin:16px 0 8px;font-size:17px}
+.rules{color:#c8cfe2;line-height:1.5;font-size:15px;margin:0;padding-left:18px}
+
+/* ---------- Jeu ---------- */
+#game{position:fixed;inset:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;pointer-events:none}
+#hud>*{pointer-events:auto}
+.hb{width:52px;height:52px;border-radius:50%;background:#ffffffd9;color:#2b3150;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px #0003}
+#mid{flex:1;text-align:center;pointer-events:none!important}
+#hearts{font-size:24px;letter-spacing:2px;line-height:1}
+#count{font-weight:700;font-size:16px;margin-top:4px;padding:3px 10px;border-radius:10px;background:#ffffffcc;color:#2b3150;display:inline-block}
+#hint{height:52px;border-radius:26px;padding:0 18px;background:#5a6cf0;color:#fff;font-weight:700;font-size:17px;box-shadow:0 2px 8px #0003}
+#prog{position:absolute;left:12px;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);height:4px;border-radius:2px;background:#0000001f;overflow:hidden;pointer-events:none}
+#prog i{display:block;height:100%;background:#ff7a45;width:0}
+#tools{position:absolute;right:12px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+#toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:#222c;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;pointer-events:none;transition:opacity .3s;opacity:0}
+#over{position:absolute;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:20px}
+.obox{background:#fff;border-radius:20px;padding:26px;max-width:420px;width:100%;text-align:center;color:#2b3150}
+.obox h2{margin:0 0 8px;font-size:28px}
+.obox p{color:#5b6180;margin:6px 0 18px}
+.obox .row{justify-content:center}
+#busy{position:fixed;inset:0;background:#141827e6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;z-index:10}
+</style>
+</head>
+<body>
+
+<!-- ================= MENU ================= -->
+<div id="menu">
+ <div class="wrap">
+  <h1>Jeu de <span>flèches</span></h1>
+  <p class="sub">Fais sortir toutes les flèches du cube, une à une, sans en cogner une autre.</p>
+
+  <div class="card" id="resumeCard"></div>
+
+  <div class="card">
+   <h2>Nouvelle partie</h2>
+   <div class="tabs">
+    <button class="tab" data-mode="n">Par nombre de flèches</button>
+    <button class="tab" data-mode="size">Par grandeur du cube</button>
+   </div>
+
+   <div id="modeN">
+    <div class="row">
+     <div class="big-n" id="nShow">100</div>
+     <input type="number" id="nInput" min="6" max="10000" step="1" value="100" inputmode="numeric">
+     <span class="unit">flèches</span>
+    </div>
+    <input type="range" id="nSlider" min="0" max="1000" step="1">
+    <div class="chips" id="presets"></div>
+   </div>
+
+   <div id="modeSize">
+    <div class="row">
+     <div class="big-n" id="sideShow">16 × 16</div>
+     <span class="unit">cases par face</span>
+    </div>
+    <input type="range" id="sideSlider" min="3" max="120" step="1">
+    <div class="chips" id="sizePresets"></div>
+   </div>
+
+   <h3>Longueur des flèches</h3>
+   <div class="chips" id="profiles"></div>
+
+   <div class="preview" id="preview"></div>
+
+   <h3>Apparence</h3>
+   <div class="chips" id="themes"></div>
+   <div class="row" style="margin-top:14px">
+    <button class="btn" id="startBtn">Commencer ▶</button>
+    <button class="btn alt" id="rerollBtn">🎲 Autre tirage</button>
+   </div>
+  </div>
+
+  <div class="card">
+   <h2>Mes parties</h2>
+   <div id="saves"></div>
+  </div>
+
+  <div class="card">
+   <h2>Règles</h2>
+   <ul class="rules">
+    <li>Glisse le doigt pour <b>tourner le cube</b>. Pince avec deux doigts pour <b>zoomer</b> et te déplacer.</li>
+    <li>Touche une flèche : elle avance dans le sens de sa pointe.</li>
+    <li>Si le chemin devant la pointe est libre jusqu'au bord de la face, la flèche <b>sort</b>.</li>
+    <li>Sinon elle cogne une autre flèche, revient à sa place et tu perds un <b>cœur</b>.</li>
+    <li>Vide tout le cube pour gagner. Chaque niveau a toujours une solution.</li>
+    <li>La partie est sauvegardée automatiquement : tu peux la finir plus tard.</li>
+   </ul>
+  </div>
+ </div>
+</div>
+
+<!-- ================= JEU ================= -->
+<div id="game" class="hidden">
+ <canvas id="cv"></canvas>
+ <div id="prog"><i></i></div>
+ <div id="hud">
+  <button class="hb" id="backBtn" aria-label="Menu">◀</button>
+  <div id="mid"><div id="hearts"></div><div id="count"></div></div>
+  <button id="hint">💡 Indice</button>
+ </div>
+ <div id="tools">
+  <button class="hb" id="zIn" aria-label="Zoom avant">＋</button>
+  <button class="hb" id="zOut" aria-label="Zoom arrière">－</button>
+  <button class="hb" id="recenter" aria-label="Recentrer">⟲</button>
+ </div>
+ <div id="toast"></div>
+ <div id="over" class="hidden"><div class="obox" id="obox"></div></div>
+</div>
+
+<div id="busy" class="hidden">Préparation du cube…</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Jeu de flèches — cube 3D, 6 à 10 000 flèches, hors ligne
+   ===================================================================== */
+const STORE_KEY = 'jeuFleche.parties.v1';
+const PREF_KEY  = 'jeuFleche.prefs.v1';
+const PREF_DEFAULT = {mode:'n', n:100, side:16, profile:'melange', theme:'creme'};
+const GEN_VERSION = 2;
+const MIN_N = 6, MAX_N = 10000;
+
+/* ---------- Cœurs selon le nombre de flèches ---------- */
+function heartsFor(n){
+  if (n <= 500) return 3;
+  if (n <= 1000) return 4;
+  return Math.min(10, 4 + Math.round((n - 1000) / 1500)); // 2500→5 … 10000→10
+}
+
+/* ---------- Thèmes ---------- */
+const THEMES = {
+  creme: {label:'Crème', bg1:'#efd9a4', bg2:'#e2c27c', face:'#fbf3dc', line:'#1b1b1b', edge:'#8a7a55', accent:'#e0452f', hud:'#2b3150'},
+  bleu:  {label:'Bleu',  bg1:'#e8eef7', bg2:'#c9d5e8', face:'#f5f8fc', line:'#1f4fa0', edge:'#8ea2c4', accent:'#ff6a2a', hud:'#2b3150'},
+  neon:  {label:'Néon',  bg1:'#0d1630', bg2:'#050913', face:'#0e1a2e', line:'#43b4ff', edge:'#2a5e8c', accent:'#ff4d3a', hud:'#2b3150'},
+};
+
+/* ---------- Hasard reproductible ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function shuffle(arr, rnd){for(let i=arr.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const t=arr[i];arr[i]=arr[j];arr[j]=t;}return arr;}
+
+/* Directions : 0 haut, 1 droite, 2 bas, 3 gauche (ligne, colonne) */
+const DR = [-1, 0, 1, 0], DC = [0, 1, 0, -1];
+
+/* =====================================================================
+   LONGUEURS DES FLÈCHES — proportions tirées des exemples
+   ===================================================================== */
+const LEN_CATS = [
+  {a:2,  b:3,   label:'Très courtes', sub:'2–3'},
+  {a:4,  b:6,   label:'Courtes',      sub:'4–6'},
+  {a:7,  b:12,  label:'Moyennes',     sub:'7–12'},
+  {a:13, b:20,  label:'Longues',      sub:'13–20'},
+  {a:21, b:999, label:'Très longues', sub:'21 +'},
+];
+const PROFILES = {
+  melange: {label:'Mélange (comme les exemples)', w:[0.20, 0.20, 0.27, 0.18, 0.15], max:34, cap:40},
+  courtes: {label:'Plutôt courtes',               w:[0.45, 0.35, 0.15, 0.05, 0],    max:16, cap:18},
+  longues: {label:'Plutôt longues',               w:[0.03, 0.07, 0.27, 0.31, 0.32], max:44, cap:52},
+};
+function sampleLen(prof, rnd){
+  let x = rnd(), acc = 0;
+  for (let i = 0; i < LEN_CATS.length; i++) {
+    acc += prof.w[i];
+    if (x <= acc) { const a = LEN_CATS[i].a, b = Math.min(LEN_CATS[i].b, prof.max); return a + Math.floor(rnd() * (b - a + 1)); }
+  }
+  return 2;
+}
+function lenStats(level){
+  const counts = LEN_CATS.map(() => 0); let cells = 0;
+  for (const a of level.arrows) {
+    const L = a.cells.length; cells += L;
+    for (let i = 0; i < LEN_CATS.length; i++) if (L >= LEN_CATS[i].a && L <= LEN_CATS[i].b) { counts[i]++; break; }
+  }
+  return {counts, fill: cells / (6 * level.N * level.N), avg: cells / level.arrows.length};
+}
+
+/* =====================================================================
+   GÉNÉRATION — toujours soluble
+   cfg = {mode:'n', n, profile}  ou  {mode:'size', side, profile}
+   ===================================================================== */
+const MAX_SIDE = 120;
+function generateLevel(cfg, seed){
+  const rnd = mulberry32((seed ^ 0x2545F491) >>> 0);
+  const prof = PROFILES[cfg.profile] || PROFILES.melange;
+
+  if (cfg.mode === 'size') {
+    const N = Math.max(3, Math.min(MAX_SIDE, Math.round(cfg.side)));
+    const st = [];
+    for (let f = 0; f < 6; f++) st.push(genFace(N, rnd, prof));
+    const total = st.reduce((s, x) => s + x.alive, 0);
+    if (total > MAX_N) for (const x of st) trimFace(x, Math.floor(x.alive * MAX_N / total), rnd, prof);
+    return buildLevel(N, st.map(x => x.arrows.filter(a => !a.dead)));
+  }
+
+  const n = Math.max(MIN_N, Math.min(MAX_N, Math.round(cfg.n)));
+  const per = [];
+  for (let f = 0; f < 6; f++) per.push(Math.floor(n / 6) + (f < n % 6 ? 1 : 0));
+  const kmax = Math.max(...per);
+  // étalonnage : une face d'essai pour connaître le nombre de flèches par case
+  let N = Math.max(3, Math.round(Math.sqrt(kmax * 7)));
+  const probe = genFace(N, rnd, prof);
+  if (probe.alive > 0) N = Math.max(3, Math.round(N * Math.sqrt(kmax / probe.alive)));
+  for (;;) {
+    const st = [];
+    let ok = true;
+    for (let f = 0; f < 6; f++) {
+      const x = genFace(N, rnd, prof);
+      if (x.alive < per[f]) { ok = false; break; }
+      trimFace(x, per[f], rnd, prof);
+      st.push(x);
+    }
+    if (ok) return buildLevel(N, st.map(x => x.arrows.filter(a => !a.dead)));
+    N++;
+  }
+}
+
+/* Construction dans l'ORDRE DE LA SOLUTION, du bord vers le centre.
+   - La flèche n° j sort en j-ième position.
+   - Son rayon (devant la pointe) ne doit contenir que des flèches qui
+     sortent AVANT elle : on « réserve » les cases de son rayon, et les
+     corps des flèches suivantes n'ont pas le droit d'y aller.
+   - En partant du bord, le rayon passe sur des cases déjà prises :
+     presque aucun trou, grille dense, et toujours soluble. */
+function genFace(N, rnd, prof){
+  const NN = N * N, INF = Infinity;
+  const occ = new Int32Array(NN).fill(-1);
+  const minRay = new Float64Array(NN).fill(INF);   // plus petit rang de sortie des flèches dont le rayon traverse la case
+  const mark = new Int32Array(NN); let stamp = 0;
+  const nb = (q, d) => { const r = (q / N) | 0, c = q - r * N, nr = r + DR[d], nc = c + DC[d];
+    return (nr < 0 || nr >= N || nc < 0 || nc >= N) ? -1 : nr * N + nc; };
+  const free = q => q >= 0 && occ[q] === -1 && minRay[q] === INF && mark[q] !== stamp;
+
+  const keys = new Float64Array(NN), order = new Array(NN);
+  for (let q = 0; q < NN; q++) { const r = (q / N) | 0, c = q - r * N;
+    keys[q] = Math.min(r, c, N - 1 - r, N - 1 - c) + rnd() * 2.2; order[q] = q; }
+  order.sort((a, b) => keys[a] - keys[b]);
+
+  const arrows = [];
+  const dirs = [0, 1, 2, 3];
+  for (const h of order) {
+    if (occ[h] !== -1 || minRay[h] !== INF) continue;
+    shuffle(dirs, rnd);
+    let bestD = -1, bestHoles = INF;
+    for (const d of dirs) {
+      const back = nb(h, (d + 2) % 4);
+      if (back < 0 || occ[back] !== -1 || minRay[back] !== INF) continue;
+      let holes = 0, q = nb(h, d);
+      while (q >= 0) { if (occ[q] === -1 && minRay[q] === INF) holes++; q = nb(q, d); }
+      if (holes < bestHoles) { bestHoles = holes; bestD = d; }
+    }
+    if (bestD < 0 || bestHoles > 0) continue;
+    const d = bestD;
+    stamp++;
+    let q = nb(h, d);
+    while (q >= 0) { mark[q] = stamp; q = nb(q, d); }
+    const target = sampleLen(prof, rnd);
+    const body = [h]; mark[h] = stamp;
+    let cur = h, bd = (d + 2) % 4;
+    while (body.length < target) {
+      let cands;
+      if (body.length === 1) cands = [bd];
+      else if (rnd() < 0.62) cands = rnd() < 0.5 ? [bd, (bd + 1) % 4, (bd + 3) % 4] : [bd, (bd + 3) % 4, (bd + 1) % 4];
+      else cands = rnd() < 0.5 ? [(bd + 1) % 4, (bd + 3) % 4, bd] : [(bd + 3) % 4, (bd + 1) % 4, bd];
+      let moved = false;
+      for (const x of cands) {
+        const nq = nb(cur, x);
+        if (!free(nq)) continue;
+        body.push(nq); mark[nq] = stamp; cur = nq; bd = x; moved = true; break;
+      }
+      if (!moved) break;
+    }
+    if (body.length < 2) continue;
+    const idx = arrows.length;
+    body.reverse();
+    for (const c of body) occ[c] = idx;
+    q = nb(h, d);
+    while (q >= 0) { if (minRay[q] === INF) minRay[q] = idx; q = nb(q, d); }
+    arrows.push({cells: body, dir: d, target, dead: false, ord: idx});
+  }
+  const st = {N, occ, minRay, nb, arrows, alive: arrows.length};
+  extendTails(st, rnd, a => a.target);   // 1) atteindre la longueur visée
+  extendTails(st, rnd, () => prof.cap);  // 2) boucher des trous en allongeant
+  fillHoles(st, rnd, prof);               // 3) nouvelles flèches dans les trous
+  extendTails(st, rnd, () => prof.cap);
+  return st;
+}
+
+/* Allonge les queues d'une case à la fois. Une case peut être prise par la
+   flèche i seulement si aucune flèche qui sort avant i ne la traverse. */
+function extendTails(st, rnd, capOf){
+  const {N, occ, minRay, nb, arrows} = st;
+  const ids = [];
+  for (let i = 0; i < arrows.length; i++) if (!arrows[i].dead) ids.push(i);
+  for (let pass = 0; pass < 80; pass++) {
+    let changed = false;
+    shuffle(ids, rnd);
+    for (const i of ids) {
+      const a = arrows[i];
+      if (a.cells.length >= capOf(a)) continue;
+      const t = a.cells[0], t2 = a.cells[1];
+      const tr = (t / N) | 0, t2r = (t2 / N) | 0;
+      const bd = tr - t2r === -1 ? 0 : (t % N) - (t2 % N) === 1 ? 1 : tr - t2r === 1 ? 2 : 3;
+      const cands = rnd() < 0.62 ? [bd, (bd + 1) % 4, (bd + 3) % 4] : (rnd() < 0.5 ? [(bd + 1) % 4, (bd + 3) % 4, bd] : [(bd + 3) % 4, (bd + 1) % 4, bd]);
+      for (const x of cands) {
+        const nq = nb(t, x);
+        if (nq >= 0 && occ[nq] === -1 && minRay[nq] > a.ord) { a.cells.unshift(nq); occ[nq] = i; changed = true; break; }
+      }
+    }
+    if (!changed) break;
+  }
+}
+
+/* Trous restants : on y crée de nouvelles flèches en les intercalant dans
+   l'ordre de sortie. Rang choisi entre M (dernier occupant de son rayon, qui
+   doit sortir avant elle) et le rang des rayons qui traversent son corps. */
+function fillHoles(st, rnd, prof){
+  const {N, occ, minRay, nb, arrows} = st;
+  const holes = [];
+  for (let q = 0; q < N * N; q++) if (occ[q] === -1) holes.push(q);
+  shuffle(holes, rnd);
+  const dirs = [0, 1, 2, 3];
+  const inRay = new Int32Array(N * N); let stamp = 0;
+  for (const h of holes) {
+    if (occ[h] !== -1) continue;
+    shuffle(dirs, rnd);
+    for (const d of dirs) {
+      const back = nb(h, (d + 2) % 4);
+      if (back < 0 || occ[back] !== -1) continue;
+      stamp++;
+      let M = -Infinity, q = nb(h, d);
+      while (q >= 0) { inRay[q] = stamp; const o = occ[q]; if (o !== -1 && arrows[o].ord > M) M = arrows[o].ord; q = nb(q, d); }
+      const ok = c => c >= 0 && occ[c] === -1 && inRay[c] !== stamp && minRay[c] > M;
+      if (!ok(h) || !ok(back)) continue;
+      const target = sampleLen(prof, rnd);
+      const body = [h, back]; inRay[h] = stamp; inRay[back] = stamp;
+      let cur = back, bd = (d + 2) % 4;
+      while (body.length < target) {
+        const cands = rnd() < 0.62 ? [bd, (bd + 1) % 4, (bd + 3) % 4] : (rnd() < 0.5 ? [(bd + 1) % 4, (bd + 3) % 4, bd] : [(bd + 3) % 4, (bd + 1) % 4, bd]);
+        let moved = false;
+        for (const x of cands) { const nq = nb(cur, x); if (!ok(nq)) continue; body.push(nq); inRay[nq] = stamp; cur = nq; bd = x; moved = true; break; }
+        if (!moved) break;
+      }
+      let minBody = Infinity;
+      for (const c of body) if (minRay[c] < minBody) minBody = minRay[c];
+      const lo = M === -Infinity ? -1e6 : M;
+      const ord = minBody === Infinity ? lo + 0.5 : (lo + minBody) / 2;
+      const idx = arrows.length;
+      body.reverse();
+      for (const c of body) occ[c] = idx;
+      q = nb(h, d);
+      while (q >= 0) { if (minRay[q] > ord) minRay[q] = ord; q = nb(q, d); }
+      arrows.push({cells: body, dir: d, target, dead: false, ord});
+      st.alive++;
+      break;
+    }
+  }
+}
+
+/* Retire des flèches au hasard pour arriver exactement à k (retirer ne casse
+   jamais la solution), puis rebouche les trous en allongeant les voisines. */
+function trimFace(st, k, rnd, prof){
+  if (st.alive <= k) return;
+  const ids = [];
+  for (let i = 0; i < st.arrows.length; i++) if (!st.arrows[i].dead) ids.push(i);
+  shuffle(ids, rnd);
+  for (let j = 0; j < ids.length - k; j++) {
+    const a = st.arrows[ids[j]]; a.dead = true;
+    for (const c of a.cells) st.occ[c] = -1;
+  }
+  st.alive = k;
+  extendTails(st, rnd, () => prof.cap);
+}
+
+function buildLevel(N, faces){
+  const arrows = [];
+  const occ = [];
+  const faceArrows = [];
+  for (let f = 0; f < 6; f++) {
+    const o = new Int32Array(N * N).fill(-1);
+    const list = [];
+    for (const a of faces[f]) {
+      const id = arrows.length;
+      const cells = Int32Array.from(a.cells);
+      arrows.push({id, f, cells, dir: a.dir});
+      for (const q of cells) o[q] = id;
+      list.push(id);
+    }
+    occ.push(o); faceArrows.push(list);
+  }
+  return {N, arrows, occ, faceArrows};
+}
+
+/* =====================================================================
+   GÉOMÉTRIE DU CUBE (projection orthographique → transformations affines)
+   ===================================================================== */
+// O = coin (ligne 0, colonne 0), U = axe des colonnes, V = axe des lignes, n = normale
+const FACES = [
+  {O:[-1, 1, 1], U:[ 2,0, 0], V:[0,-2, 0], n:[ 0, 0, 1]}, // avant
+  {O:[ 1, 1, 1], U:[ 0,0,-2], V:[0,-2, 0], n:[ 1, 0, 0]}, // droite
+  {O:[ 1, 1,-1], U:[-2,0, 0], V:[0,-2, 0], n:[ 0, 0,-1]}, // arrière
+  {O:[-1, 1,-1], U:[ 0,0, 2], V:[0,-2, 0], n:[-1, 0, 0]}, // gauche
+  {O:[-1, 1,-1], U:[ 2,0, 0], V:[0, 0, 2], n:[ 0, 1, 0]}, // dessus
+  {O:[-1,-1, 1], U:[ 2,0, 0], V:[0, 0,-2], n:[ 0,-1, 0]}, // dessous
+];
+function rotMat(ax, ay, az, th){
+  const c = Math.cos(th), s = Math.sin(th), C = 1 - c;
+  return [c+ax*ax*C, ax*ay*C-az*s, ax*az*C+ay*s,
+          ay*ax*C+az*s, c+ay*ay*C, ay*az*C-ax*s,
+          az*ax*C-ay*s, az*ay*C+ax*s, c+az*az*C];
+}
+function mul(A, B){
+  const R = new Array(9);
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++)
+    R[i*3+j] = A[i*3]*B[j] + A[i*3+1]*B[3+j] + A[i*3+2]*B[6+j];
+  return R;
+}
+function apply(R, v){ return [R[0]*v[0]+R[1]*v[1]+R[2]*v[2], R[3]*v[0]+R[4]*v[1]+R[5]*v[2], R[6]*v[0]+R[7]*v[1]+R[8]*v[2]]; }
+function orthonormalize(R){
+  let a = [R[0],R[3],R[6]], b = [R[1],R[4],R[7]];
+  const na = Math.hypot(...a); a = a.map(x => x/na);
+  const d = a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  b = [b[0]-d*a[0], b[1]-d*a[1], b[2]-d*a[2]];
+  const nb = Math.hypot(...b); b = b.map(x => x/nb);
+  const c = [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  return [a[0],b[0],c[0], a[1],b[1],c[1], a[2],b[2],c[2]];
+}
+function defaultRot(){ return mul(rotMat(1,0,0,0.5), rotMat(0,1,0,-0.65)); }
+
+/* =====================================================================
+   ÉTAT
+   ===================================================================== */
+let G = null;          // partie en cours
+let LV = null;         // niveau généré
+let view = {R: defaultRot(), zoom: 1, panX: 0, panY: 0};
+let anims = [];        // animations de flèches
+let animating = new Set();
+let rotAnim = null;
+let hintId = -1, hintUntil = 0;
+let flashId = -1, flashUntil = 0;
+let faceDirty = [true,true,true,true,true,true];
+let facePaths = [null,null,null,null,null,null];
+let needDraw = true;
+let saveTimer = 0;
+let prefs = loadPrefs();
+
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+let dpr = 1, W = 0, H = 0;
+
+/* =====================================================================
+   SAUVEGARDES
+   ===================================================================== */
+function loadSaves(){ try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch(e) { return []; } }
+function writeSaves(list){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); }
+  catch(e) { toast('Mémoire pleine : supprime de vieilles parties'); }
+}
+function loadPrefs(){ try { return Object.assign({}, PREF_DEFAULT, JSON.parse(localStorage.getItem(PREF_KEY))); } catch(e) { return Object.assign({}, PREF_DEFAULT); } }
+function savePrefs(){ try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch(e){} }
+
+function bitsToB64(u8){
+  const bytes = new Uint8Array(Math.ceil(u8.length / 8));
+  for (let i = 0; i < u8.length; i++) if (u8[i]) bytes[i >> 3] |= 1 << (i & 7);
+  let s = ''; for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s);
+}
+function b64ToBits(b64, n){
+  const s = atob(b64 || ''); const u8 = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { const byte = s.charCodeAt(i >> 3) || 0; u8[i] = (byte >> (i & 7)) & 1; }
+  return u8;
+}
+function serialize(){
+  return {
+    id: G.id, n: G.n, seed: G.seed, cfg: G.cfg, N: LV.N, gv: GEN_VERSION, theme: G.theme,
+    heartsMax: G.heartsMax, hearts: G.hearts, errors: G.errors, hints: G.hints,
+    timeMs: Math.round(G.timeMs), status: G.status, created: G.created, updated: Date.now(),
+    remaining: G.remaining, removed: bitsToB64(G.removed),
+    view: {R: view.R.map(x => +x.toFixed(5)), zoom: view.zoom, panX: view.panX, panY: view.panY},
+  };
+}
+function saveNow(){
+  clearTimeout(saveTimer); saveTimer = 0;
+  if (!G) return;
+  const list = loadSaves();
+  const rec = serialize();
+  const i = list.findIndex(x => x.id === G.id);
+  if (i >= 0) list[i] = rec; else list.push(rec);
+  writeSaves(list);
+}
+function saveSoon(){ if (!saveTimer) saveTimer = setTimeout(saveNow, 600); }
+
+/* =====================================================================
+   MENU
+   ===================================================================== */
+const PRESETS = [6, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
+const SIZE_PRESETS = [[4,'Mini'], [8,'Petit'], [16,'Moyen'], [32,'Grand'], [64,'Très grand'], [100,'Géant'], [120,'Maximum']];
+const sliderToN = p => Math.round(MIN_N * Math.pow(MAX_N / MIN_N, p / 1000));
+const nToSlider = n => Math.round(1000 * Math.log(n / MIN_N) / Math.log(MAX_N / MIN_N));
+const fmt = n => n.toLocaleString('fr-CA');
+const fmtTime = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+  return h ? `${h} h ${String(m).padStart(2,'0')} min` : `${m}:${String(ss).padStart(2,'0')}`; };
+const fmtDate = t => new Date(t).toLocaleString('fr-CA', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+const newSeed = () => ((Date.now() & 0x7fffffff) ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
+
+let previewSeed = newSeed();
+let preview = null;          // {key, level}
+let previewTimer = 0;
+const currentCfg = () => prefs.mode === 'size'
+  ? {mode: 'size', side: prefs.side, profile: prefs.profile}
+  : {mode: 'n', n: prefs.n, profile: prefs.profile};
+const cfgKey = (cfg, seed) => JSON.stringify([cfg.mode, cfg.mode === 'size' ? cfg.side : cfg.n, cfg.profile, seed]);
+const cfgLabel = cfg => (PROFILES[cfg.profile] || PROFILES.melange).label;
+
+function setMode(m){
+  prefs.mode = m; savePrefs();
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.mode === m));
+  $('modeN').classList.toggle('hidden', m !== 'n');
+  $('modeSize').classList.toggle('hidden', m !== 'size');
+  schedulePreview();
+}
+function setN(n, from){
+  n = Math.max(MIN_N, Math.min(MAX_N, Math.round(+n || MIN_N)));
+  prefs.n = n;
+  $('nShow').textContent = fmt(n);
+  if (from !== 'input') $('nInput').value = n;
+  if (from !== 'slider') $('nSlider').value = nToSlider(n);
+  document.querySelectorAll('#presets .chip').forEach(c => c.classList.toggle('on', +c.dataset.n === n));
+  savePrefs(); schedulePreview();
+}
+function setSide(v){
+  v = Math.max(3, Math.min(MAX_SIDE, Math.round(+v || 3)));
+  prefs.side = v;
+  $('sideShow').textContent = `${v} × ${v}`;
+  $('sideSlider').value = v;
+  document.querySelectorAll('#sizePresets .chip').forEach(c => c.classList.toggle('on', +c.dataset.s === v));
+  savePrefs(); schedulePreview();
+}
+function setProfile(p){
+  prefs.profile = p; savePrefs();
+  document.querySelectorAll('#profiles .chip').forEach(c => c.classList.toggle('on', c.dataset.p === p));
+  schedulePreview();
+}
+
+/* Aperçu : on génère vraiment le niveau, donc le nombre affiché est exact */
+function schedulePreview(){
+  clearTimeout(previewTimer);
+  $('preview').classList.add('pv-busy');
+  previewTimer = setTimeout(computePreview, 220);
+}
+function computePreview(){
+  const cfg = currentCfg(), key = cfgKey(cfg, previewSeed);
+  if (!preview || preview.key !== key) preview = {key, cfg, seed: previewSeed, level: generateLevel(cfg, previewSeed)};
+  const L = preview.level, total = L.arrows.length, st = lenStats(L), h = heartsFor(total);
+  const max = Math.max(...st.counts, 1);
+  $('preview').innerHTML = `
+    <div class="pv-top"><span class="pv-n">${fmt(total)}</span><span class="pv-l">flèches sur le cube</span></div>
+    <div class="pv-m">${fmt(Math.ceil(total / 6))} par face environ · grille ${L.N} × ${L.N} par face · remplie à ${Math.round(st.fill * 100)} %</div>
+    <div class="pv-m" style="color:#ffb3a0">${'❤️'.repeat(h)} ${h} cœurs</div>
+    <div class="dist">${LEN_CATS.map((c, i) => `
+      <span class="lab">${c.label} <small>${c.sub} cases</small></span>
+      <span class="db"><i style="width:${100 * st.counts[i] / max}%"></i></span>
+      <span class="val">${fmt(st.counts[i])} · ${Math.round(100 * st.counts[i] / total)} %</span>`).join('')}
+    </div>
+    <div class="pv-m" style="margin-top:8px">Longueur moyenne : ${st.avg.toFixed(1)} cases</div>`;
+  $('preview').classList.remove('pv-busy');
+}
+
+function renderMenu(){
+  $('presets').innerHTML = PRESETS.map(n => `<button class="chip" data-n="${n}">${fmt(n)}</button>`).join('');
+  $('sizePresets').innerHTML = SIZE_PRESETS.map(([v, l]) => `<button class="chip" data-s="${v}">${l} · ${v}×${v}</button>`).join('');
+  $('profiles').innerHTML = Object.entries(PROFILES).map(([k, p]) => `<button class="chip" data-p="${k}">${p.label}</button>`).join('');
+  $('themes').innerHTML = Object.entries(THEMES).map(([k,t]) => `<button class="chip ${prefs.theme===k?'on':''}" data-t="${k}">${t.label}</button>`).join('');
+  setN(prefs.n); setSide(prefs.side); setProfile(prefs.profile); setMode(prefs.mode);
+  renderSaves();
+}
+function saveTitle(s){
+  const c = s.cfg || {mode: 'n'};
+  return `${fmt(s.n)} flèches` + (s.N ? ` · ${s.N}×${s.N}` : '');
+}
+function renderSaves(){
+  const list = loadSaves().sort((a,b) => b.updated - a.updated);
+  const usable = s => s.gv === GEN_VERSION && s.cfg;
+  const cur = list.find(s => s.status === 'en cours' && usable(s));
+  $('resumeCard').classList.toggle('hidden', !cur);
+  if (cur) {
+    const pct = Math.floor(100 * (cur.n - cur.remaining) / cur.n);
+    $('resumeCard').innerHTML = `<h2>Reprendre</h2><div class="row"><div style="flex:1">
+      <div class="t" style="font-weight:700;font-size:18px">${saveTitle(cur)} — ${pct} %</div>
+      <div class="m" style="color:#a9b2cc">Reste ${fmt(cur.remaining)} flèches · ❤️ ${cur.hearts}/${cur.heartsMax} · ${fmtTime(cur.timeMs)} · ${fmtDate(cur.updated)}</div>
+      <div class="bar"><i style="width:${pct}%"></i></div></div>
+      <button class="btn" data-act="open" data-id="${cur.id}">Continuer ▶</button></div>`;
+  }
+  if (!list.length) { $('saves').innerHTML = '<p class="empty">Aucune partie pour l\'instant.</p>'; return; }
+  $('saves').innerHTML = list.map(s => {
+    const pct = Math.floor(100 * (s.n - s.remaining) / s.n);
+    const tag = !usable(s) ? '<span class="tag p">Ancienne version</span>' : s.status === 'gagnée' ? '<span class="tag g">Gagnée</span>' : s.status === 'perdue' ? '<span class="tag p">Perdue</span>' : '<span class="tag c">En cours</span>';
+    const main = !usable(s) ? '' : s.status === 'en cours'
+      ? `<button class="btn small" data-act="open" data-id="${s.id}">Continuer</button>`
+      : `<button class="btn small alt" data-act="replay" data-id="${s.id}">Rejouer ce niveau</button>`;
+    return `<div class="save"><div class="info">
+      <div class="t">${saveTitle(s)} ${tag}</div>
+      <div class="m">${pct} % · reste ${fmt(s.remaining)} · ❤️ ${s.hearts}/${s.heartsMax} · ${s.errors} erreur${s.errors>1?'s':''} · ${s.hints} indice${s.hints>1?'s':''} · ${fmtTime(s.timeMs)}</div>
+      <div class="m">${s.cfg ? cfgLabel(s.cfg) + ' · ' : ''}commencée ${fmtDate(s.created)} · modifiée ${fmtDate(s.updated)}</div>
+      <div class="bar"><i style="width:${pct}%"></i></div></div>
+      ${main}<button class="btn small danger" data-act="del" data-id="${s.id}">Supprimer</button></div>`;
+  }).join('');
+}
+
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setMode(t.dataset.mode)));
+$('nInput').addEventListener('input', e => { if (e.target.value !== '') setN(e.target.value, 'input'); });
+$('nInput').addEventListener('change', e => setN(e.target.value));
+$('nSlider').addEventListener('input', e => setN(sliderToN(+e.target.value), 'slider'));
+$('presets').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) setN(+b.dataset.n); });
+$('sideSlider').addEventListener('input', e => setSide(e.target.value));
+$('sizePresets').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) setSide(+b.dataset.s); });
+$('profiles').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) setProfile(b.dataset.p); });
+$('themes').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  prefs.theme = b.dataset.t; savePrefs();
+  document.querySelectorAll('#themes .chip').forEach(c => c.classList.toggle('on', c === b));
+});
+$('rerollBtn').addEventListener('click', () => { previewSeed = newSeed(); schedulePreview(); });
+$('startBtn').addEventListener('click', () => {
+  const cfg = currentCfg();
+  const key = cfgKey(cfg, previewSeed);
+  const ready = preview && preview.key === key ? preview.level : null;
+  startGame({cfg, seed: previewSeed, theme: prefs.theme}, false, ready);
+  preview = null; previewSeed = newSeed();
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const list = loadSaves(); const s = list.find(x => x.id === b.dataset.id); if (!s) return;
+  if (b.dataset.act === 'open') startGame(s, true);
+  else if (b.dataset.act === 'replay') startGame({cfg: s.cfg, seed: s.seed, theme: s.theme || prefs.theme});
+  else if (b.dataset.act === 'del') {
+    if (confirm(`Supprimer la partie de ${fmt(s.n)} flèches ?`)) { writeSaves(list.filter(x => x.id !== s.id)); renderSaves(); }
+  }
+});
+
+/* =====================================================================
+   DÉMARRER / REPRENDRE
+   ===================================================================== */
+function startGame(src, resume, readyLevel){
+  $('busy').classList.remove('hidden');
+  setTimeout(() => {
+    LV = readyLevel || generateLevel(src.cfg, src.seed);
+    const total = LV.arrows.length;
+    G = {
+      id: resume ? src.id : 'p' + Date.now().toString(36) + Math.floor(Math.random()*1e6).toString(36),
+      n: total, seed: src.seed, cfg: src.cfg, theme: src.theme || prefs.theme,
+      heartsMax: heartsFor(total), hearts: heartsFor(total), errors: 0, hints: 0, timeMs: 0,
+      status: 'en cours', created: Date.now(), removed: new Uint8Array(total), remaining: total,
+    };
+    view = {R: defaultRot(), zoom: 1, panX: 0, panY: 0};
+    if (resume) {
+      Object.assign(G, {heartsMax: src.heartsMax, hearts: src.hearts, errors: src.errors, hints: src.hints,
+        timeMs: src.timeMs, status: src.status, created: src.created});
+      G.removed = b64ToBits(src.removed, total);
+      let rem = total;
+      for (let i = 0; i < total; i++) if (G.removed[i]) { rem--; for (const q of LV.arrows[i].cells) LV.occ[LV.arrows[i].f][q] = -1; }
+      G.remaining = rem;
+      if (src.view && src.view.R && src.view.R.length === 9) view = {R: orthonormalize(src.view.R), zoom: src.view.zoom || 1, panX: src.view.panX || 0, panY: src.view.panY || 0};
+    }
+    anims = []; animating.clear(); rotAnim = null; hintId = -1; flashId = -1;
+    faceDirty = [true,true,true,true,true,true];
+    $('menu').classList.add('hidden'); $('game').classList.remove('hidden'); $('over').classList.add('hidden');
+    $('busy').classList.add('hidden');
+    resize(); updateHud(); saveNow();
+    if (G.status !== 'en cours') showEnd();
+    lastNow = performance.now(); needDraw = true;
+  }, 30);
+}
+function backToMenu(){
+  saveNow(); G = null; LV = null; anims = [];
+  $('game').classList.add('hidden'); $('menu').classList.remove('hidden');
+  renderSaves();
+}
+$('backBtn').addEventListener('click', backToMenu);
+
+/* =====================================================================
+   HUD
+   ===================================================================== */
+function updateHud(){
+  if (!G) return;
+  let h = '';
+  for (let i = 0; i < G.heartsMax; i++) h += i < G.hearts ? '❤️' : '🤍';
+  $('hearts').textContent = h;
+  $('count').textContent = `${fmt(G.remaining)} / ${fmt(G.n)} · ${fmtTime(G.timeMs)}`;
+  $('prog').firstElementChild.style.width = (100 * (G.n - G.remaining) / G.n) + '%';
+}
+let toastT = 0;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 1800); }
+
+function showEnd(){
+  const won = G.status === 'gagnée';
+  $('obox').innerHTML = won
+    ? `<h2>🎉 Bravo !</h2><p>${fmt(G.n)} flèches sorties en ${fmtTime(G.timeMs)}<br>${G.errors} erreur${G.errors>1?'s':''} · ${G.hints} indice${G.hints>1?'s':''}</p>
+       <div class="row"><button class="btn" id="oNew">Nouvelle partie</button><button class="btn alt" style="background:#eef0f7;color:#2b3150" id="oMenu">Menu</button></div>`
+    : `<h2>💔 Plus de cœurs</h2><p>Il restait ${fmt(G.remaining)} flèche${G.remaining>1?'s':''} sur ${fmt(G.n)}.</p>
+       <div class="row"><button class="btn" id="oRetry">Recommencer ce niveau</button><button class="btn alt" style="background:#eef0f7;color:#2b3150" id="oMenu">Menu</button></div>`;
+  $('over').classList.remove('hidden');
+  const m = $('oMenu'); if (m) m.onclick = backToMenu;
+  const nw = $('oNew'); if (nw) nw.onclick = () => { backToMenu(); };
+  const rt = $('oRetry'); if (rt) rt.onclick = () => { const s = {cfg: G.cfg, seed: G.seed, theme: G.theme}; saveNow(); startGame(s); };
+}
+
+/* =====================================================================
+   LOGIQUE DU JEU
+   ===================================================================== */
+function rayInfo(a){
+  // Renvoie {free, steps (cases devant jusqu'au bord), block (distance au 1er obstacle), blockId}
+  const N = LV.N, o = LV.occ[a.f];
+  const h = a.cells[a.cells.length - 1];
+  let r = (h / N) | 0, c = h - r * N, k = 0;
+  for (;;) {
+    r += DR[a.dir]; c += DC[a.dir]; k++;
+    if (r < 0 || r >= N || c < 0 || c >= N) return {free: true, steps: k - 1};
+    const id = o[r * N + c];
+    if (id !== -1) return {free: false, steps: k - 1, block: k, blockId: id};
+  }
+}
+function tapArrow(id){
+  if (!G || G.status !== 'en cours' || animating.has(id) || G.removed[id]) return;
+  const a = LV.arrows[id];
+  const info = rayInfo(a);
+  const m = a.cells.length - 1;
+  if (hintId === id) hintId = -1;
+  if (info.free) {
+    G.removed[id] = 1; G.remaining--;
+    for (const q of a.cells) LV.occ[a.f][q] = -1;
+    const toEdge = info.steps + 0.5;
+    const D = toEdge + m + 1.6;
+    anims.push({id, kind: 'exit', t0: performance.now(), dur: Math.max(260, Math.min(950, D * 26)), D, toEdge});
+    animating.add(id); faceDirty[a.f] = true;
+    if (G.remaining === 0) G.status = 'gagnée';
+  } else {
+    const bmax = Math.max(0.3, info.block - 0.55);
+    anims.push({id, kind: 'bump', t0: performance.now(), dur: 260 + bmax * 40, bmax});
+    animating.add(id); faceDirty[a.f] = true;
+    flashId = info.blockId; flashUntil = performance.now() + 700;
+    G.hearts--; G.errors++;
+    if (navigator.vibrate) navigator.vibrate(90);
+    if (G.hearts <= 0) G.status = 'perdue';
+  }
+  updateHud(); saveSoon(); needDraw = true;
+}
+
+function freeArrows(){
+  const out = [];
+  for (const a of LV.arrows) if (!G.removed[a.id] && !animating.has(a.id) && rayInfo(a).free) out.push(a.id);
+  return out;
+}
+function doHint(){
+  if (!G || G.status !== 'en cours') return;
+  const free = freeArrows();
+  if (!free.length) return;
+  // Préférence : face la plus tournée vers nous, puis flèche la plus proche du centre de l'écran
+  const nz = FACES.map(F => apply(view.R, F.n)[2]);
+  let best = -1, bestScore = -Infinity;
+  for (const id of free) {
+    const a = LV.arrows[id];
+    let score = nz[a.f] * 1000;
+    if (nz[a.f] > 0.05) {
+      const p = cellToScreen(a.f, a.cells[a.cells.length - 1]);
+      score -= Math.hypot(p[0] - W/2, p[1] - H/2) / 10;
+    }
+    if (score > bestScore) { bestScore = score; best = id; }
+  }
+  hintId = best; hintUntil = performance.now() + 4000;
+  G.hints++; updateHud(); saveSoon();
+  const a = LV.arrows[best];
+  if (nz[a.f] < 0.35) rotateFaceToFront(a.f, () => ensureOnScreen(best));
+  else ensureOnScreen(best);
+  needDraw = true;
+}
+function ensureOnScreen(id){
+  const a = LV.arrows[id];
+  const p = cellToScreen(a.f, a.cells[a.cells.length - 1]);
+  const m = 90;
+  if (p[0] < m || p[0] > W - m || p[1] < m + 60 || p[1] > H - m) {
+    view.panX += W/2 - p[0]; view.panY += H/2 - p[1]; needDraw = true;
+  }
+}
+function rotateFaceToFront(f, done){
+  const n = apply(view.R, FACES[f].n);
+  const t = [0, 0, 1];
+  let ax = [n[1]*t[2]-n[2]*t[1], n[2]*t[0]-n[0]*t[2], n[0]*t[1]-n[1]*t[0]];
+  const len = Math.hypot(...ax);
+  const ang = Math.acos(Math.max(-1, Math.min(1, n[2])));
+  if (len < 1e-6) { if (ang < 0.01) { done && done(); return; } ax = [0, 1, 0]; } else ax = ax.map(x => x/len);
+  rotAnim = {ax, total: ang, done: 0, t0: performance.now(), dur: 650, cb: done};
+}
+
+/* =====================================================================
+   RENDU
+   ===================================================================== */
+function resize(){
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  needDraw = true;
+}
+window.addEventListener('resize', resize);
+
+function baseScale(){ return Math.min(W, H) * 0.29; }
+function faceAffine(f){
+  const F = FACES[f], N = LV.N, s = baseScale() * view.zoom;
+  const cx = W/2 + view.panX, cy = H/2 + view.panY;
+  const o = apply(view.R, F.O), u = apply(view.R, F.U), v = apply(view.R, F.V);
+  return [s*u[0]/N, -s*u[1]/N, s*v[0]/N, -s*v[1]/N, cx + s*o[0], cy - s*o[1]];
+}
+function cellToScreen(f, q){
+  const N = LV.N, r = (q / N) | 0, c = q - r * N, A = faceAffine(f);
+  const u = c + 0.5, v = r + 0.5;
+  return [A[0]*u + A[2]*v + A[4], A[1]*u + A[3]*v + A[5]];
+}
+function shade(hex, k){
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return `rgb(${Math.round(r*k)},${Math.round(g*k)},${Math.round(b*k)})`;
+}
+function buildFacePaths(f){
+  const N = LV.N, lines = new Path2D(), heads = new Path2D();
+  for (const id of LV.faceArrows[f]) {
+    if (G.removed[id] || animating.has(id)) continue;
+    const a = LV.arrows[id];
+    addArrowPath(lines, heads, a, 0);
+  }
+  facePaths[f] = {lines, heads};
+  faceDirty[f] = false;
+}
+// Ajoute la flèche (décalée de t cases le long de son trajet) aux chemins
+function addArrowPath(lines, heads, a, t){
+  const N = LV.N, cells = a.cells, m = cells.length - 1;
+  const dx = DC[a.dir], dy = DR[a.dir];
+  const P = s => {
+    if (s <= m) {
+      const i = Math.floor(s), fr = s - i;
+      const q0 = cells[i], q1 = cells[Math.min(m, i + 1)];
+      const x0 = q0 % N + 0.5, y0 = ((q0 / N) | 0) + 0.5, x1 = q1 % N + 0.5, y1 = ((q1 / N) | 0) + 0.5;
+      return [x0 + (x1 - x0) * fr, y0 + (y1 - y0) * fr];
+    }
+    const qh = cells[m];
+    return [qh % N + 0.5 + dx * (s - m), ((qh / N) | 0) + 0.5 + dy * (s - m)];
+  };
+  const s0 = t, s1 = t + m;
+  let p = P(s0);
+  lines.moveTo(p[0], p[1]);
+  for (let k = Math.floor(s0) + 1; k < s1; k++) { p = P(k); lines.lineTo(p[0], p[1]); }
+  const e = P(s1);
+  lines.lineTo(e[0] + dx * 0.15, e[1] + dy * 0.15);
+  const tipX = e[0] + dx * 0.46, tipY = e[1] + dy * 0.46;
+  const bx = e[0] + dx * 0.08, by = e[1] + dy * 0.08, w = 0.23;
+  heads.moveTo(tipX, tipY);
+  heads.lineTo(bx - dy * w, by + dx * w);
+  heads.lineTo(bx + dy * w, by - dx * w);
+  heads.closePath();
+}
+
+function draw(now){
+  needDraw = false;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const th = THEMES[G ? G.theme : prefs.theme] || THEMES.creme;
+  const grd = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.max(W, H) * 0.75);
+  grd.addColorStop(0, th.bg1); grd.addColorStop(1, th.bg2);
+  ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+  if (!G || !LV) return;
+
+  const N = LV.N, s = baseScale() * view.zoom, ppc = 2 * s / N;
+  const lw = Math.min(0.32, Math.max(0.13, 1.1 / ppc));
+  const vis = [];
+  for (let f = 0; f < 6; f++) { const nz = apply(view.R, FACES[f].n)[2]; if (nz > 0.002) vis.push([f, nz]); }
+  vis.sort((a, b) => a[1] - b[1]);
+  const light = [0.35, 0.55, 0.75];
+
+  for (const [f, nz] of vis) {
+    const A = faceAffine(f);
+    ctx.setTransform(dpr*A[0], dpr*A[1], dpr*A[2], dpr*A[3], dpr*A[4], dpr*A[5]);
+    const n = apply(view.R, FACES[f].n);
+    const lum = 0.8 + 0.2 * Math.max(0, n[0]*light[0] + n[1]*light[1] + n[2]*light[2]);
+    ctx.fillStyle = shade(th.face, lum); ctx.fillRect(0, 0, N, N);
+    ctx.strokeStyle = th.edge; ctx.lineWidth = 1.5 / ppc; ctx.strokeRect(0, 0, N, N);
+    if (faceDirty[f] || !facePaths[f]) buildFacePaths(f);
+    ctx.lineWidth = lw; ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+    ctx.strokeStyle = th.line; ctx.fillStyle = th.line;
+    ctx.stroke(facePaths[f].lines); ctx.fill(facePaths[f].heads);
+  }
+  const visSet = new Set(vis.map(v => v[0]));
+
+  // Indice (pulsation) et flèche cognée (rouge)
+  const special = (id, color, alpha) => {
+    if (id < 0 || G.removed[id] || animating.has(id)) return;
+    const a = LV.arrows[id]; if (!visSet.has(a.f)) return;
+    const A = faceAffine(a.f);
+    ctx.setTransform(dpr*A[0], dpr*A[1], dpr*A[2], dpr*A[3], dpr*A[4], dpr*A[5]);
+    const L = new Path2D(), Hd = new Path2D(); addArrowPath(L, Hd, a, 0);
+    ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.fillStyle = color;
+    ctx.lineWidth = lw * 1.9; ctx.stroke(L); ctx.fill(Hd); ctx.globalAlpha = 1;
+  };
+  if (hintId >= 0) { if (now < hintUntil) special(hintId, '#2fbf71', 0.6 + 0.4 * Math.sin(now / 140)); else hintId = -1; }
+  if (flashId >= 0) { if (now < flashUntil) special(flashId, th.accent, 1); else flashId = -1; }
+
+  // Flèches en mouvement
+  for (const an of anims) {
+    const a = LV.arrows[an.id]; if (!visSet.has(a.f)) continue;
+    const p = Math.min(1, (now - an.t0) / an.dur);
+    let t, alpha = 1;
+    if (an.kind === 'exit') {
+      t = an.D * Math.pow(p, 1.5);
+      if (t > an.toEdge) alpha = Math.max(0, 1 - (t - an.toEdge) / (an.D - an.toEdge));
+    } else {
+      t = an.bmax * (p < 0.5 ? Math.sin(p * Math.PI) : Math.sin(p * Math.PI));
+    }
+    const A = faceAffine(a.f);
+    ctx.setTransform(dpr*A[0], dpr*A[1], dpr*A[2], dpr*A[3], dpr*A[4], dpr*A[5]);
+    const L = new Path2D(), Hd = new Path2D(); addArrowPath(L, Hd, a, t);
+    ctx.globalAlpha = alpha;
+    const col = an.kind === 'bump' ? th.accent : th.line;
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
+    ctx.stroke(L); ctx.fill(Hd); ctx.globalAlpha = 1;
+  }
+}
+
+/* ---------- Boucle ---------- */
+let lastNow = performance.now(), hudTick = 0;
+function frame(now){
+  const dt = Math.min(1000, now - lastNow); lastNow = now;
+  if (G && !$('game').classList.contains('hidden')) {
+    if (G.status === 'en cours' && !document.hidden) {
+      G.timeMs += dt; hudTick += dt;
+      if (hudTick > 1000) { hudTick = 0; updateHud(); }
+    }
+    if (rotAnim) {
+      const p = Math.min(1, (now - rotAnim.t0) / rotAnim.dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      const target = rotAnim.total * e, delta = target - rotAnim.done;
+      rotAnim.done = target;
+      view.R = orthonormalize(mul(rotMat(rotAnim.ax[0], rotAnim.ax[1], rotAnim.ax[2], delta), view.R));
+      if (p >= 1) { const cb = rotAnim.cb; rotAnim = null; cb && cb(); saveSoon(); }
+      needDraw = true;
+    }
+    if (anims.length) {
+      const keep = [];
+      for (const an of anims) {
+        if (now - an.t0 >= an.dur) { animating.delete(an.id); faceDirty[LV.arrows[an.id].f] = true; }
+        else keep.push(an);
+      }
+      const ended = anims.length && !keep.length;
+      anims = keep; needDraw = true;
+      if (ended && G.status !== 'en cours' && $('over').classList.contains('hidden')) { saveNow(); showEnd(); }
+    }
+    if (hintId >= 0 || flashId >= 0) needDraw = true;
+    if (needDraw) draw(now);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* =====================================================================
+   TOUCHER : tourner, zoomer, toucher une flèche
+   ===================================================================== */
+const pointers = new Map();
+let gesture = null;
+function zoomAt(ratio, mx, my){
+  const N = LV ? LV.N : 10;
+  const maxZ = Math.max(4, N / 5);
+  const z = Math.max(0.5, Math.min(maxZ, view.zoom * ratio));
+  ratio = z / view.zoom; view.zoom = z;
+  const cx = W/2 + view.panX, cy = H/2 + view.panY;
+  view.panX = mx - (mx - cx) * ratio - W/2;
+  view.panY = my - (my - cy) * ratio - H/2;
+  needDraw = true; saveSoon();
+}
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (pointers.size === 1) gesture = {type: 'one', sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, t: performance.now()};
+  else if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()];
+    gesture = {type: 'two', d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x)/2, my: (a.y + b.y)/2};
+  }
+});
+cv.addEventListener('pointermove', e => {
+  if (!pointers.has(e.pointerId) || !gesture) return;
+  pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (gesture.type === 'one' && pointers.size === 1) {
+    const dx = e.clientX - gesture.lx, dy = e.clientY - gesture.ly;
+    if (!gesture.moved && Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy) > 9) gesture.moved = true;
+    if (gesture.moved) {
+      const k = 0.0075 / Math.sqrt(view.zoom);
+      view.R = orthonormalize(mul(rotMat(0,1,0, dx*k), mul(rotMat(1,0,0, dy*k), view.R)));
+      rotAnim = null; needDraw = true;
+    }
+    gesture.lx = e.clientX; gesture.ly = e.clientY;
+  } else if (gesture.type === 'two' && pointers.size === 2) {
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x)/2, my = (a.y + b.y)/2;
+    view.panX += mx - gesture.mx; view.panY += my - gesture.my;
+    if (gesture.d > 10) zoomAt(d / gesture.d, mx, my);
+    gesture.d = d; gesture.mx = mx; gesture.my = my; needDraw = true;
+  }
+});
+function endPointer(e){
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (gesture && gesture.type === 'one' && !gesture.moved && e.type === 'pointerup' && performance.now() - gesture.t < 600) handleTap(e.clientX, e.clientY);
+  if (gesture && gesture.type === 'one' && gesture.moved) saveSoon();
+  if (pointers.size === 0) gesture = null;
+  else if (pointers.size === 1) { const p = [...pointers.values()][0]; gesture = {type: 'one', sx: p.x, sy: p.y, lx: p.x, ly: p.y, moved: true, t: 0}; }
+}
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
+cv.addEventListener('wheel', e => { e.preventDefault(); if (LV) zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY); }, {passive: false});
+
+function handleTap(x, y){
+  if (!LV || !G) return;
+  const r = cv.getBoundingClientRect(); x -= r.left; y -= r.top;
+  const N = LV.N;
+  let best = null;
+  for (let f = 0; f < 6; f++) {
+    const nz = apply(view.R, FACES[f].n)[2]; if (nz <= 0.002) continue;
+    const A = faceAffine(f);
+    const det = A[0]*A[3] - A[1]*A[2]; if (Math.abs(det) < 1e-9) continue;
+    const X = x - A[4], Y = y - A[5];
+    const u = (A[3]*X - A[2]*Y) / det, v = (-A[1]*X + A[0]*Y) / det;
+    if (u < -0.6 || v < -0.6 || u > N + 0.6 || v > N + 0.6) continue;
+    // case touchée, sinon voisine la plus proche (tolérance pour les petites flèches)
+    const c0 = Math.floor(u), r0 = Math.floor(v);
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      const rr = r0 + dr, cc = c0 + dc;
+      if (rr < 0 || rr >= N || cc < 0 || cc >= N) continue;
+      const id = LV.occ[f][rr * N + cc]; if (id < 0 || animating.has(id)) continue;
+      const dist = Math.hypot(u - (cc + 0.5), v - (rr + 0.5));
+      const tol = Math.max(0.75, 14 / (2 * baseScale() * view.zoom / N));
+      if (dist < tol && (!best || dist < best.dist)) best = {id, dist};
+    }
+  }
+  if (best) tapArrow(best.id);
+}
+
+$('hint').addEventListener('click', doHint);
+$('zIn').addEventListener('click', () => zoomAt(1.4, W/2, H/2));
+$('zOut').addEventListener('click', () => zoomAt(1/1.4, W/2, H/2));
+$('recenter').addEventListener('click', () => { view = {R: defaultRot(), zoom: 1, panX: 0, panY: 0}; rotAnim = null; needDraw = true; saveSoon(); });
+
+/* ---------- Sauvegarde quand on quitte ---------- */
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+window.addEventListener('pagehide', saveNow);
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* ---------- Accès pour tests ---------- */
+window.__cellScreen = (f, q) => { if (apply(view.R, FACES[f].n)[2] < 0.15) return null; const p = cellToScreen(f, q); return (p[0] > 5 && p[0] < W - 5 && p[1] > 130 && p[1] < H - 5) ? p : null; };
+window.__jeu = {generateLevel, lenStats, heartsFor, get G(){return G;}, get LV(){return LV;}, tapArrow, rayInfo, freeArrows};
+
+renderMenu();
+</script>
+</body>
+</html>
