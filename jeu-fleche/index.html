@@ -60,6 +60,11 @@ input[type=range]{width:100%;height:36px;accent-color:#ff7a45}
 .dist .db{height:12px;border-radius:6px;background:#ffffff14;overflow:hidden}
 .dist .db i{display:block;height:100%;background:linear-gradient(90deg,#ff9a6a,#ff7a45)}
 .dist .val{text-align:right;color:#fff;font-variant-numeric:tabular-nums}
+.gtitle{margin-top:12px;color:#a9b2cc;font-size:14px}
+.gauges{display:grid;grid-template-columns:auto 1fr 52px;gap:10px 12px;align-items:center;margin-top:8px;font-size:15px}
+.gauges .lab{color:#c8cfe2}.gauges .lab small{color:#7f88a6}
+.gauges .val{text-align:right;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.gauges input{width:100%;accent-color:#ff7a45;height:32px}
 .pv-busy{opacity:.45}
 h3{margin:16px 0 8px;font-size:17px}
 .rules{color:#c8cfe2;line-height:1.5;font-size:15px;margin:0;padding-left:18px}
@@ -71,7 +76,7 @@ h3{margin:16px 0 8px;font-size:17px}
 #hud>*{pointer-events:auto}
 .hb{width:52px;height:52px;border-radius:50%;background:#ffffffd9;color:#2b3150;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px #0003}
 #mid{flex:1;text-align:center;pointer-events:none!important}
-#hearts{font-size:24px;letter-spacing:2px;line-height:1}
+#hearts{font-size:20px;font-weight:700;letter-spacing:1px;line-height:1.2;color:#2b3150;background:#ffffffcc;padding:4px 12px;border-radius:14px;display:inline-block}
 #count{font-weight:700;font-size:16px;margin-top:4px;padding:3px 10px;border-radius:10px;background:#ffffffcc;color:#2b3150;display:inline-block}
 #hint{height:52px;border-radius:26px;padding:0 18px;background:#5a6cf0;color:#fff;font-weight:700;font-size:17px;box-shadow:0 2px 8px #0003}
 #prog{position:absolute;left:12px;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);height:4px;border-radius:2px;background:#0000001f;overflow:hidden;pointer-events:none}
@@ -127,6 +132,8 @@ h3{margin:16px 0 8px;font-size:17px}
 
    <h3>Longueur des flèches</h3>
    <div class="chips" id="profiles"></div>
+   <div class="gtitle">Jauges — glisse pour choisir la part de chaque longueur</div>
+   <div class="gauges" id="gauges"></div>
 
    <div class="preview" id="preview"></div>
 
@@ -204,7 +211,7 @@ h3{margin:16px 0 8px;font-size:17px}
    ===================================================================== */
 const STORE_KEY = 'jeuFleche.parties.v1';
 const PREF_KEY  = 'jeuFleche.prefs.v3';
-const PREF_DEFAULT = {mode:'n', n:100, side:16, profile:'equilibre', theme:'creme', lives:'standard'};
+const PREF_DEFAULT = {mode:'n', n:100, side:16, profile:'equilibre', theme:'creme', lives:'standard', w:[12,34,34,15,5]};
 const GEN_VERSION = 5;
 const MIN_N = 6, MAX_N = 10000;
 
@@ -217,9 +224,9 @@ function heartsFor(n){
 
 /* ---------- Thèmes ---------- */
 const THEMES = {
-  creme: {label:'Crème', bg1:'#efd9a4', bg2:'#e2c27c', face:'#fbf3dc', line:'#1b1b1b', edge:'#8a7a55', accent:'#e0452f', hud:'#2b3150'},
-  bleu:  {label:'Bleu',  bg1:'#e8eef7', bg2:'#c9d5e8', face:'#f5f8fc', line:'#1f4fa0', edge:'#8ea2c4', accent:'#ff6a2a', hud:'#2b3150'},
-  neon:  {label:'Néon',  bg1:'#0d1630', bg2:'#050913', face:'#0e1a2e', line:'#43b4ff', edge:'#2a5e8c', accent:'#ff4d3a', hud:'#2b3150'},
+  creme: {label:'Crème', bg1:'#efd9a4', bg2:'#e2c27c', face:'#fbf3dc', line:'#1b1b1b', edge:'#6e6244', accent:'#e0452f', hud:'#2b3150'},
+  bleu:  {label:'Bleu',  bg1:'#e8eef7', bg2:'#c9d5e8', face:'#f5f8fc', line:'#1f4fa0', edge:'#72829d', accent:'#ff6a2a', hud:'#2b3150'},
+  neon:  {label:'Néon',  bg1:'#0d1630', bg2:'#050913', face:'#0e1a2e', line:'#43b4ff', edge:'#224b70', accent:'#ff4d3a', hud:'#2b3150'},
 };
 
 /* ---------- Hasard reproductible ---------- */
@@ -245,6 +252,22 @@ const PROFILES = {
   sinueuses: {label:'Longues et sinueuses', w:[0.04, 0.10, 0.26, 0.34, 0.26], max:90, cap:110, turn:0.68, keep:0.6, avg:19},
   courtes:   {label:'Plutôt courtes',       w:[0.45, 0.35, 0.15, 0.05, 0],    max:20, cap:24,  turn:0.5,  keep:0.2, avg:6},
 };
+// Profil « Personnalisé » : construit à partir des jauges (poids par catégorie)
+const LEN_MID = [3, 7, 14.5, 27, 42], LEN_MAX = [4, 9, 19, 34, 90];
+function profOf(cfg){
+  if (cfg.profile === 'perso' && Array.isArray(cfg.w)) {
+    const t = cfg.w.reduce((x, y) => x + Math.max(0, y), 0);
+    if (t > 0) {
+      const w = cfg.w.map(x => Math.max(0, x) / t);
+      let top = 0; w.forEach((x, i) => { if (x > 0) top = i; });
+      const max = LEN_MAX[top];
+      const avg = Math.max(4, 0.8 * w.reduce((a, x, i) => a + x * LEN_MID[i], 0));
+      return {label: 'Personnalisé', w, max, cap: max + Math.max(4, Math.round(max * 0.2)),
+        turn: 0.5 + 0.2 * (w[3] + w[4]), keep: 0.2 + 0.4 * (w[2] + w[3] + w[4]), avg};
+    }
+  }
+  return PROFILES[cfg.profile] || PROFILES.equilibre;
+}
 function sampleLen(prof, rnd){
   let x = rnd(), acc = 0;
   for (let i = 0; i < LEN_CATS.length; i++) {
@@ -277,7 +300,7 @@ const pCross = N => Math.min(0.6, 0.012 * N);
 const isMulti = (a, NN) => { const f = (a.cells[0] / NN) | 0; for (const g of a.cells) if (((g / NN) | 0) !== f) return true; return false; };
 function generateLevel(cfg, seed){
   const rnd = mulberry32((seed ^ 0x2545F491) >>> 0);
-  const prof = PROFILES[cfg.profile] || PROFILES.equilibre;
+  const prof = profOf(cfg);
 
   // Nombre de flèches visé pour une grille donnée : la longueur moyenne voulue décide
   const fitCount = N => Math.max(MIN_N, Math.round(6 * N * N * 0.93 / prof.avg));
@@ -729,11 +752,13 @@ const newSeed = () => ((Date.now() & 0x7fffffff) ^ Math.floor(Math.random() * 0x
 let previewSeed = newSeed();
 let preview = null;          // {key, level}
 let previewTimer = 0;
-const currentCfg = () => prefs.mode === 'size'
-  ? {mode: 'size', side: prefs.side, profile: prefs.profile}
-  : {mode: 'n', n: prefs.n, profile: prefs.profile};
-const cfgKey = (cfg, seed) => JSON.stringify([cfg.mode, cfg.mode === 'size' ? cfg.side : cfg.n, cfg.profile, seed]);
-const cfgLabel = cfg => (PROFILES[cfg.profile] || PROFILES.equilibre).label;
+const currentCfg = () => {
+  const c = prefs.mode === 'size' ? {mode: 'size', side: prefs.side, profile: prefs.profile} : {mode: 'n', n: prefs.n, profile: prefs.profile};
+  if (prefs.profile === 'perso') c.w = prefs.w.slice();
+  return c;
+};
+const cfgKey = (cfg, seed) => JSON.stringify([cfg.mode, cfg.mode === 'size' ? cfg.side : cfg.n, cfg.profile, cfg.w || 0, seed]);
+const cfgLabel = cfg => profOf(cfg).label + (cfg.profile === 'perso' && cfg.w ? ' (' + cfg.w.join('/') + ')' : '');
 
 function setMode(m){
   prefs.mode = m; savePrefs();
@@ -760,8 +785,28 @@ function setSide(v){
   savePrefs(); schedulePreview();
 }
 function setProfile(p){
-  prefs.profile = p; savePrefs();
+  prefs.profile = p;
+  if (PROFILES[p]) prefs.w = PROFILES[p].w.map(x => Math.round(x * 100));
+  savePrefs();
   document.querySelectorAll('#profiles .chip').forEach(c => c.classList.toggle('on', c.dataset.p === p));
+  renderGauges(); schedulePreview();
+}
+/* Jauges : une par catégorie de longueur (0 à 100) */
+function renderGauges(){
+  const t = prefs.w.reduce((a, b) => a + b, 0) || 1;
+  $('gauges').innerHTML = LEN_CATS.map((c, i) => `
+    <span class="lab">${c.label} <small>${c.sub}</small></span>
+    <input type="range" min="0" max="100" step="1" value="${prefs.w[i]}" data-g="${i}">
+    <span class="val">${Math.round(100 * prefs.w[i] / t)} %</span>`).join('');
+}
+function onGauge(e){
+  const i = e.target.dataset.g; if (i === undefined) return;
+  prefs.w[+i] = +e.target.value;
+  if (prefs.w.every(x => x === 0)) { prefs.w[+i] = 1; }
+  prefs.profile = 'perso'; savePrefs();
+  document.querySelectorAll('#profiles .chip').forEach(c => c.classList.toggle('on', c.dataset.p === 'perso'));
+  const t = prefs.w.reduce((a, b) => a + b, 0) || 1;
+  document.querySelectorAll('#gauges .val').forEach((v, k) => v.textContent = Math.round(100 * prefs.w[k] / t) + ' %');
   schedulePreview();
 }
 
@@ -792,7 +837,9 @@ function computePreview(){
 function renderMenu(){
   $('presets').innerHTML = PRESETS.map(n => `<button class="chip" data-n="${n}">${fmt(n)}</button>`).join('');
   $('sizePresets').innerHTML = SIZE_PRESETS.map(([v, l]) => `<button class="chip" data-s="${v}">${l} · ${v}×${v}</button>`).join('');
-  $('profiles').innerHTML = Object.entries(PROFILES).map(([k, p]) => `<button class="chip" data-p="${k}">${p.label}</button>`).join('');
+  $('profiles').innerHTML = Object.entries(PROFILES).map(([k, p]) => `<button class="chip" data-p="${k}">${p.label}</button>`).join('') + '<button class="chip" data-p="perso">🎚️ Personnalisé</button>';
+  if (!Array.isArray(prefs.w) || prefs.w.length !== 5) prefs.w = PROFILES.equilibre.w.map(x => Math.round(x * 100));
+  $('gauges').addEventListener('input', onGauge);
   $('themes').innerHTML = Object.entries(THEMES).map(([k,t]) => `<button class="chip ${prefs.theme===k?'on':''}" data-t="${k}">${t.label}</button>`).join('');
   document.querySelectorAll('#livesChips .chip').forEach(c => c.classList.toggle('on', c.dataset.l === prefs.lives));
   setN(prefs.n); setSide(prefs.side); setProfile(prefs.profile); setMode(prefs.mode);
@@ -936,8 +983,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && G)
 function updateHud(){
   if (!G) return;
   let h = '';
-  if (G.unlimited) h = '♾️ ' + (G.errors ? G.errors + ' erreur' + (G.errors > 1 ? 's' : '') : '');
-  else for (let i = 0; i < G.heartsMax; i++) h += i < G.hearts ? '❤️' : '🤍';
+  if (G.unlimited) h = `♾️ Vies illimitées · ${G.errors} perdue${G.errors > 1 ? 's' : ''}`;
+  else { for (let i = 0; i < G.heartsMax; i++) h += i < G.hearts ? '❤️' : '🤍'; h += `  ${G.hearts} / ${G.heartsMax}`; }
   $('hearts').textContent = h;
   $('count').textContent = `${fmt(G.remaining)} / ${fmt(G.n)} · ${fmtTime(G.timeMs)}`;
   $('prog').firstElementChild.style.width = (100 * (G.n - G.remaining) / G.n) + '%';
