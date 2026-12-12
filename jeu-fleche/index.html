@@ -118,7 +118,7 @@ h3{margin:16px 0 8px;font-size:17px}
      <div class="big-n" id="sideShow">16 × 16</div>
      <span class="unit">cases par face</span>
     </div>
-    <input type="range" id="sideSlider" min="3" max="120" step="1">
+    <input type="range" id="sideSlider" min="3" max="200" step="1">
     <div class="chips" id="sizePresets"></div>
    </div>
 
@@ -180,9 +180,9 @@ h3{margin:16px 0 8px;font-size:17px}
    Jeu de flèches — cube 3D, 6 à 10 000 flèches, hors ligne
    ===================================================================== */
 const STORE_KEY = 'jeuFleche.parties.v1';
-const PREF_KEY  = 'jeuFleche.prefs.v1';
-const PREF_DEFAULT = {mode:'n', n:100, side:16, profile:'melange', theme:'creme'};
-const GEN_VERSION = 3;
+const PREF_KEY  = 'jeuFleche.prefs.v2';
+const PREF_DEFAULT = {mode:'n', n:100, side:16, profile:'sinueuses', theme:'creme'};
+const GEN_VERSION = 4;
 const MIN_N = 6, MAX_N = 10000;
 
 /* ---------- Cœurs selon le nombre de flèches ---------- */
@@ -210,16 +210,17 @@ const DR = [-1, 0, 1, 0], DC = [0, 1, 0, -1];
    LONGUEURS DES FLÈCHES — proportions tirées des exemples
    ===================================================================== */
 const LEN_CATS = [
-  {a:2,  b:3,   label:'Très courtes', sub:'2–3'},
-  {a:4,  b:6,   label:'Courtes',      sub:'4–6'},
-  {a:7,  b:12,  label:'Moyennes',     sub:'7–12'},
-  {a:13, b:20,  label:'Longues',      sub:'13–20'},
-  {a:21, b:999, label:'Très longues', sub:'21 +'},
+  {a:2,  b:4,   label:'Très courtes', sub:'2–4'},
+  {a:5,  b:9,   label:'Courtes',      sub:'5–9'},
+  {a:10, b:19,  label:'Moyennes',     sub:'10–19'},
+  {a:20, b:34,  label:'Longues',      sub:'20–34'},
+  {a:35, b:9999,label:'Très longues', sub:'35 +'},
 ];
+// turn = probabilité de tourner à chaque pas (chemins sinueux)
 const PROFILES = {
-  melange: {label:'Mélange (comme les exemples)', w:[0.20, 0.20, 0.27, 0.18, 0.15], max:34, cap:40},
-  courtes: {label:'Plutôt courtes',               w:[0.45, 0.35, 0.15, 0.05, 0],    max:16, cap:18},
-  longues: {label:'Plutôt longues',               w:[0.03, 0.07, 0.27, 0.31, 0.32], max:44, cap:52},
+  sinueuses: {label:'Longues et sinueuses', w:[0.04, 0.10, 0.26, 0.34, 0.26], max:90, cap:110, turn:0.68, keep:0.6, avg:19},
+  melange:   {label:'Mélange',              w:[0.20, 0.25, 0.27, 0.18, 0.10], max:50, cap:60,  turn:0.55, keep:0.4, avg:12},
+  courtes:   {label:'Plutôt courtes',       w:[0.45, 0.35, 0.15, 0.05, 0],    max:20, cap:24,  turn:0.5,  keep:0.2, avg:6},
 };
 function sampleLen(prof, rnd){
   let x = rnd(), acc = 0;
@@ -241,62 +242,106 @@ function lenStats(level){
 /* =====================================================================
    GÉNÉRATION — toujours soluble
    cfg = {mode:'n', n, profile}  ou  {mode:'size', side, profile}
+   Le cube est UNE seule surface : une flèche peut passer d'une face à l'autre
+   par les arêtes. Sa pointe sort par le bord de la face où elle se trouve.
    ===================================================================== */
-const MAX_SIDE = 120;
+const MAX_SIDE = 200;
 function generateLevel(cfg, seed){
   const rnd = mulberry32((seed ^ 0x2545F491) >>> 0);
-  const prof = PROFILES[cfg.profile] || PROFILES.melange;
+  const prof = PROFILES[cfg.profile] || PROFILES.sinueuses;
+
+  // Nombre de flèches visé pour une grille donnée : la longueur moyenne voulue décide
+  const fitCount = N => Math.max(MIN_N, Math.round(6 * N * N * 0.93 / prof.avg));
 
   if (cfg.mode === 'size') {
     const N = Math.max(3, Math.min(MAX_SIDE, Math.round(cfg.side)));
-    const st = [];
-    for (let f = 0; f < 6; f++) st.push(genFace(N, rnd, prof));
-    const total = st.reduce((s, x) => s + x.alive, 0);
-    if (total > MAX_N) for (const x of st) trimFace(x, Math.floor(x.alive * MAX_N / total), rnd, prof);
-    return buildLevel(N, st.map(x => x.arrows.filter(a => !a.dead)));
+    const st = genCube(N, rnd, prof);
+    refine(st, Math.min(MAX_N, fitCount(N)), rnd, prof);
+    return buildLevel(st);
   }
 
   const n = Math.max(MIN_N, Math.min(MAX_N, Math.round(cfg.n)));
-  const per = [];
-  for (let f = 0; f < 6; f++) per.push(Math.floor(n / 6) + (f < n % 6 ? 1 : 0));
-  const kmax = Math.max(...per);
-  // étalonnage : une face d'essai pour connaître le nombre de flèches par case
-  let N = Math.max(3, Math.round(Math.sqrt(kmax * 7)));
-  const probe = genFace(N, rnd, prof);
-  if (probe.alive > 0) N = Math.max(3, Math.round(N * Math.sqrt(kmax / probe.alive)));
+  let N = Math.max(3, Math.ceil(Math.sqrt(n * prof.avg / (6 * 0.93))));
   for (;;) {
-    const st = [];
-    let ok = true;
-    for (let f = 0; f < 6; f++) {
-      const x = genFace(N, rnd, prof);
-      if (x.alive < per[f]) { ok = false; break; }
-      trimFace(x, per[f], rnd, prof);
-      st.push(x);
-    }
-    if (ok) return buildLevel(N, st.map(x => x.arrows.filter(a => !a.dead)));
+    const st = genCube(N, rnd, prof);
+    if (st.alive >= n) { refine(st, n, rnd, prof); return buildLevel(st); }
     N++;
   }
 }
 
-/* Construction d'une face — toujours soluble, pointes partout, directions variées.
+/* Garder k flèches longues sans laisser de trous : on retire les plus courtes,
+   on allonge les voisines, on remplit les trous restants, et on recommence. */
+function refine(st, k, rnd, prof){
+  trimCube(st, k, rnd, prof);
+  for (let round = 0; round < 3; round++) {
+    placeArrows(st, rnd, prof, 2);
+    extendTails(st, rnd, () => prof.cap);
+    trimCube(st, k, rnd, prof);
+  }
+}
+
+/* Voisinage sur toute la surface : nbC[g*4+d] = case voisine dans la
+   direction d (même de l'autre côté d'une arête), nbD = direction d'arrivée
+   sur la nouvelle face. Les cases sont numérotées g = face*N*N + ligne*N + col. */
+const TOPO = new Map();
+function unit3(f, d){
+  const F = FACES[f], v = (d === 0 || d === 2) ? F.V : F.U, k = (d === 0 || d === 3) ? -0.5 : 0.5;
+  return [v[0]*k, v[1]*k, v[2]*k];
+}
+function center3(N, g){
+  const NN = N * N, f = (g / NN) | 0, q = g - f * NN, r = (q / N) | 0, c = q - r * N, F = FACES[f];
+  const u = (c + 0.5) / N, v = (r + 0.5) / N;
+  return [F.O[0] + F.U[0]*u + F.V[0]*v, F.O[1] + F.U[1]*u + F.V[1]*v, F.O[2] + F.U[2]*u + F.V[2]*v];
+}
+function topology(N){
+  if (TOPO.has(N)) return TOPO.get(N);
+  const NN = N * N, T = 6 * NN;
+  const nbC = new Int32Array(T * 4), nbD = new Int8Array(T * 4);
+  const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  for (let f = 0; f < 6; f++) for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const g = f * NN + r * N + c;
+    for (let d = 0; d < 4; d++) {
+      const nr = r + DR[d], nc = c + DC[d];
+      if (nr >= 0 && nr < N && nc >= 0 && nc < N) { nbC[g*4+d] = f * NN + nr * N + nc; nbD[g*4+d] = d; continue; }
+      const P = center3(N, g), D = unit3(f, d), n = FACES[f].n;
+      const Q = [P[0] + D[0]/N - n[0]/N, P[1] + D[1]/N - n[1]/N, P[2] + D[2]/N - n[2]/N];
+      let f2 = 0; for (let k = 0; k < 6; k++) if (dot(FACES[k].n, D) > 0.9) f2 = k;
+      const F2 = FACES[f2], rel = [Q[0]-F2.O[0], Q[1]-F2.O[1], Q[2]-F2.O[2]];
+      const c2 = Math.min(N - 1, Math.max(0, Math.floor(dot(rel, F2.U) / 4 * N + 1e-6)));
+      const r2 = Math.min(N - 1, Math.max(0, Math.floor(dot(rel, F2.V) / 4 * N + 1e-6)));
+      const nd = [-n[0], -n[1], -n[2]];
+      let d2 = 0, best = -9; for (let k = 0; k < 4; k++) { const v = dot(unit3(f2, k), nd); if (v > best) { best = v; d2 = k; } }
+      nbC[g*4+d] = f2 * NN + r2 * N + c2; nbD[g*4+d] = d2;
+    }
+  }
+  const t = {N, NN, T, nbC, nbD,
+    // voisine sur la MÊME face (pour le rayon devant la pointe), -1 au bord
+    inFace(g, d){ const f = (g / NN) | 0, q = g - f * NN, r = (q / N) | 0, c = q - r * N, nr = r + DR[d], nc = c + DC[d];
+      return (nr < 0 || nr >= N || nc < 0 || nc >= N) ? -1 : f * NN + nr * N + nc; },
+    // direction (sur la face de b) du pas a → b
+    dirTo(a, b){ for (let d = 0; d < 4; d++) if (nbC[a*4+d] === b) return nbD[a*4+d]; return -1; },
+    // direction (sur la face de a) du pas a → b
+    dirFrom(a, b){ for (let d = 0; d < 4; d++) if (nbC[a*4+d] === b) return d; return -1; },
+  };
+  TOPO.set(N, t);
+  return t;
+}
+
+/* Construction — toujours soluble, pointes partout, directions variées.
    Chaque flèche reçoit un RANG DE SORTIE (nombre réel, plus petit = sort plus tôt).
    Règle : tout ce qui est dans le rayon d'une flèche (devant sa pointe jusqu'au
-   bord) doit sortir AVANT elle. On tient à jour, pour chaque case, minRay = le
-   plus petit rang des flèches dont le rayon traverse la case.
-   Une nouvelle flèche est acceptée si on peut lui trouver un rang
+   bord de sa face) doit sortir AVANT elle. minRay[case] = plus petit rang des
+   flèches dont le rayon traverse la case. Une nouvelle flèche est acceptée si
        M < rang < min(minRay de ses cases)
-   où M = plus grand rang des flèches présentes dans son rayon.
-   On peut donc poser les flèches dans n'importe quel ordre, n'importe où. */
-function genFace(N, rnd, prof){
-  const NN = N * N;
-  const occ = new Int32Array(NN).fill(-1);
-  const minRay = new Float64Array(NN).fill(Infinity);
-  const nb = (q, d) => { const r = (q / N) | 0, c = q - r * N, nr = r + DR[d], nc = c + DC[d];
-    return (nr < 0 || nr >= N || nc < 0 || nc >= N) ? -1 : nr * N + nc; };
-  const st = {N, occ, minRay, nb, arrows: [], alive: 0};
-  placeArrows(st, rnd, prof, 0);          // 1re passe : difficile, peu de pointes au bord
+   où M = plus grand rang des flèches présentes dans son rayon. */
+function genCube(N, rnd, prof){
+  const topo = topology(N);
+  const occ = new Int32Array(topo.T).fill(-1);
+  const minRay = new Float64Array(topo.T).fill(Infinity);
+  const st = {N, topo, occ, minRay, arrows: [], alive: 0};
+  placeArrows(st, rnd, prof, 0);          // 1re passe : longues, difficiles, peu de pointes au bord
   extendTails(st, rnd, a => a.target);
-  placeArrows(st, rnd, prof, 1);          // 2e passe : boucher les trous
+  placeArrows(st, rnd, prof, 1);          // passes suivantes : boucher les trous
   extendTails(st, rnd, () => prof.cap);
   placeArrows(st, rnd, prof, 2);
   extendTails(st, rnd, () => prof.cap);
@@ -304,49 +349,52 @@ function genFace(N, rnd, prof){
 }
 
 function placeArrows(st, rnd, prof, pass){
-  const {N, occ, minRay, nb, arrows} = st;
-  const NN = N * N;
+  const {topo, occ, minRay, arrows} = st;
+  const {T, nbC, nbD} = topo;
   const cells = [];
-  for (let q = 0; q < NN; q++) if (occ[q] === -1) cells.push(q);
+  for (let g = 0; g < T; g++) if (occ[g] === -1) cells.push(g);
   shuffle(cells, rnd);
-  const inRay = new Int32Array(NN); let stamp = 0;
+  const inRay = new Int32Array(T); let stamp = 0;
   const cd = [], cM = [], cW = [];
   for (const h of cells) {
     if (occ[h] !== -1) continue;
     cd.length = 0; cM.length = 0; cW.length = 0;
     let wsum = 0;
     for (let d = 0; d < 4; d++) {
-      const back = nb(h, (d + 2) % 4);
-      if (back < 0 || occ[back] !== -1) continue;
-      let M = -Infinity, len = 0, blk = 0, q = nb(h, d);
-      while (q >= 0) { len++; const o = occ[q]; if (o !== -1) { blk++; if (arrows[o].ord > M) M = arrows[o].ord; } q = nb(q, d); }
+      const back = nbC[h*4 + (d + 2) % 4];
+      if (occ[back] !== -1) continue;
+      let M = -Infinity, len = 0, blk = 0, q = topo.inFace(h, d);
+      while (q >= 0) { len++; const o = occ[q]; if (o !== -1) { blk++; if (arrows[o].ord > M) M = arrows[o].ord; } q = topo.inFace(q, d); }
       if (!(minRay[h] > M && minRay[back] > M)) continue;
-      // pointe collée au bord : rare ; rayon qui croise d'autres flèches : favorisé
       let w = len === 0 ? 0.03 : len === 1 ? 0.2 : len === 2 ? 0.6 : 1;
-      if (pass === 0) w *= 1 + Math.min(blk, 10) * 0.8;
+      if (pass === 0) w *= 1 + Math.min(blk, 10) * 0.8;   // rayon qui croise d'autres flèches : plus de dépendances
       cd.push(d); cM.push(M); cW.push(w); wsum += w;
     }
     if (!cd.length) continue;
     let x = rnd() * wsum, k = 0;
     while (k < cd.length - 1 && (x -= cW[k]) > 0) k++;
     const d = cd[k], M = cM[k];
-    // 1re passe : on laisse de côté la plupart des pointes au bord (une queue voisine comblera)
-    if (pass === 0 && nb(h, d) < 0 && rnd() < 0.85) continue;
+    if (pass === 0 && topo.inFace(h, d) < 0 && rnd() < 0.85) continue;
     stamp++;
-    let q = nb(h, d);
-    while (q >= 0) { inRay[q] = stamp; q = nb(q, d); }
-    const ok = c => c >= 0 && occ[c] === -1 && inRay[c] !== stamp && minRay[c] > M;
-    const back = nb(h, (d + 2) % 4);
-    // 1re passe : on vise plus long, car l'espace se fragmente ensuite
-    const target = pass === 0 ? Math.min(prof.max, Math.round(sampleLen(prof, rnd) * 1.6)) : sampleLen(prof, rnd);
+    let q = topo.inFace(h, d);
+    while (q >= 0) { inRay[q] = stamp; q = topo.inFace(q, d); }
+    const ok = c => occ[c] === -1 && inRay[c] !== stamp && minRay[c] > M;
+    const back = nbC[h*4 + (d + 2) % 4];
+    if (inRay[back] === stamp) continue;
+    const target = pass === 0 ? Math.min(prof.max, Math.round(sampleLen(prof, rnd) * 1.5)) : sampleLen(prof, rnd);
     const body = [h, back]; inRay[h] = stamp; inRay[back] = stamp;
-    let cur = back, bd = (d + 2) % 4;
+    let cur = back, bd = nbD[h*4 + (d + 2) % 4];
     while (body.length < target) {
-      const cands = rnd() < 0.5 ? [bd, (bd + 1) % 4, (bd + 3) % 4] : (rnd() < 0.5 ? [(bd + 1) % 4, (bd + 3) % 4, bd] : [(bd + 3) % 4, (bd + 1) % 4, bd]);
+      const turn = rnd() < prof.turn;
+      const l = (bd + 3) % 4, r = (bd + 1) % 4;
+      const cands = turn ? (rnd() < 0.5 ? [l, r, bd] : [r, l, bd]) : (rnd() < 0.5 ? [bd, l, r] : [bd, r, l]);
       let moved = false;
-      for (const y of cands) { const nq = nb(cur, y); if (!ok(nq)) continue; body.push(nq); inRay[nq] = stamp; cur = nq; bd = y; moved = true; break; }
+      for (const y of cands) { const nq = nbC[cur*4 + y]; if (!ok(nq)) continue; body.push(nq); inRay[nq] = stamp; bd = nbD[cur*4 + y]; cur = nq; moved = true; break; }
       if (!moved) break;
     }
+    // 1re passe : une flèche trop courte est refusée, ses cases serviront à allonger les autres
+    if (pass === 0 && body.length < Math.max(4, Math.round(target * prof.keep))) continue;
+    if (pass === 1 && body.length < 3 && rnd() < 0.7) continue;
     let hi = Infinity;
     for (const c of body) if (minRay[c] < hi) hi = minRay[c];
     let ord;
@@ -357,32 +405,66 @@ function placeArrows(st, rnd, prof, pass){
     const idx = arrows.length;
     body.reverse();                        // queue → pointe
     for (const c of body) occ[c] = idx;
-    q = nb(h, d);
-    while (q >= 0) { if (minRay[q] > ord) minRay[q] = ord; q = nb(q, d); }
+    q = topo.inFace(h, d);
+    while (q >= 0) { if (minRay[q] > ord) minRay[q] = ord; q = topo.inFace(q, d); }
     arrows.push({cells: body, dir: d, target, dead: false, ord});
     st.alive++;
   }
 }
 
-/* Allonge les queues d'une case à la fois. Une case peut être prise par la
-   flèche a seulement si aucune flèche qui sort avant a ne la traverse. */
+/* Allonge les queues d'une case à la fois (même par-dessus une arête). Une case
+   peut être prise par la flèche a seulement si aucune flèche qui sort avant a
+   ne la traverse. */
 function extendTails(st, rnd, capOf){
-  const {N, occ, minRay, nb, arrows} = st;
+  const {topo, occ, minRay, arrows} = st;
+  const {nbC, nbD} = topo;
   const ids = [];
   for (let i = 0; i < arrows.length; i++) if (!arrows[i].dead) ids.push(i);
-  for (let pass = 0; pass < 80; pass++) {
+  for (let pass = 0; pass < 120; pass++) {
     let changed = false;
     shuffle(ids, rnd);
     for (const i of ids) {
       const a = arrows[i];
-      if (a.cells.length >= capOf(a)) continue;
-      const t = a.cells[0], t2 = a.cells[1];
-      const tr = (t / N) | 0, t2r = (t2 / N) | 0;
-      const bd = tr - t2r === -1 ? 0 : (t % N) - (t2 % N) === 1 ? 1 : tr - t2r === 1 ? 2 : 3;
-      const cands = rnd() < 0.5 ? [bd, (bd + 1) % 4, (bd + 3) % 4] : (rnd() < 0.5 ? [(bd + 1) % 4, (bd + 3) % 4, bd] : [(bd + 3) % 4, (bd + 1) % 4, bd]);
+      if (a.dead || a.cells.length >= capOf(a)) continue;
+      const t = a.cells[0];
+      const bd = topo.dirTo(a.cells[1], t);
+      const l = (bd + 3) % 4, r = (bd + 1) % 4;
+      const cands = rnd() < 0.6 ? (rnd() < 0.5 ? [l, r, bd] : [r, l, bd]) : (rnd() < 0.5 ? [bd, l, r] : [bd, r, l]);
       for (const x of cands) {
-        const nq = nb(t, x);
-        if (nq >= 0 && occ[nq] === -1 && minRay[nq] > a.ord) { a.cells.unshift(nq); occ[nq] = i; changed = true; break; }
+        const nq = nbC[t*4 + x];
+        if (occ[nq] === -1 && minRay[nq] > a.ord) { a.cells.unshift(nq); occ[nq] = i; changed = true; break; }
+      }
+    }
+    if (!changed) break;
+  }
+}
+
+/* Allonge les pointes : la nouvelle pointe c doit être libre, hors du rayon des
+   flèches qui sortent avant, et son nouveau rayon ne doit contenir que des
+   flèches qui sortent avant celle-ci (jamais elle-même). */
+function extendHeads(st, rnd, capOf){
+  const {topo, occ, minRay, arrows} = st;
+  const {nbC, nbD} = topo;
+  const ids = [];
+  for (let i = 0; i < arrows.length; i++) if (!arrows[i].dead) ids.push(i);
+  for (let pass = 0; pass < 60; pass++) {
+    let changed = false;
+    shuffle(ids, rnd);
+    for (const i of ids) {
+      const a = arrows[i];
+      if (a.dead || a.cells.length >= capOf(a)) continue;
+      const h = a.cells[a.cells.length - 1], bd = a.dir, l = (bd + 3) % 4, r = (bd + 1) % 4;
+      const cands = rnd() < 0.6 ? (rnd() < 0.5 ? [l, r, bd] : [r, l, bd]) : (rnd() < 0.5 ? [bd, l, r] : [bd, r, l]);
+      for (const x of cands) {
+        const c = nbC[h*4 + x], nd = nbD[h*4 + x];
+        if (occ[c] !== -1 || !(minRay[c] > a.ord)) continue;
+        let q = topo.inFace(c, nd), len = 0, okRay = true;
+        while (q >= 0) { len++; const o = occ[q]; if (o !== -1 && !(arrows[o].ord < a.ord)) { okRay = false; break; } q = topo.inFace(q, nd); }
+        if (!okRay || len < 2) continue;
+        a.cells.push(c); a.dir = nd; occ[c] = i;
+        q = topo.inFace(c, nd);
+        while (q >= 0) { if (minRay[q] > a.ord) minRay[q] = a.ord; q = topo.inFace(q, nd); }
+        changed = true; break;
       }
     }
     if (!changed) break;
@@ -391,36 +473,53 @@ function extendTails(st, rnd, capOf){
 
 /* Retire des flèches au hasard pour arriver exactement à k (retirer ne casse
    jamais la solution), puis rebouche les trous en allongeant les voisines. */
-function trimFace(st, k, rnd, prof){
+function trimCube(st, k, rnd, prof){
   if (st.alive <= k) return;
   const ids = [];
   for (let i = 0; i < st.arrows.length; i++) if (!st.arrows[i].dead) ids.push(i);
-  shuffle(ids, rnd);
+  // on retire d'abord les plus courtes, puis les voisines s'allongent dans l'espace libéré
+  const key = new Map(ids.map(i => [i, st.arrows[i].cells.length + rnd() * 3]));
+  ids.sort((x, y) => key.get(x) - key.get(y));
   for (let j = 0; j < ids.length - k; j++) {
     const a = st.arrows[ids[j]]; a.dead = true;
     for (const c of a.cells) st.occ[c] = -1;
   }
   st.alive = k;
   extendTails(st, rnd, () => prof.cap);
+  extendHeads(st, rnd, () => prof.cap);
+  extendTails(st, rnd, () => prof.cap);
 }
 
-function buildLevel(N, faces){
+/* Niveau prêt à jouer : occupation globale, et pour le dessin, chaque flèche
+   découpée en morceaux (un par face traversée), en coordonnées de face. */
+function buildLevel(st){
+  const N = st.N, topo = st.topo, NN = N * N;
   const arrows = [];
-  const occ = [];
-  const faceArrows = [];
-  for (let f = 0; f < 6; f++) {
-    const o = new Int32Array(N * N).fill(-1);
-    const list = [];
-    for (const a of faces[f]) {
-      const id = arrows.length;
-      const cells = Int32Array.from(a.cells);
-      arrows.push({id, f, cells, dir: a.dir});
-      for (const q of cells) o[q] = id;
-      list.push(id);
+  const occ = new Int32Array(topo.T).fill(-1);
+  const faceArrows = [[], [], [], [], [], []];
+  const loc = g => { const q = g % NN; return [q % N + 0.5, ((q / N) | 0) + 0.5]; };
+  for (const src of st.arrows) {
+    if (src.dead) continue;
+    const id = arrows.length, cells = Int32Array.from(src.cells), m = cells.length - 1;
+    const pieces = [];
+    let cur = {f: (cells[0] / NN) | 0, pts: loc(cells[0])};
+    pieces.push(cur);
+    for (let i = 1; i <= m; i++) {
+      const a = cells[i - 1], b = cells[i], fa = (a / NN) | 0, fb = (b / NN) | 0;
+      if (fa === fb) { const p = loc(b); cur.pts.push(p[0], p[1]); continue; }
+      const d = topo.dirFrom(a, b), d2 = topo.dirTo(a, b);
+      const pa = loc(a), pb = loc(b);
+      cur.pts.push(pa[0] + DC[d] * 0.5, pa[1] + DR[d] * 0.5);
+      cur = {f: fb, pts: [pb[0] - DC[d2] * 0.5, pb[1] - DR[d2] * 0.5, pb[0], pb[1]]};
+      pieces.push(cur);
     }
-    occ.push(o); faceArrows.push(list);
+    const f = (cells[m] / NN) | 0;
+    const faces = [...new Set(pieces.map(p => p.f))];
+    arrows.push({id, f, cells, dir: src.dir, pieces, faces});
+    for (const g of cells) occ[g] = id;
+    for (const ff of faces) faceArrows[ff].push(id);
   }
-  return {N, arrows, occ, faceArrows};
+  return {N, NN, topo, arrows, occ, faceArrows};
 }
 
 /* =====================================================================
@@ -472,6 +571,7 @@ let hintId = -1, hintUntil = 0;
 let flashId = -1, flashUntil = 0;
 let faceDirty = [true,true,true,true,true,true];
 let facePaths = [null,null,null,null,null,null];
+let faceTex = [null,null,null,null,null,null];   // image de chaque face (grands cubes)
 let needDraw = true;
 let saveTimer = 0;
 let prefs = loadPrefs();
@@ -579,7 +679,7 @@ function saveSoon(){ if (!saveTimer) saveTimer = setTimeout(saveNow, 600); }
    MENU
    ===================================================================== */
 const PRESETS = [6, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
-const SIZE_PRESETS = [[4,'Mini'], [8,'Petit'], [16,'Moyen'], [32,'Grand'], [64,'Très grand'], [100,'Géant'], [120,'Maximum']];
+const SIZE_PRESETS = [[4,'Mini'], [8,'Petit'], [16,'Moyen'], [32,'Grand'], [64,'Très grand'], [128,'Géant'], [200,'Maximum']];
 const sliderToN = p => Math.round(MIN_N * Math.pow(MAX_N / MIN_N, p / 1000));
 const nToSlider = n => Math.round(1000 * Math.log(n / MIN_N) / Math.log(MAX_N / MIN_N));
 const fmt = n => n.toLocaleString('fr-CA');
@@ -595,7 +695,7 @@ const currentCfg = () => prefs.mode === 'size'
   ? {mode: 'size', side: prefs.side, profile: prefs.profile}
   : {mode: 'n', n: prefs.n, profile: prefs.profile};
 const cfgKey = (cfg, seed) => JSON.stringify([cfg.mode, cfg.mode === 'size' ? cfg.side : cfg.n, cfg.profile, seed]);
-const cfgLabel = cfg => (PROFILES[cfg.profile] || PROFILES.melange).label;
+const cfgLabel = cfg => (PROFILES[cfg.profile] || PROFILES.sinueuses).label;
 
 function setMode(m){
   prefs.mode = m; savePrefs();
@@ -745,12 +845,12 @@ function startGame(src, resume, readyLevel){
         timeMs: src.timeMs, status: src.status, created: src.created});
       G.removed = b64ToBits(src.removed, total);
       let rem = total;
-      for (let i = 0; i < total; i++) if (G.removed[i]) { rem--; for (const q of LV.arrows[i].cells) LV.occ[LV.arrows[i].f][q] = -1; }
+      for (let i = 0; i < total; i++) if (G.removed[i]) { rem--; for (const g of LV.arrows[i].cells) LV.occ[g] = -1; }
       G.remaining = rem;
       if (src.view && src.view.R && src.view.R.length === 9) view = {R: orthonormalize(src.view.R), zoom: src.view.zoom || 1, panX: src.view.panX || 0, panY: src.view.panY || 0};
     }
     anims = []; animating.clear(); rotAnim = null; hintId = -1; flashId = -1;
-    faceDirty = [true,true,true,true,true,true];
+    faceDirty = [true,true,true,true,true,true]; faceTex = [null,null,null,null,null,null];
     $('menu').classList.add('hidden'); $('game').classList.remove('hidden'); $('over').classList.add('hidden');
     $('busy').classList.add('hidden');
     resize(); updateHud(); saveNow();
@@ -814,16 +914,17 @@ function showEnd(){
    ===================================================================== */
 function rayInfo(a){
   // Renvoie {free, steps (cases devant jusqu'au bord), block (distance au 1er obstacle), blockId}
-  const N = LV.N, o = LV.occ[a.f];
-  const h = a.cells[a.cells.length - 1];
-  let r = (h / N) | 0, c = h - r * N, k = 0;
+  const topo = LV.topo;
+  let q = a.cells[a.cells.length - 1], k = 0;
   for (;;) {
-    r += DR[a.dir]; c += DC[a.dir]; k++;
-    if (r < 0 || r >= N || c < 0 || c >= N) return {free: true, steps: k - 1};
-    const id = o[r * N + c];
+    q = topo.inFace(q, a.dir); k++;
+    if (q < 0) return {free: true, steps: k - 1};
+    const id = LV.occ[q];
     if (id !== -1) return {free: false, steps: k - 1, block: k, blockId: id};
   }
 }
+const headLocal = a => a.cells[a.cells.length - 1] - a.f * LV.NN;
+const markDirty = a => { for (const f of a.faces) faceDirty[f] = true; };
 function tapArrow(id){
   if (!G || G.status !== 'en cours' || animating.has(id) || G.removed[id]) return;
   const a = LV.arrows[id];
@@ -832,16 +933,16 @@ function tapArrow(id){
   if (hintId === id) hintId = -1;
   if (info.free) {
     G.removed[id] = 1; G.remaining--;
-    for (const q of a.cells) LV.occ[a.f][q] = -1;
+    for (const g of a.cells) LV.occ[g] = -1;
     const toEdge = info.steps + 0.5;
     const D = toEdge + m + 1.6;
     anims.push({id, kind: 'exit', t0: performance.now(), dur: Math.max(260, Math.min(950, D * 26)), D, toEdge});
-    animating.add(id); faceDirty[a.f] = true;
+    animating.add(id); markDirty(a);
     if (G.remaining === 0) G.status = 'gagnée';
   } else {
     const bmax = Math.max(0.3, info.block - 0.55);
     anims.push({id, kind: 'bump', t0: performance.now(), dur: 260 + bmax * 40, bmax});
-    animating.add(id); faceDirty[a.f] = true;
+    animating.add(id); markDirty(a);
     flashId = info.blockId; flashUntil = performance.now() + 700;
     G.hearts--; G.errors++;
     if (navigator.vibrate) navigator.vibrate(90);
@@ -866,7 +967,7 @@ function doHint(){
     const a = LV.arrows[id];
     let score = nz[a.f] * 1000;
     if (nz[a.f] > 0.05) {
-      const p = cellToScreen(a.f, a.cells[a.cells.length - 1]);
+      const p = cellToScreen(a.f, headLocal(a));
       score -= Math.hypot(p[0] - W/2, p[1] - midY()) / 10;
     }
     if (score > bestScore) { bestScore = score; best = id; }
@@ -880,7 +981,7 @@ function doHint(){
 }
 function ensureOnScreen(id){
   const a = LV.arrows[id];
-  const p = cellToScreen(a.f, a.cells[a.cells.length - 1]);
+  const p = cellToScreen(a.f, headLocal(a));
   const m = 90;
   if (p[0] < m || p[0] > W - m || p[1] < m + 60 || p[1] > H - m) {
     view.panX += W/2 - p[0]; view.panY += midY() - p[1]; needDraw = true;
@@ -927,43 +1028,49 @@ function shade(hex, k){
   return `rgb(${Math.round(r*k)},${Math.round(g*k)},${Math.round(b*k)})`;
 }
 function buildFacePaths(f){
-  const N = LV.N, lines = new Path2D(), heads = new Path2D();
+  const lines = new Path2D(), heads = new Path2D();
   for (const id of LV.faceArrows[f]) {
     if (G.removed[id] || animating.has(id)) continue;
-    const a = LV.arrows[id];
-    addArrowPath(lines, heads, a, 0);
+    addArrowFace(lines, heads, LV.arrows[id], f);
   }
   facePaths[f] = {lines, heads};
   faceDirty[f] = false;
 }
-// Ajoute la flèche (décalée de t cases le long de son trajet) aux chemins
-function addArrowPath(lines, heads, a, t){
-  const N = LV.N, cells = a.cells, m = cells.length - 1;
-  const dx = DC[a.dir], dy = DR[a.dir];
-  const P = s => {
-    if (s <= m) {
-      const i = Math.floor(s), fr = s - i;
-      const q0 = cells[i], q1 = cells[Math.min(m, i + 1)];
-      const x0 = q0 % N + 0.5, y0 = ((q0 / N) | 0) + 0.5, x1 = q1 % N + 0.5, y1 = ((q1 / N) | 0) + 0.5;
-      return [x0 + (x1 - x0) * fr, y0 + (y1 - y0) * fr];
+// Ajoute aux chemins les morceaux de la flèche situés sur la face f (coordonnées de face)
+function addArrowFace(lines, heads, a, f){
+  const last = a.pieces.length - 1;
+  for (let i = 0; i <= last; i++) {
+    const pc = a.pieces[i]; if (pc.f !== f) continue;
+    const P = pc.pts;
+    lines.moveTo(P[0], P[1]);
+    for (let j = 2; j < P.length; j += 2) lines.lineTo(P[j], P[j + 1]);
+    if (i === last) {
+      const dx = DC[a.dir], dy = DR[a.dir], ex = P[P.length - 2], ey = P[P.length - 1];
+      lines.lineTo(ex + dx * 0.12, ey + dy * 0.12);
+      const bx = ex + dx * 0.04, by = ey + dy * 0.04, w = 0.3;
+      heads.moveTo(ex + dx * 0.5, ey + dy * 0.5);
+      heads.lineTo(bx - dy * w, by + dx * w);
+      heads.lineTo(bx + dy * w, by - dx * w);
+      heads.closePath();
     }
-    const qh = cells[m];
-    return [qh % N + 0.5 + dx * (s - m), ((qh / N) | 0) + 0.5 + dy * (s - m)];
-  };
-  const s0 = t, s1 = t + m;
-  let p = P(s0);
-  lines.moveTo(p[0], p[1]);
-  for (let k = Math.floor(s0) + 1; k < s1; k++) { p = P(k); lines.lineTo(p[0], p[1]); }
-  const e = P(s1);
-  lines.lineTo(e[0] + dx * 0.12, e[1] + dy * 0.12);
-  const tipX = e[0] + dx * 0.5, tipY = e[1] + dy * 0.5;
-  const bx = e[0] + dx * 0.04, by = e[1] + dy * 0.04, w = 0.3;
-  heads.moveTo(tipX, tipY);
-  heads.lineTo(bx - dy * w, by + dx * w);
-  heads.lineTo(bx + dy * w, by - dx * w);
-  heads.closePath();
+  }
 }
-
+// Point 3D de la flèche à l'abscisse s (en cases, 0 = queue, m = pointe, > m = au-delà)
+function arrowPoint3(a, s){
+  const N = LV.N, NN = LV.NN, cells = a.cells, m = cells.length - 1, cs = 2 / N;
+  if (s >= m) {
+    const h = center3(N, cells[m]), D = unit3(a.f, a.dir), k = (s - m) * cs;
+    return [h[0] + D[0]*k, h[1] + D[1]*k, h[2] + D[2]*k, a.f];
+  }
+  const i = Math.max(0, Math.floor(s)), fr = s - i;
+  const g0 = cells[i], g1 = cells[i + 1], f0 = (g0 / NN) | 0, f1 = (g1 / NN) | 0;
+  const p0 = center3(N, g0), p1 = center3(N, g1);
+  const lerp = (A, B, t, f) => [A[0] + (B[0]-A[0])*t, A[1] + (B[1]-A[1])*t, A[2] + (B[2]-A[2])*t, f];
+  if (f0 === f1) return lerp(p0, p1, fr, f0);
+  const D = unit3(f0, LV.topo.dirFrom(g0, g1));
+  const E = [p0[0] + D[0]/N, p0[1] + D[1]/N, p0[2] + D[2]/N];
+  return fr < 0.5 ? lerp(p0, E, fr * 2, f0) : lerp(E, p1, (fr - 0.5) * 2, f1);
+}
 function draw(now){
   needDraw = false;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -987,29 +1094,57 @@ function draw(now){
     const lum = 0.8 + 0.2 * Math.max(0, n[0]*light[0] + n[1]*light[1] + n[2]*light[2]);
     ctx.fillStyle = shade(th.face, lum); ctx.fillRect(0, 0, N, N);
     ctx.strokeStyle = th.edge; ctx.lineWidth = 1.5 / ppc; ctx.strokeRect(0, 0, N, N);
-    if (faceDirty[f] || !facePaths[f]) buildFacePaths(f);
+    const rebuilt = faceDirty[f] || !facePaths[f];
+    if (rebuilt) buildFacePaths(f);
+    // Grand cube : la face est dessinée une fois dans une image, puis l'image
+    // est seulement déformée pendant la rotation (bien plus rapide).
+    const want = Math.max(2, Math.min(24, ppc * dpr));
+    if (N > 50 && N * want <= 2048) {
+      let t = faceTex[f];
+      if (!t || rebuilt || t.lw !== lw && Math.abs(t.lw - lw) > 0.02 || want > t.scale * 1.25 || want < t.scale / 2) {
+        const scale = Math.min(2048 / N, want * 1.15);
+        const c = (t && t.canvas) || document.createElement('canvas');
+        c.width = c.height = Math.ceil(N * scale);
+        const g = c.getContext('2d');
+        g.setTransform(scale, 0, 0, scale, 0, 0);
+        g.lineWidth = lw; g.lineCap = 'butt'; g.lineJoin = 'miter';
+        g.strokeStyle = th.line; g.fillStyle = th.line;
+        g.stroke(facePaths[f].lines); g.fill(facePaths[f].heads);
+        t = faceTex[f] = {canvas: c, scale, lw};
+      }
+      ctx.setTransform(dpr*A[0]/t.scale, dpr*A[1]/t.scale, dpr*A[2]/t.scale, dpr*A[3]/t.scale, dpr*A[4], dpr*A[5]);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(t.canvas, 0, 0);
+      continue;
+    }
     ctx.lineWidth = lw; ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
     ctx.strokeStyle = th.line; ctx.fillStyle = th.line;
     ctx.stroke(facePaths[f].lines); ctx.fill(facePaths[f].heads);
   }
   const visSet = new Set(vis.map(v => v[0]));
 
-  // Indice (pulsation) et flèche cognée (rouge)
+  // Indice (pulsation) et flèche cognée (rouge) : tous ses morceaux visibles
   const special = (id, color, alpha) => {
     if (id < 0 || G.removed[id] || animating.has(id)) return;
-    const a = LV.arrows[id]; if (!visSet.has(a.f)) return;
-    const A = faceAffine(a.f);
-    ctx.setTransform(dpr*A[0], dpr*A[1], dpr*A[2], dpr*A[3], dpr*A[4], dpr*A[5]);
-    const L = new Path2D(), Hd = new Path2D(); addArrowPath(L, Hd, a, 0);
+    const a = LV.arrows[id];
     ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.fillStyle = color;
-    ctx.lineWidth = lw * 1.9; ctx.stroke(L); ctx.fill(Hd); ctx.globalAlpha = 1;
+    for (const f of a.faces) {
+      if (!visSet.has(f)) continue;
+      const A = faceAffine(f);
+      ctx.setTransform(dpr*A[0], dpr*A[1], dpr*A[2], dpr*A[3], dpr*A[4], dpr*A[5]);
+      const L = new Path2D(), Hd = new Path2D(); addArrowFace(L, Hd, a, f);
+      ctx.lineWidth = lw * 1.9; ctx.stroke(L); ctx.fill(Hd);
+    }
+    ctx.globalAlpha = 1;
   };
   if (hintId >= 0) { if (now < hintUntil) special(hintId, '#2fbf71', 0.6 + 0.4 * Math.sin(now / 140)); else hintId = -1; }
   if (flashId >= 0) { if (now < flashUntil) special(flashId, th.accent, 1); else flashId = -1; }
 
-  // Flèches en mouvement
+  // Flèches en mouvement : tracées en 3D (elles peuvent passer d'une face à l'autre)
+  const sc = baseScale() * view.zoom, cx0 = W/2 + view.panX, cy0 = midY() + view.panY;
+  const proj = p => { const q = apply(view.R, p); return [cx0 + sc*q[0], cy0 - sc*q[1]]; };
   for (const an of anims) {
-    const a = LV.arrows[an.id]; if (!visSet.has(a.f)) continue;
+    const a = LV.arrows[an.id];
     const p = Math.min(1, (now - an.t0) / an.dur);
     let t, alpha = 1;
     if (an.kind === 'exit') {
@@ -1018,12 +1153,34 @@ function draw(now){
     } else {
       t = an.bmax * (p < 0.5 ? Math.sin(p * Math.PI) : Math.sin(p * Math.PI));
     }
-    const A = faceAffine(a.f);
-    ctx.setTransform(dpr*A[0], dpr*A[1], dpr*A[2], dpr*A[3], dpr*A[4], dpr*A[5]);
-    const L = new Path2D(), Hd = new Path2D(); addArrowPath(L, Hd, a, t);
+    const m = a.cells.length - 1, s0 = t, s1 = t + m;
+    const ss = [s0];
+    for (let k = Math.floor(s0 * 2) + 1; k / 2 < s1; k++) ss.push(k / 2);
+    ss.push(s1);
+    const L = new Path2D();
+    let prev = arrowPoint3(a, ss[0]), pen = false;
+    for (let i = 1; i < ss.length; i++) {
+      const cur = arrowPoint3(a, ss[i]);
+      const fMid = arrowPoint3(a, (ss[i - 1] + ss[i]) / 2)[3];
+      if (visSet.has(fMid)) {
+        if (!pen) { const p = proj(prev); L.moveTo(p[0], p[1]); pen = true; }
+        const p = proj(cur); L.lineTo(p[0], p[1]);
+      } else pen = false;
+      prev = cur;
+    }
+    const Hd = new Path2D();
+    if (visSet.has(a.f)) {
+      const e = arrowPoint3(a, s1), D = unit3(a.f, a.dir), n = FACES[a.f].n, cs = 2 / LV.N;
+      const S = [n[1]*D[2]-n[2]*D[1], n[2]*D[0]-n[0]*D[2], n[0]*D[1]-n[1]*D[0]];
+      const at = (k, w) => proj([e[0] + D[0]*k*cs + S[0]*w*cs, e[1] + D[1]*k*cs + S[1]*w*cs, e[2] + D[2]*k*cs + S[2]*w*cs]);
+      const l1 = at(0.12, 0); if (pen) L.lineTo(l1[0], l1[1]);
+      const tip = at(0.5, 0), b1 = at(0.04, 0.3), b2 = at(0.04, -0.3);
+      Hd.moveTo(tip[0], tip[1]); Hd.lineTo(b1[0], b1[1]); Hd.lineTo(b2[0], b2[1]); Hd.closePath();
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = alpha;
     const col = an.kind === 'bump' ? th.accent : th.line;
-    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw * ppc;
     ctx.stroke(L); ctx.fill(Hd); ctx.globalAlpha = 1;
   }
 }
@@ -1049,7 +1206,7 @@ function frame(now){
     if (anims.length) {
       const keep = [];
       for (const an of anims) {
-        if (now - an.t0 >= an.dur) { animating.delete(an.id); faceDirty[LV.arrows[an.id].f] = true; }
+        if (now - an.t0 >= an.dur) { animating.delete(an.id); markDirty(LV.arrows[an.id]); }
         else keep.push(an);
       }
       const ended = anims.length && !keep.length;
@@ -1136,7 +1293,7 @@ function handleTap(x, y){
     for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
       const rr = r0 + dr, cc = c0 + dc;
       if (rr < 0 || rr >= N || cc < 0 || cc >= N) continue;
-      const id = LV.occ[f][rr * N + cc]; if (id < 0 || animating.has(id)) continue;
+      const id = LV.occ[f * N * N + rr * N + cc]; if (id < 0 || animating.has(id)) continue;
       const dist = Math.hypot(u - (cc + 0.5), v - (rr + 0.5));
       const tol = Math.max(0.75, 14 / (2 * baseScale() * view.zoom / N));
       if (dist < tol && (!best || dist < best.dist)) best = {id, dist};
@@ -1156,7 +1313,7 @@ window.addEventListener('pagehide', saveNow);
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 /* ---------- Accès pour tests ---------- */
-window.__cellScreen = (f, q) => { if (apply(view.R, FACES[f].n)[2] < 0.15) return null; const p = cellToScreen(f, q); return (p[0] > 5 && p[0] < W - 5 && p[1] > 130 && p[1] < H - 5) ? p : null; };
+window.__cellScreen = (f, g) => { if (apply(view.R, FACES[f].n)[2] < 0.15) return null; const p = cellToScreen(f, g - f * LV.NN); return (p[0] > 5 && p[0] < W - 5 && p[1] > 130 && p[1] < H - 5) ? p : null; };
 window.__jeu = {generateLevel, lenStats, heartsFor, get G(){return G;}, get LV(){return LV;}, tapArrow, rayInfo, freeArrows};
 
 renderMenu();
