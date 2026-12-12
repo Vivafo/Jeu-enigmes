@@ -714,6 +714,9 @@ let flashId = -1, flashUntil = 0;
 let faceDirty = [true,true,true,true,true,true];
 let facePaths = [null,null,null,null,null,null];
 let faceTex = [null,null,null,null,null,null];   // image de chaque face (grands cubes)
+// Taille des images de faces : plus petite sur tablette/téléphone pour ménager la mémoire
+const TEX_MAX = (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 1280 : 2048;
+let texVer = 0;   // change quand toutes les images doivent être refaites
 let needDraw = true;
 let saveTimer = 0;
 let prefs = loadPrefs();
@@ -1149,7 +1152,8 @@ function tapArrow(id){
     if (navigator.vibrate) navigator.vibrate(90);
     if (!G.unlimited && G.hearts <= 0) G.status = 'perdue';
   }
-  updateHud(); saveSoon(); needDraw = true; helpDirty = true;
+  updateHud(); needDraw = true; helpDirty = true;
+  if (info.free) saveNow(); else saveSoon();   // une flèche sortie est enregistrée tout de suite
 }
 
 let helpDirty = true, helpSet = null;
@@ -1317,16 +1321,18 @@ function draw(now){
     // Grand cube : la face est dessinée une fois dans une image, puis l'image
     // est seulement déformée pendant la rotation (bien plus rapide).
     const want = Math.max(2, Math.min(24, ppc * dpr));
-    if (N > 50 && N * want <= 2048) {
+    if (N > 50 && N * want <= TEX_MAX) {
       let t = faceTex[f];
-      if (!t || rebuilt || t.lw !== lw && Math.abs(t.lw - lw) > 0.02 || want > t.scale * 1.25 || want < t.scale / 2) {
-        const scale = Math.min(2048 / N, want * 1.15);
-        const c = (t && t.canvas) || document.createElement('canvas');
+      // image perdue par la tablette (manque de mémoire) : on la redessine
+      const lost = t && t.g && typeof t.g.isContextLost === 'function' && t.g.isContextLost();
+      if (!t || lost || rebuilt || t.ver !== texVer || t.lw !== lw && Math.abs(t.lw - lw) > 0.02 || want > t.scale * 1.25 || want < t.scale / 2) {
+        const scale = Math.min(TEX_MAX / N, want * 1.15);
+        const c = (t && !lost && t.canvas) || document.createElement('canvas');
         c.width = c.height = Math.ceil(N * scale);
         const g = c.getContext('2d');
         g.setTransform(scale, 0, 0, scale, 0, 0);
         paintFace(g, f, th, lw);
-        t = faceTex[f] = {canvas: c, scale, lw};
+        t = faceTex[f] = {canvas: c, g, scale, lw, ver: texVer};
       }
       ctx.setTransform(dpr*A[0]/t.scale, dpr*A[1]/t.scale, dpr*A[2]/t.scale, dpr*A[3]/t.scale, dpr*A[4], dpr*A[5]);
       ctx.imageSmoothingEnabled = true;
@@ -1593,7 +1599,12 @@ $('colBtn').addEventListener('click', () => {
 $('recenter').addEventListener('click', () => { view = {R: defaultRot(), zoom: 1, panX: 0, panY: 0}; rotAnim = null; needDraw = true; saveSoon(); });
 
 /* ---------- Sauvegarde quand on quitte ---------- */
-document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) saveNow();
+  else { texVer++; faceDirty = [true,true,true,true,true,true]; needDraw = true; }   // au retour, tout est redessiné à neuf
+});
+// La tablette peut retirer la mémoire du dessin : on redessine tout quand elle la rend
+cv.addEventListener('contextrestored', () => { texVer++; faceDirty = [true,true,true,true,true,true]; needDraw = true; });
 window.addEventListener('pagehide', saveNow);
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
