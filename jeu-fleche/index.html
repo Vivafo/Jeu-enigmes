@@ -180,9 +180,9 @@ h3{margin:16px 0 8px;font-size:17px}
    Jeu de flèches — cube 3D, 6 à 10 000 flèches, hors ligne
    ===================================================================== */
 const STORE_KEY = 'jeuFleche.parties.v1';
-const PREF_KEY  = 'jeuFleche.prefs.v2';
-const PREF_DEFAULT = {mode:'n', n:100, side:16, profile:'sinueuses', theme:'creme'};
-const GEN_VERSION = 4;
+const PREF_KEY  = 'jeuFleche.prefs.v3';
+const PREF_DEFAULT = {mode:'n', n:100, side:16, profile:'equilibre', theme:'creme'};
+const GEN_VERSION = 5;
 const MIN_N = 6, MAX_N = 10000;
 
 /* ---------- Cœurs selon le nombre de flèches ---------- */
@@ -218,8 +218,8 @@ const LEN_CATS = [
 ];
 // turn = probabilité de tourner à chaque pas (chemins sinueux)
 const PROFILES = {
+  equilibre: {label:'Équilibré',            w:[0.12, 0.34, 0.34, 0.15, 0.05], max:45, cap:50,  turn:0.6,  keep:0.5, avg:11},
   sinueuses: {label:'Longues et sinueuses', w:[0.04, 0.10, 0.26, 0.34, 0.26], max:90, cap:110, turn:0.68, keep:0.6, avg:19},
-  melange:   {label:'Mélange',              w:[0.20, 0.25, 0.27, 0.18, 0.10], max:50, cap:60,  turn:0.55, keep:0.4, avg:12},
   courtes:   {label:'Plutôt courtes',       w:[0.45, 0.35, 0.15, 0.05, 0],    max:20, cap:24,  turn:0.5,  keep:0.2, avg:6},
 };
 function sampleLen(prof, rnd){
@@ -246,9 +246,15 @@ function lenStats(level){
    par les arêtes. Sa pointe sort par le bord de la face où elle se trouve.
    ===================================================================== */
 const MAX_SIDE = 200;
+// Flèches à cheval sur plusieurs faces : au plus 5 % au final (on vise ~4 %).
+// Sur un grand cube peu de flèches touchent une arête : on en autorise plus au
+// départ, et le tri final retire celles qui dépassent la limite.
+const MAX_MULTI = 0.05, AIM_MULTI = 0.04;
+const pCross = N => Math.min(0.6, 0.012 * N);
+const isMulti = (a, NN) => { const f = (a.cells[0] / NN) | 0; for (const g of a.cells) if (((g / NN) | 0) !== f) return true; return false; };
 function generateLevel(cfg, seed){
   const rnd = mulberry32((seed ^ 0x2545F491) >>> 0);
-  const prof = PROFILES[cfg.profile] || PROFILES.sinueuses;
+  const prof = PROFILES[cfg.profile] || PROFILES.equilibre;
 
   // Nombre de flèches visé pour une grille donnée : la longueur moyenne voulue décide
   const fitCount = N => Math.max(MIN_N, Math.round(6 * N * N * 0.93 / prof.avg));
@@ -264,7 +270,7 @@ function generateLevel(cfg, seed){
   let N = Math.max(3, Math.ceil(Math.sqrt(n * prof.avg / (6 * 0.93))));
   for (;;) {
     const st = genCube(N, rnd, prof);
-    if (st.alive >= n) { refine(st, n, rnd, prof); return buildLevel(st); }
+    if (st.alive >= n) { refine(st, n, rnd, prof); if (st.alive === n) return buildLevel(st); }
     N++;
   }
 }
@@ -378,9 +384,10 @@ function placeArrows(st, rnd, prof, pass){
     stamp++;
     let q = topo.inFace(h, d);
     while (q >= 0) { inRay[q] = stamp; q = topo.inFace(q, d); }
-    const ok = c => occ[c] === -1 && inRay[c] !== stamp && minRay[c] > M;
+    const cross = rnd() < pCross(st.N), fh = (h / topo.NN) | 0;
+    const ok = c => occ[c] === -1 && inRay[c] !== stamp && minRay[c] > M && (cross || ((c / topo.NN) | 0) === fh);
     const back = nbC[h*4 + (d + 2) % 4];
-    if (inRay[back] === stamp) continue;
+    if (inRay[back] === stamp || !ok(back)) continue;
     const target = pass === 0 ? Math.min(prof.max, Math.round(sampleLen(prof, rnd) * 1.5)) : sampleLen(prof, rnd);
     const body = [h, back]; inRay[h] = stamp; inRay[back] = stamp;
     let cur = back, bd = nbD[h*4 + (d + 2) % 4];
@@ -407,7 +414,7 @@ function placeArrows(st, rnd, prof, pass){
     for (const c of body) occ[c] = idx;
     q = topo.inFace(h, d);
     while (q >= 0) { if (minRay[q] > ord) minRay[q] = ord; q = topo.inFace(q, d); }
-    arrows.push({cells: body, dir: d, target, dead: false, ord});
+    arrows.push({cells: body, dir: d, target, dead: false, ord, cross, face: fh});
     st.alive++;
   }
 }
@@ -432,6 +439,7 @@ function extendTails(st, rnd, capOf){
       const cands = rnd() < 0.6 ? (rnd() < 0.5 ? [l, r, bd] : [r, l, bd]) : (rnd() < 0.5 ? [bd, l, r] : [bd, r, l]);
       for (const x of cands) {
         const nq = nbC[t*4 + x];
+        if (!a.cross && ((nq / topo.NN) | 0) !== a.face) continue;
         if (occ[nq] === -1 && minRay[nq] > a.ord) { a.cells.unshift(nq); occ[nq] = i; changed = true; break; }
       }
     }
@@ -457,6 +465,7 @@ function extendHeads(st, rnd, capOf){
       const cands = rnd() < 0.6 ? (rnd() < 0.5 ? [l, r, bd] : [r, l, bd]) : (rnd() < 0.5 ? [bd, l, r] : [bd, r, l]);
       for (const x of cands) {
         const c = nbC[h*4 + x], nd = nbD[h*4 + x];
+        if (!a.cross && ((c / topo.NN) | 0) !== a.face) continue;
         if (occ[c] !== -1 || !(minRay[c] > a.ord)) continue;
         let q = topo.inFace(c, nd), len = 0, okRay = true;
         while (q >= 0) { len++; const o = occ[q]; if (o !== -1 && !(arrows[o].ord < a.ord)) { okRay = false; break; } q = topo.inFace(q, nd); }
@@ -474,17 +483,23 @@ function extendHeads(st, rnd, capOf){
 /* Retire des flèches au hasard pour arriver exactement à k (retirer ne casse
    jamais la solution), puis rebouche les trous en allongeant les voisines. */
 function trimCube(st, k, rnd, prof){
-  if (st.alive <= k) return;
+  const NN = st.topo.NN;
   const ids = [];
   for (let i = 0; i < st.arrows.length; i++) if (!st.arrows[i].dead) ids.push(i);
-  // on retire d'abord les plus courtes, puis les voisines s'allongent dans l'espace libéré
-  const key = new Map(ids.map(i => [i, st.arrows[i].cells.length + rnd() * 3]));
-  ids.sort((x, y) => key.get(x) - key.get(y));
-  for (let j = 0; j < ids.length - k; j++) {
-    const a = st.arrows[ids[j]]; a.dead = true;
-    for (const c of a.cells) st.occ[c] = -1;
-  }
-  st.alive = k;
+  const kill = i => { const a = st.arrows[i]; a.dead = true; st.alive--; for (const c of a.cells) st.occ[c] = -1; };
+  // 1) limite des flèches sur plusieurs faces
+  const target = Math.min(k, ids.length);
+  const multi = shuffle(ids.filter(i => isMulti(st.arrows[i], NN)), rnd);
+  const quota = Math.floor(target * AIM_MULTI + rnd());
+  const dropMulti = new Set(multi.slice(Math.max(0, Math.min(quota, Math.floor(target * MAX_MULTI)))));
+  for (const i of dropMulti) kill(i);
+  // les autres ne peuvent plus franchir d'arête en s'allongeant
+  for (const i of ids) { const a = st.arrows[i]; if (!a.dead) a.cross = isMulti(a, NN); }
+  // 2) on retire d'abord les plus courtes, puis les voisines s'allongent dans l'espace libéré
+  const rest = ids.filter(i => !st.arrows[i].dead);
+  const key = new Map(rest.map(i => [i, st.arrows[i].cells.length + rnd() * 3]));
+  rest.sort((x, y) => key.get(x) - key.get(y));
+  for (let j = 0; j < rest.length - k; j++) kill(rest[j]);
   extendTails(st, rnd, () => prof.cap);
   extendHeads(st, rnd, () => prof.cap);
   extendTails(st, rnd, () => prof.cap);
@@ -695,7 +710,7 @@ const currentCfg = () => prefs.mode === 'size'
   ? {mode: 'size', side: prefs.side, profile: prefs.profile}
   : {mode: 'n', n: prefs.n, profile: prefs.profile};
 const cfgKey = (cfg, seed) => JSON.stringify([cfg.mode, cfg.mode === 'size' ? cfg.side : cfg.n, cfg.profile, seed]);
-const cfgLabel = cfg => (PROFILES[cfg.profile] || PROFILES.sinueuses).label;
+const cfgLabel = cfg => (PROFILES[cfg.profile] || PROFILES.equilibre).label;
 
 function setMode(m){
   prefs.mode = m; savePrefs();
