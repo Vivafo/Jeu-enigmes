@@ -182,7 +182,7 @@ h3{margin:16px 0 8px;font-size:17px}
 const STORE_KEY = 'jeuFleche.parties.v1';
 const PREF_KEY  = 'jeuFleche.prefs.v1';
 const PREF_DEFAULT = {mode:'n', n:100, side:16, profile:'melange', theme:'creme'};
-const GEN_VERSION = 2;
+const GEN_VERSION = 3;
 const MIN_N = 6, MAX_N = 10000;
 
 /* ---------- Cœurs selon le nombre de flèches ---------- */
@@ -278,79 +278,94 @@ function generateLevel(cfg, seed){
   }
 }
 
-/* Construction dans l'ORDRE DE LA SOLUTION, du bord vers le centre.
-   - La flèche n° j sort en j-ième position.
-   - Son rayon (devant la pointe) ne doit contenir que des flèches qui
-     sortent AVANT elle : on « réserve » les cases de son rayon, et les
-     corps des flèches suivantes n'ont pas le droit d'y aller.
-   - En partant du bord, le rayon passe sur des cases déjà prises :
-     presque aucun trou, grille dense, et toujours soluble. */
+/* Construction d'une face — toujours soluble, pointes partout, directions variées.
+   Chaque flèche reçoit un RANG DE SORTIE (nombre réel, plus petit = sort plus tôt).
+   Règle : tout ce qui est dans le rayon d'une flèche (devant sa pointe jusqu'au
+   bord) doit sortir AVANT elle. On tient à jour, pour chaque case, minRay = le
+   plus petit rang des flèches dont le rayon traverse la case.
+   Une nouvelle flèche est acceptée si on peut lui trouver un rang
+       M < rang < min(minRay de ses cases)
+   où M = plus grand rang des flèches présentes dans son rayon.
+   On peut donc poser les flèches dans n'importe quel ordre, n'importe où. */
 function genFace(N, rnd, prof){
-  const NN = N * N, INF = Infinity;
+  const NN = N * N;
   const occ = new Int32Array(NN).fill(-1);
-  const minRay = new Float64Array(NN).fill(INF);   // plus petit rang de sortie des flèches dont le rayon traverse la case
-  const mark = new Int32Array(NN); let stamp = 0;
+  const minRay = new Float64Array(NN).fill(Infinity);
   const nb = (q, d) => { const r = (q / N) | 0, c = q - r * N, nr = r + DR[d], nc = c + DC[d];
     return (nr < 0 || nr >= N || nc < 0 || nc >= N) ? -1 : nr * N + nc; };
-  const free = q => q >= 0 && occ[q] === -1 && minRay[q] === INF && mark[q] !== stamp;
-
-  const keys = new Float64Array(NN), order = new Array(NN);
-  for (let q = 0; q < NN; q++) { const r = (q / N) | 0, c = q - r * N;
-    keys[q] = Math.min(r, c, N - 1 - r, N - 1 - c) + rnd() * 2.2; order[q] = q; }
-  order.sort((a, b) => keys[a] - keys[b]);
-
-  const arrows = [];
-  const dirs = [0, 1, 2, 3];
-  for (const h of order) {
-    if (occ[h] !== -1 || minRay[h] !== INF) continue;
-    shuffle(dirs, rnd);
-    let bestD = -1, bestHoles = INF;
-    for (const d of dirs) {
-      const back = nb(h, (d + 2) % 4);
-      if (back < 0 || occ[back] !== -1 || minRay[back] !== INF) continue;
-      let holes = 0, q = nb(h, d);
-      while (q >= 0) { if (occ[q] === -1 && minRay[q] === INF) holes++; q = nb(q, d); }
-      if (holes < bestHoles) { bestHoles = holes; bestD = d; }
-    }
-    if (bestD < 0 || bestHoles > 0) continue;
-    const d = bestD;
-    stamp++;
-    let q = nb(h, d);
-    while (q >= 0) { mark[q] = stamp; q = nb(q, d); }
-    const target = sampleLen(prof, rnd);
-    const body = [h]; mark[h] = stamp;
-    let cur = h, bd = (d + 2) % 4;
-    while (body.length < target) {
-      let cands;
-      if (body.length === 1) cands = [bd];
-      else if (rnd() < 0.62) cands = rnd() < 0.5 ? [bd, (bd + 1) % 4, (bd + 3) % 4] : [bd, (bd + 3) % 4, (bd + 1) % 4];
-      else cands = rnd() < 0.5 ? [(bd + 1) % 4, (bd + 3) % 4, bd] : [(bd + 3) % 4, (bd + 1) % 4, bd];
-      let moved = false;
-      for (const x of cands) {
-        const nq = nb(cur, x);
-        if (!free(nq)) continue;
-        body.push(nq); mark[nq] = stamp; cur = nq; bd = x; moved = true; break;
-      }
-      if (!moved) break;
-    }
-    if (body.length < 2) continue;
-    const idx = arrows.length;
-    body.reverse();
-    for (const c of body) occ[c] = idx;
-    q = nb(h, d);
-    while (q >= 0) { if (minRay[q] === INF) minRay[q] = idx; q = nb(q, d); }
-    arrows.push({cells: body, dir: d, target, dead: false, ord: idx});
-  }
-  const st = {N, occ, minRay, nb, arrows, alive: arrows.length};
-  extendTails(st, rnd, a => a.target);   // 1) atteindre la longueur visée
-  extendTails(st, rnd, () => prof.cap);  // 2) boucher des trous en allongeant
-  fillHoles(st, rnd, prof);               // 3) nouvelles flèches dans les trous
+  const st = {N, occ, minRay, nb, arrows: [], alive: 0};
+  placeArrows(st, rnd, prof, 0);          // 1re passe : difficile, peu de pointes au bord
+  extendTails(st, rnd, a => a.target);
+  placeArrows(st, rnd, prof, 1);          // 2e passe : boucher les trous
+  extendTails(st, rnd, () => prof.cap);
+  placeArrows(st, rnd, prof, 2);
   extendTails(st, rnd, () => prof.cap);
   return st;
 }
 
+function placeArrows(st, rnd, prof, pass){
+  const {N, occ, minRay, nb, arrows} = st;
+  const NN = N * N;
+  const cells = [];
+  for (let q = 0; q < NN; q++) if (occ[q] === -1) cells.push(q);
+  shuffle(cells, rnd);
+  const inRay = new Int32Array(NN); let stamp = 0;
+  const cd = [], cM = [], cW = [];
+  for (const h of cells) {
+    if (occ[h] !== -1) continue;
+    cd.length = 0; cM.length = 0; cW.length = 0;
+    let wsum = 0;
+    for (let d = 0; d < 4; d++) {
+      const back = nb(h, (d + 2) % 4);
+      if (back < 0 || occ[back] !== -1) continue;
+      let M = -Infinity, len = 0, blk = 0, q = nb(h, d);
+      while (q >= 0) { len++; const o = occ[q]; if (o !== -1) { blk++; if (arrows[o].ord > M) M = arrows[o].ord; } q = nb(q, d); }
+      if (!(minRay[h] > M && minRay[back] > M)) continue;
+      // pointe collée au bord : rare ; rayon qui croise d'autres flèches : favorisé
+      let w = len === 0 ? 0.03 : len === 1 ? 0.2 : len === 2 ? 0.6 : 1;
+      if (pass === 0) w *= 1 + Math.min(blk, 10) * 0.8;
+      cd.push(d); cM.push(M); cW.push(w); wsum += w;
+    }
+    if (!cd.length) continue;
+    let x = rnd() * wsum, k = 0;
+    while (k < cd.length - 1 && (x -= cW[k]) > 0) k++;
+    const d = cd[k], M = cM[k];
+    // 1re passe : on laisse de côté la plupart des pointes au bord (une queue voisine comblera)
+    if (pass === 0 && nb(h, d) < 0 && rnd() < 0.85) continue;
+    stamp++;
+    let q = nb(h, d);
+    while (q >= 0) { inRay[q] = stamp; q = nb(q, d); }
+    const ok = c => c >= 0 && occ[c] === -1 && inRay[c] !== stamp && minRay[c] > M;
+    const back = nb(h, (d + 2) % 4);
+    // 1re passe : on vise plus long, car l'espace se fragmente ensuite
+    const target = pass === 0 ? Math.min(prof.max, Math.round(sampleLen(prof, rnd) * 1.6)) : sampleLen(prof, rnd);
+    const body = [h, back]; inRay[h] = stamp; inRay[back] = stamp;
+    let cur = back, bd = (d + 2) % 4;
+    while (body.length < target) {
+      const cands = rnd() < 0.5 ? [bd, (bd + 1) % 4, (bd + 3) % 4] : (rnd() < 0.5 ? [(bd + 1) % 4, (bd + 3) % 4, bd] : [(bd + 3) % 4, (bd + 1) % 4, bd]);
+      let moved = false;
+      for (const y of cands) { const nq = nb(cur, y); if (!ok(nq)) continue; body.push(nq); inRay[nq] = stamp; cur = nq; bd = y; moved = true; break; }
+      if (!moved) break;
+    }
+    let hi = Infinity;
+    for (const c of body) if (minRay[c] < hi) hi = minRay[c];
+    let ord;
+    if (M === -Infinity && hi === Infinity) ord = rnd() * 1000;
+    else if (M === -Infinity) ord = hi - 1 - rnd() * 20;
+    else if (hi === Infinity) ord = M + 1 + rnd() * 20;
+    else { if (hi - M < 1e-7) continue; ord = M + (hi - M) * (0.2 + 0.6 * rnd()); }
+    const idx = arrows.length;
+    body.reverse();                        // queue → pointe
+    for (const c of body) occ[c] = idx;
+    q = nb(h, d);
+    while (q >= 0) { if (minRay[q] > ord) minRay[q] = ord; q = nb(q, d); }
+    arrows.push({cells: body, dir: d, target, dead: false, ord});
+    st.alive++;
+  }
+}
+
 /* Allonge les queues d'une case à la fois. Une case peut être prise par la
-   flèche i seulement si aucune flèche qui sort avant i ne la traverse. */
+   flèche a seulement si aucune flèche qui sort avant a ne la traverse. */
 function extendTails(st, rnd, capOf){
   const {N, occ, minRay, nb, arrows} = st;
   const ids = [];
@@ -364,59 +379,13 @@ function extendTails(st, rnd, capOf){
       const t = a.cells[0], t2 = a.cells[1];
       const tr = (t / N) | 0, t2r = (t2 / N) | 0;
       const bd = tr - t2r === -1 ? 0 : (t % N) - (t2 % N) === 1 ? 1 : tr - t2r === 1 ? 2 : 3;
-      const cands = rnd() < 0.62 ? [bd, (bd + 1) % 4, (bd + 3) % 4] : (rnd() < 0.5 ? [(bd + 1) % 4, (bd + 3) % 4, bd] : [(bd + 3) % 4, (bd + 1) % 4, bd]);
+      const cands = rnd() < 0.5 ? [bd, (bd + 1) % 4, (bd + 3) % 4] : (rnd() < 0.5 ? [(bd + 1) % 4, (bd + 3) % 4, bd] : [(bd + 3) % 4, (bd + 1) % 4, bd]);
       for (const x of cands) {
         const nq = nb(t, x);
         if (nq >= 0 && occ[nq] === -1 && minRay[nq] > a.ord) { a.cells.unshift(nq); occ[nq] = i; changed = true; break; }
       }
     }
     if (!changed) break;
-  }
-}
-
-/* Trous restants : on y crée de nouvelles flèches en les intercalant dans
-   l'ordre de sortie. Rang choisi entre M (dernier occupant de son rayon, qui
-   doit sortir avant elle) et le rang des rayons qui traversent son corps. */
-function fillHoles(st, rnd, prof){
-  const {N, occ, minRay, nb, arrows} = st;
-  const holes = [];
-  for (let q = 0; q < N * N; q++) if (occ[q] === -1) holes.push(q);
-  shuffle(holes, rnd);
-  const dirs = [0, 1, 2, 3];
-  const inRay = new Int32Array(N * N); let stamp = 0;
-  for (const h of holes) {
-    if (occ[h] !== -1) continue;
-    shuffle(dirs, rnd);
-    for (const d of dirs) {
-      const back = nb(h, (d + 2) % 4);
-      if (back < 0 || occ[back] !== -1) continue;
-      stamp++;
-      let M = -Infinity, q = nb(h, d);
-      while (q >= 0) { inRay[q] = stamp; const o = occ[q]; if (o !== -1 && arrows[o].ord > M) M = arrows[o].ord; q = nb(q, d); }
-      const ok = c => c >= 0 && occ[c] === -1 && inRay[c] !== stamp && minRay[c] > M;
-      if (!ok(h) || !ok(back)) continue;
-      const target = sampleLen(prof, rnd);
-      const body = [h, back]; inRay[h] = stamp; inRay[back] = stamp;
-      let cur = back, bd = (d + 2) % 4;
-      while (body.length < target) {
-        const cands = rnd() < 0.62 ? [bd, (bd + 1) % 4, (bd + 3) % 4] : (rnd() < 0.5 ? [(bd + 1) % 4, (bd + 3) % 4, bd] : [(bd + 3) % 4, (bd + 1) % 4, bd]);
-        let moved = false;
-        for (const x of cands) { const nq = nb(cur, x); if (!ok(nq)) continue; body.push(nq); inRay[nq] = stamp; cur = nq; bd = x; moved = true; break; }
-        if (!moved) break;
-      }
-      let minBody = Infinity;
-      for (const c of body) if (minRay[c] < minBody) minBody = minRay[c];
-      const lo = M === -Infinity ? -1e6 : M;
-      const ord = minBody === Infinity ? lo + 0.5 : (lo + minBody) / 2;
-      const idx = arrows.length;
-      body.reverse();
-      for (const c of body) occ[c] = idx;
-      q = nb(h, d);
-      while (q >= 0) { if (minRay[q] > ord) minRay[q] = ord; q = nb(q, d); }
-      arrows.push({cells: body, dir: d, target, dead: false, ord});
-      st.alive++;
-      break;
-    }
   }
 }
 
@@ -986,9 +955,9 @@ function addArrowPath(lines, heads, a, t){
   lines.moveTo(p[0], p[1]);
   for (let k = Math.floor(s0) + 1; k < s1; k++) { p = P(k); lines.lineTo(p[0], p[1]); }
   const e = P(s1);
-  lines.lineTo(e[0] + dx * 0.15, e[1] + dy * 0.15);
-  const tipX = e[0] + dx * 0.46, tipY = e[1] + dy * 0.46;
-  const bx = e[0] + dx * 0.08, by = e[1] + dy * 0.08, w = 0.23;
+  lines.lineTo(e[0] + dx * 0.12, e[1] + dy * 0.12);
+  const tipX = e[0] + dx * 0.5, tipY = e[1] + dy * 0.5;
+  const bx = e[0] + dx * 0.04, by = e[1] + dy * 0.04, w = 0.3;
   heads.moveTo(tipX, tipY);
   heads.lineTo(bx - dy * w, by + dx * w);
   heads.lineTo(bx + dy * w, by - dx * w);
@@ -1005,7 +974,7 @@ function draw(now){
   if (!G || !LV) return;
 
   const N = LV.N, s = baseScale() * view.zoom, ppc = 2 * s / N;
-  const lw = Math.min(0.32, Math.max(0.13, 1.1 / ppc));
+  const lw = Math.min(0.4, Math.max(0.24, 1.3 / ppc));   // trait épais : peu d'espace entre les flèches
   const vis = [];
   for (let f = 0; f < 6; f++) { const nz = apply(view.R, FACES[f].n)[2]; if (nz > 0.002) vis.push([f, nz]); }
   vis.sort((a, b) => a[1] - b[1]);
